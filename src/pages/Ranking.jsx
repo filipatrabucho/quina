@@ -86,6 +86,31 @@ export default function Ranking() {
           </section>
         ))}
       </div>
+      <section className="ranking-about" data-testid="ranking-about">
+        <h2>Como funciona o ranking</h2>
+        <p>
+          O ranking mostra os jogadores mais ativos do Tuga Games PT em quatro categorias. Pode ver-se a semana (últimos 7 dias), o mês
+          (últimos 30 dias) ou desde sempre, e atualiza-se sozinho à medida que as partidas acabam.
+        </p>
+        <ul>
+          <li><b>Mais partidas:</b> conta todas as partidas jogadas até ao fim, ganhas ou perdidas, em qualquer jogo.</li>
+          <li><b>Mais vitórias:</b> conta as partidas ganhas.</li>
+          <li><b>Mais ativos:</b> conta em quantos dias diferentes jogaste. Uma partida por dia vale mais aqui do que dez no mesmo dia.</li>
+          <li><b>Exploradores:</b> conta quantos jogos diferentes já experimentaste.</li>
+        </ul>
+        <h2>Como entrar no top</h2>
+        <p>
+          Só contam as partidas de quem tem conta, para que cada jogador apareça com o seu nome e avatar. A conta é grátis e cria-se num
+          minuto, com email, Google ou Discord. Cada jogo tem também o seu próprio top 3, por baixo do jogo, e no teu perfil vês as tuas
+          medalhas e os jogos que mais jogas.
+        </p>
+        <p>
+          Queremos um ranking justo: partidas abandonadas a meio não contam, e contas criadas só para inflacionar números podem ser
+          retiradas. Se vires algo estranho, <Link to="/contacto">avisa-nos</Link>. Não sabes por onde começar? Vê os{' '}
+          <Link to="/guias">guias e dicas</Link> ou experimenta a <Link to="/sueca">Sueca</Link>, o <Link to="/impostor">Impostor</Link> ou
+          o <Link to="/palavras">Palavras</Link>.
+        </p>
+      </section>
       {data && <p className="modal-note ranking-foot">{data.players} {data.players === 1 ? 'jogador com conta jogou' : 'jogadores com conta jogaram'} {days ? `nos últimos ${days} dias` : 'desde o início'}.</p>}
     </main>
   )

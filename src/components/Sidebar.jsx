@@ -57,6 +57,12 @@ const ICONS = {
       <path d="M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1z" />
     </>
   ),
+  book: (
+    <>
+      <path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z" />
+      <path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z" />
+    </>
+  ),
   trophy: (
     <>
       <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
@@ -167,6 +173,10 @@ export default function Sidebar({ onNavigate }) {
         <Link to="/ranking" className={`side-link${location.pathname === '/ranking' ? ' side-link--on' : ''}`} onClick={onNavigate} title="Ranking" data-testid="side-ranking">
           <Icon name="trophy" />
           <span className="side-link__label">Ranking</span>
+        </Link>
+        <Link to="/guias" className={`side-link${location.pathname.startsWith('/guias') ? ' side-link--on' : ''}`} onClick={onNavigate} title="Guias e dicas" data-testid="side-guides">
+          <Icon name="book" />
+          <span className="side-link__label">Guias e dicas</span>
         </Link>
         <Link to="/convidar" className={`side-link${location.pathname === '/convidar' ? ' side-link--on' : ''}`} onClick={onNavigate} title="Convida amigos" data-testid="side-invite">
           <Icon name="gift" />

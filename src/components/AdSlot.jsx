@@ -23,6 +23,8 @@ export default function AdSlot({ variant = 'banner', className = '' }) {
   const live = adsenseConfigured && slot
   const box = useRef(null)
   const [filled, setFilled] = useState(false)
+  // Sem anúncio da casa para este formato: o espaço não aparece vazio.
+  const [houseEmpty, setHouseEmpty] = useState(false)
 
   // O AdSense marca o bloco com data-ad-status="filled" quando mostra um anúncio.
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function AdSlot({ variant = 'banner', className = '' }) {
   if (!live && !HOUSE_ADS_ON && (HIDE_PLACEHOLDERS || adsenseConfigured)) return null
 
   return (
-    <div className={`ad-slot ad-slot--${variant} ${className}`} data-testid={`ad-${variant}`} ref={box}>
+    <div className={`ad-slot ad-slot--${variant} ${className}`} hidden={!filled && (HOUSE_ADS_ON ? houseEmpty : !live)} data-testid={`ad-${variant}`} ref={box}>
       <span className="ad-slot__label">Publicidade</span>
       {live && (
         <div className={filled ? 'ad-slot__live' : 'ad-slot__live ad-slot__live--empty'}>
@@ -49,7 +51,7 @@ export default function AdSlot({ variant = 'banner', className = '' }) {
           />
         </div>
       )}
-      {!filled && (HOUSE_ADS_ON ? <HouseAd variant={variant} /> : !live && <div className="ad-slot__placeholder" aria-hidden="true" />)}
+      {!filled && (HOUSE_ADS_ON ? <HouseAd variant={variant} onEmpty={setHouseEmpty} /> : !live && <div className="ad-slot__placeholder" aria-hidden="true" />)}
     </div>
   )
 }

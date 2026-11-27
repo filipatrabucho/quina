@@ -25,6 +25,8 @@ export function loadActiveAds() {
           .order('sort')
           .order('created_at')
           .then(({ data, error }) => (error || !data ? FALLBACK : data))
+    // Se o servidor demorar, mostra logo os anúncios de reserva (nunca um espaço vazio).
+    if (supabaseConfigured) cache = Promise.race([cache, new Promise((r) => setTimeout(() => r(FALLBACK), 4000))])
   }
   return cache
 }

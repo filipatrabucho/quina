@@ -8,6 +8,7 @@ import Contacto from './pages/Contacto.jsx'
 import Discord from './pages/Discord.jsx'
 import Ranking from './pages/Ranking.jsx'
 import Convidar from './pages/Convidar.jsx'
+import Guia, { GuidesIndex } from './pages/Guias.jsx'
 
 // Os jogos novos só são descarregados quando se abrem.
 const PalavrasGame = lazy(() => import('./games/palavras/PalavrasGame.jsx'))
@@ -86,6 +87,8 @@ export default function App() {
         <Route path="jogos-para-discord" element={<Discord />} />
         <Route path="ranking" element={<Ranking />} />
         <Route path="convidar" element={<Convidar />} />
+        <Route path="guias" element={<GuidesIndex />} />
+        <Route path="guias/:slug" element={<Guia />} />
         <Route path="sobre" element={<Sobre />} />
         <Route path="contacto" element={<Contacto />} />
       </Route>

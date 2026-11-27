@@ -33,7 +33,7 @@ export function HouseAdCard({ ad, variant = 'banner', preview = false }) {
   )
 }
 
-export default function HouseAd({ variant = 'banner' }) {
+export default function HouseAd({ variant = 'banner', onEmpty }) {
   const format = variant === 'rail' ? 'vertical' : 'horizontal'
   const [ads, setAds] = useState(null)
   useEffect(() => {
@@ -52,6 +52,9 @@ export default function HouseAd({ variant = 'banner' }) {
       alive = false
     }
   }, [format])
+  useEffect(() => {
+    if (ads) onEmpty?.(!ads.length)
+  }, [ads]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!ads || !ads.length) return null
   return (
     <div className={`house-ads house-ads--${format}`}>

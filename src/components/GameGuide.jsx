@@ -6,6 +6,8 @@ import { supabase } from '../lib/supabaseClient.js'
 import Avatar from './Avatar.jsx'
 import { lengthOf } from '../games/snake/snakeLogic.js'
 import { useRules, openRules, closeRules } from '../lib/rules.js'
+import { GAME_EXTRAS } from '../data/gameExtras.js'
+import { articlesForGame, articlePath } from '../data/articles.js'
 
 // Jogos que já têm o seu próprio botão de ajuda no ecrã.
 const OWN_HELP = ['palavras', 'fiada']
@@ -84,6 +86,48 @@ export function GameTop({ game }) {
       <h2>🏆 Top 3 em {game.title}</h2>
       <TopPlayers game={game} />
       <Link to="/ranking" className="game-topbox__more">Ver o ranking geral do site →</Link>
+    </section>
+  )
+}
+
+// Texto sobre o jogo, visível por baixo dele: o que é, estratégia, curiosidades
+// e guias relacionados (as regras completas ficam na janela "Como jogar").
+export function GameAbout({ game }) {
+  const g = GUIDES[game.key]
+  const x = GAME_EXTRAS[game.key] || {}
+  const guides = articlesForGame(game.key)
+  if (!g && !x.strategy) return null
+  return (
+    <section className="game-about" aria-label={`Sobre ${game.title}`} data-testid="game-about">
+      <h2>Sobre {game.title}</h2>
+      {g?.intro && <p>{g.intro}</p>}
+      {(x.strategy?.length > 0 || g?.tips?.length > 0) && (
+        <>
+          <h3>Estratégia e dicas</h3>
+          {x.strategy?.map((t) => <p key={t}>{t}</p>)}
+          {g?.tips?.length > 0 && <ul>{g.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
+        </>
+      )}
+      {x.trivia?.length > 0 && (
+        <>
+          <h3>Sabias que…</h3>
+          <ul className="game-about__trivia">{x.trivia.map((t) => <li key={t}>{t}</li>)}</ul>
+        </>
+      )}
+      {guides.length > 0 && (
+        <>
+          <h3>Guias relacionados</h3>
+          <ul className="game-about__guides">
+            {guides.map((a) => <li key={a.slug}><Link to={articlePath(a)}>{a.emoji} {a.title}</Link></li>)}
+          </ul>
+        </>
+      )}
+      {g && (
+        <p className="game-about__rules">
+          <button type="button" className="link-btn" onClick={openRules}>Ver as regras completas de {game.title}</button>
+          {' · '}<Link to="/guias">Todos os guias</Link>
+        </p>
+      )}
     </section>
   )
 }

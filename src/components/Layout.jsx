@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { getDisplayName, getAvatarUrl, getAvatarSeed } from '../lib/discordProfile.js'
 import { GAMES } from '../data/games.js'
-import GameRules, { GameTop } from './GameGuide.jsx'
+import GameRules, { GameTop, GameAbout } from './GameGuide.jsx'
 import SignupGate from './SignupGate.jsx'
 import { captureRef, claimPendingRef } from '../lib/referral.js'
 import { adsConfigured, showPrivacyOptions } from '../lib/ads.js'
@@ -61,6 +61,7 @@ function PageContent() {
         <Outlet />
       </div>
       <GameTop game={game} />
+      <GameAbout game={game} />
       <GameRules game={game} />
       <SignupGate game={game} />
     </div>
@@ -97,8 +98,9 @@ function SiteShell() {
   useEffect(() => {
     if (user && !user.is_anonymous) claimPendingRef(user)
   }, [user?.id, pathname]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Sem anúncios nas páginas internas (backoffice).
-  const ads = !pathname.startsWith('/admin')
+  // Anúncios só em páginas com conteúdo: nada no backoffice, na conta, nos
+  // convites nem nos perfis (regras do AdSense para páginas sem conteúdo próprio).
+  const ads = !/^\/(admin|conta|convidar|u\/)/.test(pathname)
 
   // Conta quem abre cada jogo (uma vez por sessão), com ou sem conta.
   useEffect(() => {
@@ -163,6 +165,7 @@ function SiteShell() {
           <div className="site-footer__inner">
             <Logo size={24} />
             <nav className="site-footer__links">
+              <Link to="/guias">Guias</Link>
               <Link to="/sobre">Sobre</Link>
               <Link to="/contacto">Contacto</Link>
               <button type="button" className="site-footer__link-btn" onClick={openFeedback} data-testid="footer-feedback">

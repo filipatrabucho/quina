@@ -2,6 +2,7 @@
 // script que gera as páginas estáticas no build).
 import { GAMES } from './games.js'
 import { DISCORD_PATH } from './discordPage.js'
+import { ARTICLES, GUIDES_PATH, articlePath, articleBySlug } from './articles.js'
 
 export const SITE_URL = 'https://tugagames.pt'
 export const SITE_NAME = 'Tuga Games PT'
@@ -22,6 +23,10 @@ const EXTRA = {
     title: `Convida amigos e ganha prémios | ${SITE_NAME}`,
     description: 'Convida os teus amigos para o Tuga Games: medalhas, itens exclusivos e vales de 5 € a partir de 25 amigos que criam conta e jogam.',
     noindex: true,
+  },
+  [GUIDES_PATH]: {
+    title: `Guias e dicas: regras, estratégias e curiosidades dos jogos | ${SITE_NAME}`,
+    description: 'Guias escritos pela equipa do Tuga Games: regras completas da Sueca e da Bisca, dicas para o Impostor, xadrez para principiantes, os melhores jogos para o Discord e mais.',
   },
   '/sobre': { title: `Sobre nós | ${SITE_NAME}`, description: 'O Tuga Games PT é um site de mini-jogos online grátis feito em Portugal: jogos de tabuleiro, palavras, cartas e jogos de festa para jogar sozinho ou com amigos, sem instalar nada.' },
   '/contacto': { title: `Contacto | ${SITE_NAME}`, description: 'Fala com a equipa do Tuga Games PT: sugestões de jogos, erros, pedidos sobre a tua conta e parcerias. Email tuga.games.staff@gmail.com.' },
@@ -77,8 +82,13 @@ export function seoFor(pathname) {
       noindex: !!game.beta,
     }
   }
+  if (path.startsWith(GUIDES_PATH + '/')) {
+    const a = articleBySlug(path.slice(GUIDES_PATH.length + 1))
+    if (a) return { path, article: a, title: `${a.title} | ${SITE_NAME}`, description: a.description }
+    return { path, title: `Guia não encontrado | ${SITE_NAME}`, description: DEFAULT_DESCRIPTION, noindex: true }
+  }
   if (path.startsWith('/u/')) return { path, title: `Perfil de ${decodeURIComponent(path.slice(3))} | ${SITE_NAME}`, description: DEFAULT_DESCRIPTION, noindex: true }
   return { path, ...(EXTRA[path] || { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION }) }
 }
 
-export const publicPaths = () => ['/', DISCORD_PATH, '/ranking', ...GAMES.filter((g) => !g.beta).map((g) => g.to), '/sobre', '/contacto']
+export const publicPaths = () => ['/', DISCORD_PATH, '/ranking', ...GAMES.filter((g) => !g.beta).map((g) => g.to), GUIDES_PATH, ...ARTICLES.map(articlePath), '/sobre', '/contacto']

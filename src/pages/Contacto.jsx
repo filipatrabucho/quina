@@ -65,6 +65,32 @@ export default function Contacto() {
         <p className="modal-note">O botão abre a tua aplicação de email com a mensagem já escrita.</p>
       </form>
 
+      <h2>Antes de escrever</h2>
+      <p>
+        Muitas dúvidas sobre como se joga ficam resolvidas no botão <b>Como jogar</b> de cada jogo, que tem as regras completas e as
+        perguntas mais frequentes, ou nos nossos <a href="/guias">guias e dicas</a>. Para jogar contra bots não precisas de conta; para
+        criar salas e jogar online com amigos precisas de uma conta grátis.
+      </p>
+
+      <h2>Encontraste um erro?</h2>
+      <p>
+        Ajuda-nos muito se disseres em que jogo aconteceu, o que estavas a fazer, o que esperavas que acontecesse e que aparelho e browser
+        usas (por exemplo, "telemóvel Android, Chrome"). Uma captura de ecrã também ajuda. Dentro do site também podes usar o botão{' '}
+        <b>Dar feedback</b>, no menu, para nos enviares uma mensagem rápida sem sair do jogo.
+      </p>
+
+      <h2>Sugestões de jogos</h2>
+      <p>
+        Muitos dos jogos do site nasceram de sugestões de quem joga. Se tens um jogo de que gostavas, sobretudo jogos tradicionais
+        portugueses ou jogos de festa para jogar em grupo, conta-nos como se joga e quantas pessoas são precisas.
+      </p>
+
+      <h2>Parcerias e publicidade</h2>
+      <p>
+        Criadores de conteúdo, servidores de Discord, escolas e associações que queiram organizar torneios ou usar os jogos em eventos
+        podem escrever-nos. Também estamos abertos a propostas de publicidade que façam sentido para quem joga.
+      </p>
+
       <h2>Pedidos sobre a tua conta</h2>
       <p>
         Para apagares a tua conta ou pedires uma cópia dos teus dados, envia o pedido a partir do email associado à conta e indica o

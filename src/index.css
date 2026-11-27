@@ -4672,7 +4672,7 @@ span.pcard { display: inline-block; }
 /* ---------- Ecrã inteiro dos jogos ---------- */
 html.is-game-fs, html.is-game-fs body { background: #0A0A0F; }
 html.is-game-fs .site-side, html.is-game-fs .topbar, html.is-game-fs .site-footer, html.is-game-fs .side-col,
-html.is-game-fs .page-foot-spot, html.is-game-fs .game-topbox, html.is-game-fs .rules-fab, html.is-game-fs .header--game, html.is-game-fs .site-backdrop,
+html.is-game-fs .page-foot-spot, html.is-game-fs .game-topbox, html.is-game-fs .game-about, html.is-game-fs .rules-fab, html.is-game-fs .header--game, html.is-game-fs .site-backdrop,
 html.is-game-fs .chat-fab, html.is-game-fs .end-toast { display: none !important; }
 html.is-game-fs .site-col { min-height: 100vh; }
 html.is-game-fs .site-body { padding: 0 8px; max-width: none; }
@@ -4938,3 +4938,39 @@ a.profile-game:hover { border-color: var(--stone); }
 .ads-form__actions { display: flex; gap: 12px; align-items: center; }
 .ads-form__actions .share-btn { width: auto; padding: 0 18px; }
 @media (max-width: 800px) { .ads-form__grid { grid-template-columns: 1fr; } .ads-format { grid-template-columns: 1fr; } .ads-form__preview { position: static; } }
+
+/* Texto sobre o jogo (por baixo do jogo) */
+.game-about { width: 100%; max-width: 760px; margin: 0 auto 28px; padding: 4px 20px 8px; color: #C9C9D3; line-height: 1.65; box-sizing: border-box; }
+.game-about h2 { margin: 0 0 10px; color: var(--ink); font: 700 1.35rem var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+.game-about h3 { margin: 22px 0 6px; color: var(--ink); font-size: 1.02rem; }
+.game-about p { margin: 0 0 10px; }
+.game-about ul { margin: 0 0 10px; padding-left: 20px; }
+.game-about li { margin-bottom: 4px; }
+.game-about a { color: var(--azulejo); }
+.game-about__rules { margin-top: 18px !important; font-size: 0.92rem; }
+.game-about__rules .link-btn { color: var(--azulejo); }
+
+/* Guias */
+.guide-list { list-style: none; margin: 16px 0 20px; padding: 0; display: grid; gap: 10px; }
+.guide-card a { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; background: var(--white); border: 1px solid var(--stone-light); text-decoration: none; color: inherit; transition: border-color 0.12s; }
+.guide-card a:hover { border-color: var(--stone); }
+.guide-card__emoji { font-size: 1.9rem; line-height: 1; flex: none; }
+.guide-card__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.guide-card__body b { color: var(--ink); font-size: 1.05rem; line-height: 1.3; }
+.guide-card__body span { font-size: 0.9rem; color: #B5B5C0; line-height: 1.45; }
+.guide-card__body small { color: var(--stone); font-size: 0.78rem; }
+.guide-crumbs { font-size: 0.85rem; color: var(--stone); margin-bottom: 8px; }
+.guide-crumbs a { color: var(--stone) !important; }
+.guide-meta { color: var(--stone); font-size: 0.88rem; margin-bottom: 22px !important; }
+.guide-article article ul, .guide-article article ol { margin: 0 0 14px; padding-left: 22px; }
+.guide-article article li { margin-bottom: 6px; }
+.guide-games { margin-top: 32px; }
+.guide-games .profile-game__num { font-size: 0.82rem; line-height: 1.35; }
+
+/* Ranking e contacto: texto explicativo */
+.ranking-about { max-width: 760px; margin: 32px auto 8px; color: #C9C9D3; line-height: 1.65; }
+.ranking-about h2 { color: var(--ink); font: 700 1.25rem var(--font-display); text-transform: uppercase; margin: 22px 0 8px; }
+.ranking-about p { margin: 0 0 10px; }
+.ranking-about ul { padding-left: 20px; margin: 0 0 10px; }
+.ranking-about a { color: var(--azulejo); }
+.ad-slot[hidden] { display: none !important; }

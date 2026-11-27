@@ -28,6 +28,14 @@ export default function Sobre() {
         ))}
       </div>
 
+      <h2>Guias e dicas</h2>
+      <p>
+        Além dos jogos, escrevemos <Link to="/guias">guias</Link> com as regras completas e estratégias dos jogos tradicionais portugueses,
+        como a <Link to="/guias/regras-da-sueca">Sueca</Link> e a <Link to="/guias/como-jogar-bisca">Bisca</Link>, dicas para jogos de
+        grupo como O Impostor e sugestões de jogos para noites com amigos. Cada jogo tem também, por baixo, uma explicação, dicas de
+        estratégia e curiosidades.
+      </p>
+
       <h2>Como funciona o multiplayer</h2>
       <p>
         Nos jogos online crias uma sala e envias o link ou o código aos amigos. Com a tua conta
@@ -36,7 +44,9 @@ export default function Sobre() {
 
       <h2>Porque é grátis</h2>
       <p>
-        O site é mantido com publicidade. Tentamos que os anúncios não atrapalhem o jogo e nunca pedimos pagamentos para jogar. Podes
+        O site é mantido com publicidade. Tentamos que os anúncios não atrapalhem o jogo e nunca pedimos pagamentos para jogar. Alguns
+        anúncios são links de afiliado (por exemplo, da Amazon): se comprares algo através deles podemos receber uma pequena comissão,
+        sem qualquer custo extra para ti. Podes
         ver como tratamos os dados na <a href="/privacidade.html">política de privacidade</a> e as regras de utilização nos{' '}
         <a href="/termos.html">termos</a>.
       </p>

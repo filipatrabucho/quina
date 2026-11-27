@@ -8,6 +8,7 @@ import { GAMES, applyGameSettings, settingsFromRows } from '../src/data/games.js
 import { seoFor, SITE_URL, SITE_NAME, publicPaths } from '../src/data/seo.js'
 import { GUIDES } from '../src/data/gameGuides.js'
 import { DISCORD_PATH, DISCORD_FAQ } from '../src/data/discordPage.js'
+import { ARTICLES, GUIDES_PATH, articlePath } from '../src/data/articles.js'
 import { render, applyGameSettings as applySsrGameSettings } from '../dist-ssr/entry-server.js'
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
@@ -95,6 +96,29 @@ function jsonLd(s) {
       itemListElement: GAMES.filter((g) => !g.beta).map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + g.to, name: g.title })),
     }
   }
+  if (s.article) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: s.article.title,
+      description: s.article.description,
+      inLanguage: 'pt-PT',
+      datePublished: s.article.date,
+      dateModified: s.article.updated || s.article.date,
+      mainEntityOfPage: SITE_URL + s.path,
+      image: `${SITE_URL}/og-image.png`,
+      author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+      publisher: { '@id': `${SITE_URL}/#org` },
+    }
+  }
+  if (s.path === GUIDES_PATH) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `Guias do ${SITE_NAME}`,
+      itemListElement: ARTICLES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + articlePath(a), name: a.title })),
+    }
+  }
   if (!s.game) return null
   const g = s.game
   const faq = GUIDES[g.key]?.faq || []
@@ -129,7 +153,7 @@ function fallback(s) {
   const links = GAMES.filter((g) => !g.beta)
     .map((g) => `<li><a href="${g.to}">${esc(g.title)}</a>: ${esc(g.description)}</li>`)
     .join('')
-  const h1 = s.game ? `${esc(s.game.title)} online grátis` : s.path === DISCORD_PATH ? 'Jogos para jogar no Discord com amigos' : 'Mini-jogos para jogar com amigos no Discord'
+  const h1 = s.article ? esc(s.article.title) : s.game ? `${esc(s.game.title)} online grátis` : s.path === DISCORD_PATH ? 'Jogos para jogar no Discord com amigos' : 'Mini-jogos para jogar com amigos no Discord'
   const g = s.game && GUIDES[s.game.key]
   const guide = g
     ? `<h2>Como jogar ${esc(s.game.title)}</h2><p>${esc(g.intro)}</p><h3>Regras</h3><ul>${g.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` +
@@ -168,7 +192,7 @@ function page(path) {
 }
 
 writeFileSync(join(dist, 'index.html'), page('/'))
-const paths = [...GAMES.map((g) => g.to), DISCORD_PATH, '/ranking', '/conta', '/sobre', '/contacto']
+const paths = [...GAMES.map((g) => g.to), DISCORD_PATH, '/ranking', '/conta', GUIDES_PATH, ...ARTICLES.map(articlePath), '/sobre', '/contacto']
 for (const p of paths) {
   const dir = join(dist, p)
   mkdirSync(dir, { recursive: true })
