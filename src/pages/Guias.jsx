@@ -48,7 +48,7 @@ export function GuidesIndex() {
         quer ganhar mais vezes.
       </p>
       <ul className="guide-list">
-        {ARTICLES.map((a) => <ArticleCard key={a.slug} a={a} />)}
+        {[...ARTICLES].sort((a, b) => b.date.localeCompare(a.date)).map((a) => <ArticleCard key={a.slug} a={a} />)}
       </ul>
       <p>
         Também podes ver as regras de cada jogo carregando em <b>Como jogar</b> na página do jogo. Tens uma ideia para um guia?{' '}

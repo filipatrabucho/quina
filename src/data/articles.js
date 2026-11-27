@@ -434,6 +434,353 @@ export const ARTICLES = [
       { p: 'Mais ideias na lista dos [[10 melhores jogos para jogar no Discord|/guias/melhores-jogos-para-jogar-no-discord]].' },
     ],
   },
+  {
+    slug: 'regras-do-domino',
+    title: 'Regras do Dominó: como jogar e estratégias para ganhar',
+    description:
+      'Guia completo do Dominó com 28 pedras: distribuição, quem começa, como encostar as pedras, comprar ao monte, jogo fechado, contagem de pontos e as estratégias de quem joga no café.',
+    emoji: '🁫',
+    date: '2026-11-28',
+    games: ['domino'],
+    body: [
+      { p: 'O Dominó é um daqueles jogos que parece simples à primeira vista e que, depois de umas partidas, se revela cheio de estratégia. Em Portugal joga-se muito nos cafés, nas coletividades e nas férias, quase sempre a quatro e em equipas, com um barulho característico de pedras a bater na mesa.' },
+      { p: 'Neste guia explicamos as regras da versão mais comum, com o jogo de duplo seis, e as estratégias que fazem a diferença.' },
+
+      { h: 'As pedras' },
+      { p: 'Um jogo de duplo seis tem 28 pedras. Cada pedra tem dois lados com um número de 0 (branco) a 6, e há uma pedra para cada combinação possível: do 0-0 ao 6-6. As sete pedras com os dois lados iguais chamam-se duplos.' },
+      { p: 'Um pormenor útil para a estratégia: cada número aparece em exatamente 7 pedras. Por exemplo, as pedras com o 3 são 3-0, 3-1, 3-2, 3-3, 3-4, 3-5 e 3-6.' },
+
+      { h: 'Distribuição e quem começa' },
+      { ul: [
+        'Baralham-se as pedras viradas para baixo e cada jogador tira 7.',
+        'A 2 ou 3 jogadores, as pedras que sobram ficam no monte para comprar.',
+        'A 4 jogadores, ficam todas distribuídas: não há monte. Joga-se em duas equipas de dois, com os parceiros frente a frente.',
+        'Na primeira mão começa quem tem o duplo mais alto, normalmente o 6-6. Nas mãos seguintes começa quem ganhou a anterior.',
+      ] },
+
+      { h: 'Como se joga' },
+      { p: 'Joga-se à vez, no sentido do relógio. Na tua vez encostas uma pedra a uma das duas pontas da corrente, de forma a que o número que encosta seja igual ao da ponta. Se a ponta mostra um 4, só podes encostar uma pedra que tenha um 4.' },
+      { p: 'Se não tens nenhuma pedra que sirva:' },
+      { ul: [
+        'Com monte, compras pedras até encontrares uma que dê para jogar.',
+        'Sem monte (ou a 4 jogadores), passas a vez. Nos cafés diz-se "passo" e bate-se com os nós dos dedos na mesa.',
+      ] },
+
+      { h: 'Como acaba uma mão' },
+      { p: 'Há duas formas de acabar:' },
+      { ul: [
+        'Dominó: um jogador coloca a última pedra e fica sem nenhuma. Ele (ou a sua equipa) ganha a mão.',
+        'Jogo fechado: ninguém consegue jogar, porque os números das pontas já não aparecem em mais nenhuma pedra disponível. Nesse caso contam-se os pontos das pedras que cada um tem na mão, e ganha quem tiver menos.',
+      ] },
+
+      { h: 'A pontuação' },
+      { p: 'Quem ganha a mão soma os pontos de todas as pedras que ficaram nas mãos dos adversários (a soma das pintas). A partida acaba quando alguém chega ao total combinado, que costuma ser 100 pontos. Há mesas que jogam a 50 ou a 200, e outras que contam só as mãos ganhas: combina antes de começar.' },
+
+      { h: 'Estratégias para ganhar' },
+      { ul: [
+        'Livra-te das pedras pesadas. O 6-6, o 6-5 e o 5-5 valem muitos pontos. Se o jogo fechar e as tiveres na mão, contam contra ti.',
+        'Joga os números de que tens mais. Se tens quatro pedras com o 2, tenta deixar 2 nas pontas: é mais provável que consigas jogar e que os adversários não consigam.',
+        'Não fiques com um número isolado. Ficar com uma única pedra de um número que já ninguém joga é perigoso, porque podes não ter onde a pôr.',
+        'Repara quando alguém passa. Se um adversário passou com um 5 e um 1 nas pontas, sabes que não tem nenhuma pedra com 5 nem com 1. Usa isso para o bloquear.',
+        'Conta as pedras de cada número. Como cada número aparece 7 vezes, se já saíram seis pedras com o 4 e tens a sétima, só tu podes jogar nessa ponta.',
+        'A 4, joga para o parceiro. Se o teu parceiro jogou um número, ele provavelmente tem mais desse número: deixa-o nas pontas. E evita "tapar" o número que ele acabou de abrir.',
+        'Pensa no fecho. Quando estás com poucos pontos na mão e os adversários têm muitas pedras, fechar o jogo pode ser a melhor jogada.',
+      ] },
+
+      { h: 'Jogar Dominó online' },
+      { p: 'No [[Dominó do Tuga Games|/domino]] jogas com as 28 pedras do duplo seis: a 2 ou 3 jogadores com monte, ou a 4 em equipas. Os lugares que faltarem ficam com bots, e contra bots podes jogar sem conta. O jogo trata de comprar, passar e contar os pontos, por isso é uma boa forma de treinar a estratégia antes da próxima partida no café.' },
+    ],
+  },
+
+  {
+    slug: 'poker-texas-holdem-para-principiantes',
+    title: "Poker Texas Hold'em para principiantes: regras, mãos e estratégia",
+    description:
+      "Aprende a jogar Poker Texas Hold'em: blinds, flop, turn e river, ordem das mãos, quando apostar, pagar ou desistir, e os erros mais comuns de quem está a começar.",
+    emoji: '♣️',
+    date: '2026-11-28',
+    games: ['poker', 'blackjack'],
+    body: [
+      { p: "O Texas Hold'em é a variante de poker mais jogada no mundo, nos casinos, na televisão e entre amigos. As regras aprendem-se em dez minutos, mas jogar bem exige paciência, atenção aos outros jogadores e alguma matemática simples. Este guia é para quem nunca jogou ou joga só de vez em quando." },
+      { p: 'Nota: no Tuga Games o poker joga-se só com fichas a fingir, sem dinheiro real. É a melhor forma de aprender sem arriscar nada.' },
+
+      { h: 'O objetivo' },
+      { p: 'Ganhar fichas aos outros jogadores. Em cada mão, as apostas vão para o pote, e quem ganha a mão leva o pote todo. Ganha-se de duas maneiras: tendo a melhor mão no fim, ou fazendo os outros desistirem antes disso.' },
+
+      { h: 'As blinds e o dealer' },
+      { p: 'Um botão marca o "dealer" de cada mão e roda pela mesa. Os dois jogadores à esquerda do dealer põem apostas obrigatórias antes de verem as cartas: a small blind e a big blind (normalmente o dobro da small). As blinds garantem que há sempre algo no pote para disputar. Em formato torneio, sobem ao longo do jogo para que a partida não dure para sempre.' },
+
+      { h: 'Como decorre uma mão' },
+      { ol: [
+        'Pré-flop: cada jogador recebe 2 cartas fechadas, só para si. Há uma ronda de apostas, a começar no jogador à esquerda da big blind.',
+        'Flop: aparecem 3 cartas abertas no meio da mesa, que todos podem usar. Nova ronda de apostas.',
+        'Turn: aparece uma 4.ª carta na mesa. Nova ronda de apostas.',
+        'River: aparece a 5.ª e última carta. Última ronda de apostas.',
+        'Showdown: os jogadores que restam mostram as cartas. Ganha a melhor mão de 5 cartas, usando qualquer combinação das 2 da mão e das 5 da mesa.',
+      ] },
+      { p: 'Em cada ronda de apostas, na tua vez podes: desistir (deitar as cartas fora e perder o que já apostaste), passar (se ninguém apostou ainda), pagar (igualar a aposta) ou aumentar (apostar mais).' },
+
+      { h: 'A ordem das mãos' },
+      { p: 'Da mais forte para a mais fraca:' },
+      { ol: [
+        'Sequência de cor: cinco cartas seguidas do mesmo naipe (a mais alta, de 10 a Ás, é o royal flush).',
+        'Póquer: quatro cartas do mesmo valor.',
+        'Full house: um trio e um par.',
+        'Cor: cinco cartas do mesmo naipe.',
+        'Sequência: cinco cartas seguidas de naipes diferentes.',
+        'Trio: três cartas do mesmo valor.',
+        'Dois pares.',
+        'Par.',
+        'Carta alta: quando ninguém tem nada, ganha a carta mais alta.',
+      ] },
+
+      { h: 'Que mãos jogar' },
+      { p: 'O erro número um dos principiantes é jogar demasiadas mãos. Duas cartas quaisquer raramente valem a pena. Como regra simples para começar:' },
+      { ul: [
+        'Joga quase sempre: pares altos (Ases, Reis, Damas, Valetes) e Ás-Rei.',
+        'Joga muitas vezes: pares médios, Ás-Dama, Ás-Valete, Rei-Dama, sobretudo se forem do mesmo naipe.',
+        'Joga com cuidado: pares baixos e cartas seguidas do mesmo naipe (como 8-9 de copas), de preferência quando és dos últimos a falar e a aposta é barata.',
+        'Deita fora: cartas baixas e soltas, como 7-2 ou 9-3 de naipes diferentes.',
+      ] },
+
+      { h: 'A posição conta muito' },
+      { p: 'Quem fala depois dos outros numa ronda tem uma grande vantagem: já sabe o que eles fizeram. Por isso, joga mais mãos quando estás perto do dealer (és dos últimos a falar) e menos quando és dos primeiros, logo a seguir às blinds.' },
+
+      { h: 'Erros comuns de principiantes' },
+      { ul: [
+        'Pagar só para ver. Pagar apostas atrás de apostas com uma mão fraca, à espera de um milagre no river, é a forma mais rápida de perder fichas.',
+        'Nunca apostar. Se tens uma boa mão, aposta: obrigas os outros a pagar para continuar e ganhas potes maiores.',
+        'Fazer bluff a jogadores que pagam tudo. O bluff só funciona contra quem é capaz de desistir.',
+        'Apaixonar-se por um par de Ases. É a melhor mão inicial, mas depois do flop pode já não ser a melhor da mesa.',
+        'Esperar demasiado num torneio. Quando as blinds sobem, as tuas fichas valem cada vez menos: com poucas fichas, escolhe uma boa mão e vai all-in.',
+      ] },
+
+      { h: 'Praticar' },
+      { p: 'No [[Poker do Tuga Games|/poker]] jogas em formato torneio contra bots ou numa mesa com até 6 amigos, sempre com fichas a fingir. Se preferires um jogo de cartas de casino mais simples, experimenta o [[Blackjack|/blackjack]].' },
+    ],
+  },
+
+  {
+    slug: 'estrategia-colonos',
+    title: 'Estratégia para Colonos: como chegar primeiro aos 10 pontos',
+    description:
+      'Dicas para jogos de colonizar uma ilha como o Colonos: onde pôr as primeiras aldeias, que números escolher, que recursos valem mais, como trocar, quando usar o ladrão e como chegar aos 10 pontos.',
+    emoji: '🏝️',
+    date: '2026-11-28',
+    games: ['colonos'],
+    body: [
+      { p: 'O [[Colonos|/colonos]] é um jogo de tabuleiro de estratégia e negociação: cada jogador coloniza uma ilha, junta recursos, constrói estradas, aldeias e cidades e troca com os outros até chegar aos 10 pontos. Os dados trazem sorte, mas os bons jogadores ganham muito mais vezes do que os outros. A diferença está quase toda nas decisões do início e na forma de trocar.' },
+
+      { h: 'Relembrar o essencial' },
+      { ul: [
+        'Estrada: madeira e tijolo.',
+        'Aldeia: madeira, tijolo, lã e trigo. Vale 1 ponto.',
+        'Cidade (melhorar uma aldeia): 2 trigo e 3 minério. Vale 2 pontos e produz o dobro.',
+        'Carta de desenvolvimento: lã, trigo e minério.',
+        'Estrada mais longa (5 ou mais) e maior exército (3 ou mais cavaleiros) valem 2 pontos cada.',
+      ] },
+
+      { h: 'As primeiras aldeias decidem muito' },
+      { p: 'As duas aldeias iniciais são as decisões mais importantes do jogo. Três regras ajudam:' },
+      { ol: [
+        'Escolhe números prováveis. Com dois dados, o 6 e o 8 saem cinco vezes em cada 36 lançamentos, o 5 e o 9 quatro vezes, o 4 e o 10 três vezes, o 3 e o 11 duas, e o 2 e o 12 só uma. Um cruzamento com 6, 8 e 5 produz muito mais do que um com 2, 12 e 3.',
+        'Diversifica os recursos. Ter acesso a quatro ou cinco recursos diferentes significa depender menos de trocas.',
+        'Pensa no plano. Madeira e tijolo servem para estradas e aldeias (expandir); trigo e minério servem para cidades e cartas (crescer no mesmo sítio). Escolhe um caminho e posiciona-te para ele.',
+      ] },
+      { p: 'Lembra-te que a segunda aldeia dá logo recursos dos terrenos à volta: escolhe-a também a pensar no que precisas para as primeiras construções.' },
+
+      { h: 'Os portos' },
+      { p: 'Trocar com o banco custa 4 cartas iguais por 1. Um porto 3:1 baixa esse custo para 3, e um porto 2:1 deixa trocar 2 cartas de um recurso específico por qualquer outro. Se produzes muito de um recurso, uma aldeia no porto 2:1 desse recurso transforma o excesso em tudo o que precisas.' },
+
+      { h: 'Trocar com os outros' },
+      { ul: [
+        'Troca cedo e muitas vezes. Ficar à espera de que os dados te deem exatamente o que precisas é a forma mais lenta de jogar.',
+        'Não troques com quem está à frente. Ajudar o líder a construir a última cidade é ajudá-lo a ganhar.',
+        'Oferece trocas que pareçam justas para os dois. Um jogador que só faz propostas abusivas deixa de receber respostas.',
+      ] },
+
+      { h: 'O ladrão' },
+      { p: 'Quando sai um 7, ninguém produz e o ladrão move-se. Quem tem mais de 7 cartas na mão descarta metade, por isso não acumules cartas sem as usar. Quando és tu a mover o ladrão, põe-no no terreno mais produtivo do jogador que vai à frente, de preferência num número 6 ou 8, e rouba-lhe uma carta.' },
+
+      { h: 'Cidades: o caminho mais rápido para os pontos' },
+      { p: 'Uma cidade vale 2 pontos e duplica a produção desse cruzamento. Depois de teres três ou quatro aldeias, melhorar as que estão nos melhores números costuma valer mais do que continuar a expandir, sobretudo quando o espaço livre na ilha começa a acabar.' },
+
+      { h: 'Contar os pontos dos outros' },
+      { p: 'Aos 7 ou 8 pontos, um jogador está perto de ganhar: uma cidade, a estrada mais longa ou o maior exército podem acabar o jogo de repente. Repara em quem está perto dos 10 e junta-te aos outros para o travar: deixa de trocar com ele e põe-lhe o ladrão em cima.' },
+
+      { h: 'Jogar Colonos online' },
+      { p: 'No [[Colonos do Tuga Games|/colonos]] jogas de 2 a 4 jogadores online, ou sozinho contra 1 a 3 bots, sem conta. É uma boa forma de testar estratégias diferentes: experimenta uma partida a expandir com estradas e outra a crescer com cidades, e vê qual resulta melhor.' },
+    ],
+  },
+
+  {
+    slug: 'como-ganhar-no-spider-e-freecell',
+    title: 'Como ganhar no Spider e no FreeCell: dicas para os solitários clássicos',
+    description:
+      'Estratégias para os dois solitários mais famosos do computador: colunas vazias, células livres, ordem das jogadas e como planear para ganhar mais partidas no Spider e no FreeCell.',
+    emoji: '🕸️',
+    date: '2026-11-28',
+    games: ['spider', 'freecell'],
+    body: [
+      { p: 'Quem usou um computador com Windows nos anos 90 ou 2000 conhece bem o Spider e o FreeCell. São solitários: joga-se sozinho, contra as cartas. A grande diferença em relação ao Solitário clássico é que dependem muito mais de estratégia do que de sorte. No FreeCell, quase todos os jogos têm solução; no Spider, planear bem faz a diferença entre ganhar e ficar sem jogadas.' },
+
+      { h: 'Spider: as regras em resumo' },
+      { ul: [
+        'Usam-se dois baralhos (104 cartas) em 10 colunas, com o resto no monte.',
+        'Podes pôr uma carta em cima de outra de valor imediatamente acima, de qualquer naipe.',
+        'Só podes mover várias cartas de uma vez se forem seguidas e do mesmo naipe.',
+        'Quando não tiveres jogadas, dás 10 cartas novas do monte, uma por coluna.',
+        'Uma sequência completa, do Rei ao Ás do mesmo naipe, sai da mesa. Ganhas quando saírem as 8.',
+      ] },
+
+      { h: 'Spider: estratégia' },
+      { ol: [
+        'Esvazia uma coluna o mais cedo possível. Uma coluna vazia é a ferramenta mais poderosa do jogo: deixa-te arrumar sequências, mudar cartas de sítio e desbloquear cartas viradas para baixo.',
+        'Dá prioridade a destapar cartas viradas para baixo. Cada carta destapada é informação nova e, muitas vezes, uma jogada nova.',
+        'Quando tens várias jogadas possíveis, prefere a que junta cartas do mesmo naipe. Uma sequência de naipes misturados não sai da mesa e não se pode mover de uma vez.',
+        'Não te apresses a dar cartas do monte. Antes de cada distribuição, faz todas as jogadas úteis que conseguires, e tenta não deixar Reis no fundo de colunas cheias.',
+        'Usa o desfazer para explorar. Se não tens a certeza de qual jogada é melhor, experimenta e volta atrás.',
+      ] },
+      { p: 'Se nunca jogaste, começa com 1 naipe: aprendes a lógica do jogo sem a dificuldade de separar naipes. Depois passa para 2 e, quando ganhares com frequência, para 4.' },
+
+      { h: 'FreeCell: as regras em resumo' },
+      { ul: [
+        'As 52 cartas estão todas à vista, em 8 colunas.',
+        'Nas colunas, uma carta vai para cima de outra de cor diferente e valor imediatamente acima (um 7 vermelho em cima de um 8 preto).',
+        'Há 4 células livres, cada uma guarda uma carta temporariamente.',
+        'O objetivo é levar todas as cartas para as 4 fundações, uma por naipe, do Ás ao Rei.',
+      ] },
+
+      { h: 'FreeCell: estratégia' },
+      { ol: [
+        'Antes de mexer, olha. Como todas as cartas estão à vista, procura onde estão os Ases e os 2 e planeia as primeiras jogadas para os libertar.',
+        'Poupa as células livres. Cada célula ocupada reduz o número de cartas que consegues mover de uma vez. Uma célula cheia sem plano é uma célula perdida.',
+        'Esvaziar uma coluna vale mais do que uma célula livre: numa coluna vazia cabe uma sequência inteira, numa célula só cabe uma carta.',
+        'Não mandes cartas para as fundações à pressa. Às vezes um 3 vermelho ainda faz falta numa coluna para receber um 2 preto.',
+        'Quando não sabes o que fazer, desfaz e tenta outro caminho. Cada jogo tem um número e é sempre igual, por isso podes recomeçar e aplicar o que aprendeste.',
+      ] },
+
+      { h: 'Curiosidade: o jogo impossível' },
+      { p: 'Das primeiras 32 000 distribuições numeradas do FreeCell clássico, só uma não tem solução: a n.º 11982. Todas as outras podem ser ganhas com as jogadas certas. Se estás preso num jogo, a solução existe quase de certeza.' },
+
+      { h: 'Jogar online' },
+      { p: 'No Tuga Games podes jogar [[Spider|/spider]] (1, 2 ou 4 naipes) e [[FreeCell|/freecell]] grátis, no computador ou no telemóvel, com desfazer ilimitado e o jogo guardado se fechares a página. Com conta, as vitórias contam para as medalhas e para o ranking.' },
+    ],
+  },
+
+  {
+    slug: 'categorias-e-dicas-para-o-stop',
+    title: 'Stop: dicas para ganhar e ideias de categorias',
+    description:
+      'Como ganhar mais pontos no Stop (o jogo das categorias): estratégia para respostas únicas, letras difíceis, palavras de reserva para cada categoria e ideias de categorias novas para jogar em casa.',
+    emoji: '✋',
+    date: '2026-11-28',
+    games: ['stop', 'palavras', 'bombapalavras'],
+    body: [
+      { p: 'O Stop é um dos jogos de palavras mais populares em Portugal: sai uma letra e todos têm de preencher categorias como nome, país, animal ou comida com palavras começadas por essa letra. Quem acabar primeiro diz "Stop!" e todos param. Joga-se na escola, em viagens de carro e, hoje em dia, também online.' },
+      { p: 'Parece um jogo de rapidez, e é, mas há truques que fazem uma grande diferença nos pontos.' },
+
+      { h: 'Como funcionam os pontos' },
+      { p: 'No [[Stop do Tuga Games|/stop]], cada resposta vale 20 pontos se fores o único a responder nessa categoria, 10 se a tua resposta for diferente das dos outros e 5 se for repetida. Respostas inválidas podem ser anuladas pelos votos dos outros jogadores. Ou seja: ser original vale até quatro vezes mais do que dar a resposta óbvia.' },
+
+      { h: 'Estratégia: evita a primeira palavra' },
+      { p: 'A primeira palavra que te vem à cabeça é, quase sempre, a mesma que vem à cabeça dos outros. Para animal com "C", toda a gente pensa em "cão" ou "cavalo". "Camaleão" ou "caracol" valem mais. Treina-te para escrever a segunda ou terceira ideia, desde que não percas demasiado tempo.' },
+
+      { h: 'Estratégia: a ordem importa' },
+      { ul: [
+        'Começa pelas categorias mais fáceis para ti, para garantir pontos.',
+        'Se ficares preso numa categoria, salta-a e volta depois. Uma casa vazia custa menos do que perder a ronda inteira porque alguém disse "Stop!".',
+        'Se fores rápido, carrega em Stop assim que acabares: apanhas os outros com casas por preencher.',
+      ] },
+
+      { h: 'Palavras de reserva para as categorias clássicas' },
+      { p: 'Os bons jogadores têm, na cabeça, palavras menos óbvias para as letras mais comuns. Alguns exemplos:' },
+      { ul: [
+        'Nome: Bernardo, Diogo, Filipa, Gonçalo, Leonor, Mafalda, Rodrigo, Tomás.',
+        'País ou cidade: Bragança, Dinamarca, Évora, Finlândia, Guarda, Luanda, Marrocos, Nepal, Ovar, Tavira.',
+        'Animal: abutre, baleia, camaleão, doninha, esquilo, flamingo, gazela, hiena, lince, mocho, ouriço, pinguim, raposa, toupeira.',
+        'Comida: alheira, bacalhau, cozido, empada, francesinha, gaspacho, lampreia, migas, pastel de nata, rojões, sardinha, tripas.',
+        'Objeto: agrafador, balde, cabide, dedal, escadote, funil, guarda-chuva, isqueiro, lanterna, martelo, regador, tesoura.',
+        'Profissão: arquiteto, bombeiro, canalizador, dentista, enfermeiro, farmacêutico, jardineiro, marceneiro, nadador-salvador, pasteleiro, sapateiro.',
+      ] },
+
+      { h: 'Letras difíceis' },
+      { p: 'Letras como Q, X, Z ou J apanham muita gente desprevenida. Vale a pena ter uma resposta preparada para cada categoria:' },
+      { ul: [
+        'Q: Quim, Quénia, quati (um animal da América do Sul), queijada, quadro, químico.',
+        'X: Xavier, Xangai, xarroco (um peixe), xerém, xaile, xerife.',
+        'Z: Zé, Zâmbia, zebra, zimbro, zarabatana, zelador.',
+        'J: Joana, Japão, javali, jardineira, jarra, joalheiro.',
+      ] },
+
+      { h: 'Ideias de categorias para jogar em casa' },
+      { p: 'Quando jogas em papel, podes inventar as categorias que quiseres. Algumas que dão sempre boas risadas:' },
+      { ul: [
+        'Desculpa para chegar atrasado.',
+        'Coisa que se leva para a praia.',
+        'Nome de cão.',
+        'Personagem de desenhos animados.',
+        'Coisa que se encontra numa cozinha.',
+        'Banda ou cantor português.',
+        'Palavra que rima com o teu nome.',
+        'Prenda de Natal má.',
+      ] },
+
+      { h: 'Treinar o vocabulário' },
+      { p: 'Se gostas do Stop, há outros jogos que treinam o mesmo músculo: o [[Palavras|/palavras]], com uma palavra nova todos os dias, e a [[Bomba de Palavras|/bomba-de-palavras]], onde tens de pensar numa palavra com uma sílaba antes de a bomba rebentar.' },
+    ],
+  },
+
+  {
+    slug: 'estrategia-4-em-linha-galo-batalha-naval',
+    title: 'Estratégia para 4 em Linha, Jogo do Galo e Batalha Naval',
+    description:
+      'Como ganhar (ou nunca perder) nos três jogos de tabuleiro mais clássicos: ameaças duplas no 4 em Linha, garfos no Jogo do Galo e padrões de tiro na Batalha Naval.',
+    emoji: '🎯',
+    date: '2026-11-28',
+    games: ['quatro', 'galo', 'naval', 'xadrez'],
+    body: [
+      { p: 'São três jogos que quase toda a gente aprendeu em criança, muitas vezes com papel e caneta. Têm regras simples e partidas rápidas, mas escondem estratégias bem definidas. Quem as conhece ganha muito mais vezes, mesmo contra o computador.' },
+
+      { h: 'Jogo do Galo: nunca perder' },
+      { p: 'O Jogo do Galo é um jogo "resolvido": se os dois jogadores jogarem sem erros, acaba sempre empatado. Isso quer dizer que o objetivo realista contra um bom adversário é não perder, e contra um adversário distraído é aproveitar o primeiro erro.' },
+      { ul: [
+        'Quem começa deve jogar no centro ou num canto. O centro é a jogada mais segura; o canto prepara mais armadilhas.',
+        'Se o adversário começou no centro, responde num canto. Responder num lado é um erro clássico que pode dar a vitória ao outro.',
+        'Se o adversário começou num canto, responde no centro.',
+        'Procura o garfo: uma jogada que cria duas linhas de dois ao mesmo tempo. O adversário só consegue tapar uma.',
+        'Regra de ouro: antes de atacares, vê se o adversário tem uma linha de dois por tapar.',
+      ] },
+
+      { h: '4 em Linha: pensar em ameaças' },
+      { p: 'No 4 em Linha as peças caem até ao fundo da coluna, o que muda tudo: não podes jogar onde quiseres, só no topo de cada coluna. Com jogo perfeito, quem começa ganha, mas só se começar na coluna do meio.' },
+      { ul: [
+        'Controla o centro. A coluna do meio faz parte de mais linhas de quatro do que qualquer outra. As colunas ao lado dela são as seguintes em importância.',
+        'Cria ameaças duplas. Tal como o garfo no Jogo do Galo, duas ameaças de quatro ao mesmo tempo são impossíveis de defender.',
+        'Olha para as casas por baixo das ameaças. Se tens uma ameaça numa casa que ainda está "no ar", o adversário vai evitar jogar na casa de baixo, porque isso te daria a vitória. Isto limita as jogadas dele.',
+        'Pensa em pares e ímpares. Quem começa tem vantagem com ameaças em linhas ímpares (contando de baixo: 1.ª, 3.ª, 5.ª); quem joga em segundo, em linhas pares. Perto do fim do jogo, isto decide quem é obrigado a abrir caminho ao outro.',
+        'Bloqueia cedo. Uma linha de três do adversário com as duas pontas livres já é uma ameaça dupla.',
+      ] },
+
+      { h: 'Batalha Naval: atirar com método' },
+      { p: 'Na Batalha Naval há sorte, mas também há método. Disparar ao acaso desperdiça tiros; disparar com padrão encontra os navios muito mais depressa.' },
+      { ul: [
+        'Dispara em padrão de xadrez (uma casa sim, outra não). O navio mais pequeno ocupa 2 casas, por isso nenhum navio escapa a este padrão, e precisas de metade dos tiros.',
+        'Quando acertares, procura à volta. Dispara nas quatro casas vizinhas até descobrires a direção do navio, e depois segue nessa linha até o afundar.',
+        'Usa a regra do espaço. No Tuga Games os navios não se podem tocar, nem na diagonal. Por isso, à volta de um navio afundado só há água: não gastes tiros aí.',
+        'Pensa nos navios que faltam. Se só falta o porta-aviões (5 casas), procura zonas do tabuleiro com espaço para ele e ignora os buracos pequenos.',
+      ] },
+      { p: 'Ao esconder os teus navios:' },
+      { ul: [
+        'Não os ponhas todos nas bordas: os jogadores experientes procuram aí primeiro.',
+        'Mistura navios na horizontal e na vertical.',
+        'Varia de partida para partida: se jogas sempre com a mesma pessoa, ela vai aprender os teus hábitos.',
+      ] },
+
+      { h: 'Jogar online' },
+      { p: 'Podes treinar tudo isto no [[Jogo do Galo|/galo]], no [[4 em Linha|/quatro-em-linha]] e na [[Batalha Naval|/batalha-naval]], contra o computador ou contra um amigo. Quando estes ficarem fáceis, o passo seguinte é o [[Xadrez|/xadrez]]: temos um [[guia para principiantes|/guias/xadrez-para-principiantes]].' },
+    ],
+  },
 ]
 
 export const GUIDES_PATH = '/guias'

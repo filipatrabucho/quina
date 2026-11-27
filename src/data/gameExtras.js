@@ -250,7 +250,7 @@ export const GAME_EXTRAS = {
   colonos: {
     strategy: [
       'Escolhe as primeiras aldeias em cruzamentos de números prováveis (6, 8, 5, 9) e com recursos variados. O 7 é o número que mais sai, mas não produz nada: é o do ladrão.',
-      'No início, madeira e barro são essenciais para estradas e aldeias; mais tarde, trigo e minério para cidades. Troca com os outros jogadores sempre que te faltar um recurso: ficar à espera dos dados é a forma mais lenta de ganhar.',
+      'No início, madeira e tijolo são essenciais para estradas e aldeias; mais tarde, trigo e minério para cidades. Troca com os outros jogadores sempre que te faltar um recurso: ficar à espera dos dados é a forma mais lenta de ganhar.',
     ],
     trivia: [
       'Com dois dados, o 7 sai em média uma vez em cada 6 lançamentos, enquanto o 2 e o 12 só saem uma vez em cada 36.',
