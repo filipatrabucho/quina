@@ -792,7 +792,7 @@ function useLook(user) {
 function TimeOptions({ cooldown, meeting, onChange }) {
   return (
     <div className="imp-times">
-      <p className="modal-note">Tempo de espera do impostor entre mortes:</p>
+      <p className="imp-card__label">Tempo entre mortes do impostor</p>
       <div className="bot-levels">
         {COOLDOWN_OPTIONS.map((s) => (
           <button key={s} type="button" className={`mode-btn${cooldown === s ? ' mode-btn--active' : ''}`} onClick={() => onChange({ cooldown: s, meeting })} data-testid={`imp-cd-${s}`}>
@@ -800,7 +800,7 @@ function TimeOptions({ cooldown, meeting, onChange }) {
           </button>
         ))}
       </div>
-      <p className="modal-note">Duração das reuniões:</p>
+      <p className="imp-card__label">Duração das reuniões</p>
       <div className="bot-levels">
         {MEETING_OPTIONS.map((s) => (
           <button key={s} type="button" className={`mode-btn${meeting === s ? ' mode-btn--active' : ''}`} onClick={() => onChange({ cooldown, meeting: s })} data-testid={`imp-meet-${s}`}>
@@ -842,29 +842,47 @@ function VsBots() {
 
   if (!game) {
     return (
-      <div className="game-panel">
-        <p className="game-status">Quantos bots na nave?</p>
-        <div className="bot-levels">
-          {[3, 4, 5, 6, 7, 8, 9].map((n) => (
-            <button key={n} type="button" className={`mode-btn${bots === n ? ' mode-btn--active' : ''}`} onClick={() => setBots(n)} data-testid={`imp-bots-${n}`}>
-              {n}
-            </button>
-          ))}
+      <div className="game-panel imp-setup">
+        <div className="imp-setup__cols">
+          <section className="imp-card" aria-labelledby="imp-cfg">
+            <h3 id="imp-cfg">Configurar partida</h3>
+            <div className="imp-card__row">
+              <p className="imp-card__label">Bots na nave <span>{bots + 1} tripulantes contigo</span></p>
+              <div className="bot-levels">
+                {[3, 4, 5, 6, 7, 8, 9].map((n) => (
+                  <button key={n} type="button" className={`mode-btn${bots === n ? ' mode-btn--active' : ''}`} onClick={() => setBots(n)} data-testid={`imp-bots-${n}`}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <p className="imp-card__note">{bots + 1 >= 8 ? 'Com 8 ou mais há 2 impostores.' : 'Com menos de 8 há 1 impostor.'} Podes calhar a ser tu!</p>
+            </div>
+            <TimeOptions cooldown={times.cooldown} meeting={times.meeting} onChange={setTimes} />
+          </section>
+          <section className="imp-card" aria-labelledby="imp-chr">
+            <h3 id="imp-chr">A tua personagem</h3>
+            <LookPicker user={user} look={look} onChange={setLook} />
+          </section>
         </div>
-        <p className="modal-note">{bots + 1 >= 8 ? 'Com 8 ou mais há 2 impostores.' : 'Com menos de 8 há 1 impostor.'} Podes calhar a ser tu!</p>
-        <TimeOptions cooldown={times.cooldown} meeting={times.meeting} onChange={setTimes} />
-        <LookPicker user={user} look={look} onChange={setLook} />
-        <button
-          type="button"
-          className="share-btn"
-          data-testid="imp-start"
-          onClick={() => {
-            const ids = ['tu', ...Array.from({ length: bots }, (_, i) => `bot${i}`)]
-            setGame(startGame(ids, ids.slice(1), Date.now(), Math.random, { killCooldown: times.cooldown * 1000, meetingMs: times.meeting * 1000, looks: { tu: look || {} } }))
-          }}
-        >
-          Começar
-        </button>
+        <div className="imp-startbar">
+          <div className="imp-startbar__chips">
+            <span>Contra bots</span>
+            <span>{bots + 1} tripulantes</span>
+            <span>Mortes a cada {times.cooldown} s</span>
+            <span>Reuniões de {times.meeting} s</span>
+          </div>
+          <button
+            type="button"
+            className="share-btn"
+            data-testid="imp-start"
+            onClick={() => {
+              const ids = ['tu', ...Array.from({ length: bots }, (_, i) => `bot${i}`)]
+              setGame(startGame(ids, ids.slice(1), Date.now(), Math.random, { killCooldown: times.cooldown * 1000, meetingMs: times.meeting * 1000, looks: { tu: look || {} } }))
+            }}
+          >
+            Começar partida
+          </button>
+        </div>
       </div>
     )
   }

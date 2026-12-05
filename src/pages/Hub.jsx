@@ -11,14 +11,18 @@ import { dayNumber, squares, solvedCount, todayResult, PER_DAY } from '../games/
 import { dailyPlayers, recentGames } from '../lib/plays.js'
 import AppPromo from '../components/AppPromo.jsx'
 import { getSiteRanking } from '../lib/social.js'
+import { articlesForGame, articlePath } from '../data/articles.js'
+import { GUIDES } from '../data/gameGuides.js'
 import { RANK_CATEGORIES, RankList } from './Ranking.jsx'
 
-const MODE_LABEL = { online: 'Multiplayer', bot: 'vs Bot', solo: 'Solo', diario: 'Diário' }
-// Os jogos grandes do topo: os 3 primeiros desta lista que a pessoa pode ver
+const MODE_LABEL = { online: 'Multiplayer', bot: 'Contra bots', solo: 'Solo', diario: 'Diário' }
+// Os jogos em destaque: os 3 primeiros desta lista que a pessoa pode ver
 // (os jogos em beta só aparecem aos testers).
-const FEATURED_PICKS = ['emojis', 'stop', 'memes', 'sueca', 'palavras']
-// Quantas miniaturas antes do anúncio a meio da grelha.
-const BEFORE_AD = 6
+const FEATURED_PICKS = ['emojidia', 'cartas', 'palavras', 'emojis', 'stop', 'memes', 'sueca']
+// O "jogo da semana" quando nenhum está promovido no backoffice.
+const HERO_DEFAULT = ['impostor', 'sueca', 'emojis']
+// Quantos jogos antes do anúncio a meio da grelha.
+const BEFORE_AD = 12
 
 const normalize = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -26,41 +30,72 @@ function playersLabel(players) {
   const p = players.replace(' a ', '–')
   return p === '1' ? '1 jogador' : `${p} jogadores`
 }
+const metaLine = (g) => [playersLabel(g.players), ...g.tags.map((t) => MODE_LABEL[t])].join(' · ')
 
-const PlayIcon = () => (
-  <span className="play-dot" aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-  </span>
+const Chevron = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
 )
 
-function BigTile({ game }) {
+// Jogo da semana: o primeiro promovido no backoffice (ou um dos clássicos).
+function Hero({ game }) {
+  const guide = articlesForGame(game.key)[0]
+  const intro = GUIDES[game.key]?.intro
   return (
-    <Link to={game.to} className={`gtile gtile--big gtile--${game.key}`} title={game.description}>
-      <div className="gtile__art"><GamePreview game={game.key} /></div>
-      <div className="gtile__bar">
-        <GameIcon game={game.key} size={40} />
-        <div className="gtile__bar-text">
-          <h2>{game.title}</h2>
-          <span>{playersLabel(game.players)} · {MODE_LABEL[game.tags[0]]}</span>
+    <section className={`home-hero gtile--${game.key}`} aria-label="Jogo da semana" data-testid="home-hero">
+      <div className="home-hero__body">
+        <span className="home-hero__badge">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" /></svg>
+          {game.promoted ? 'Em destaque' : 'Jogo da semana'}{game.beta ? ' · Beta' : ''}
+        </span>
+        <h2>{game.title}</h2>
+        <p>{game.description || intro}</p>
+        <div className="home-hero__tags">
+          <span>{playersLabel(game.players)}</span>
+          {game.tags.map((t) => <span key={t}>{MODE_LABEL[t]}</span>)}
         </div>
-        <PlayIcon />
+        <div className="home-hero__cta">
+          <Link to={game.to} className="hero-btn hero-btn--primary" data-testid="hero-play">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+            Jogar agora
+          </Link>
+          <Link to={guide ? articlePath(guide) : `${game.to}`} className="hero-btn">Como se joga</Link>
+        </div>
       </div>
-    </Link>
+      <div className="home-hero__art" aria-hidden="true"><GamePreview game={game.key} /></div>
+    </section>
   )
 }
 
-function Tile({ game }) {
-  return (
-    <Link to={game.to} className={`gtile gtile--${game.key}`} title={game.description}>
-      <div className="gtile__art"><GamePreview game={game.key} /></div>
-      <span className="gtile__name">{game.title}</span>
-      {game.beta && <span className="gtile__badge">Beta</span>}
-    </Link>
-  )
-}
-
-// Topo da página inicial: começar logo uma partida e o desafio de hoje.
+// Começar já: com amigos no Discord ou sozinho contra bots.
 function QuickStart() {
+  return (
+    <section className="home-quick" aria-label="Começar a jogar">
+      <Link to="/jogos-para-discord" className="quick-card quick-card--discord" data-testid="quick-discord">
+        <span className="quick-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3" /></svg>
+        </span>
+        <span className="quick-card__text">
+          <b>Jogar com amigos no Discord</b>
+          <small>Cria uma sala, partilha o link na chamada e joguem todos.</small>
+        </span>
+        <Chevron />
+      </Link>
+      <Link to="/sueca?modo=bot&jogar=1" className="quick-card quick-card--play" data-testid="quick-play">
+        <span className="quick-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4M9 13v1M15 13v1" /><circle cx="12" cy="3.5" r="1" /></svg>
+        </span>
+        <span className="quick-card__text">
+          <b>Jogar já sozinho</b>
+          <small>Sueca contra bots, sem conta e sem esperar.</small>
+        </span>
+        <Chevron />
+      </Link>
+    </section>
+  )
+}
+
+// Desafios diários (coluna da direita): Emoji do Dia, Palavras e Fiada.
+function DailyChallenges({ games }) {
   const [done, setDone] = useState(null)
   const [players, setPlayers] = useState(null)
   const [n, setN] = useState(null)
@@ -70,65 +105,47 @@ function QuickStart() {
     setDone(todayResult())
     dailyPlayers('emojidia').then(setPlayers)
   }, [])
+  const others = ['palavras', 'fiada'].map((k) => games.find((g) => g.key === k)).filter(Boolean)
   return (
-    <section className="home-quick" aria-label="Começar a jogar">
-      <Link to="/jogos-para-discord" className="quick-card quick-card--discord" data-testid="quick-discord">
-        <span className="quick-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6zM8.3 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.4 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z" /></svg>
-        </span>
-        <span className="quick-card__text">
-          <b>Jogar com amigos no Discord</b>
-          <small>Cria uma sala, cola o link no chat e joguem todos durante a chamada.</small>
-        </span>
-      </Link>
-      <Link to="/sueca?modo=bot&jogar=1" className="quick-card quick-card--play" data-testid="quick-play">
-        <span className="quick-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-        </span>
-        <span className="quick-card__text">
-          <b>Jogar já sozinho</b>
-          <small>Sueca contra bots, sem conta e sem esperar.</small>
-        </span>
-      </Link>
-      <Link to="/emoji-do-dia" className={`quick-card quick-card--daily${done ? ' quick-card--done' : ''}`} data-testid="quick-daily">
-        <GameIcon game="emojidia" size={44} />
-        <span className="quick-card__text">
+    <section className="aside-card" aria-label="Desafios de hoje">
+      <div className="aside-card__head">
+        <h2>Desafios de hoje</h2>
+        <span>Novos à meia-noite</span>
+      </div>
+      <Link to="/emoji-do-dia" className={`daily-row${done ? ' daily-row--done' : ''}`} data-testid="quick-daily">
+        <GameIcon game="emojidia" size={40} />
+        <span className="daily-row__text">
           <b>Emoji do Dia{n ? ` #${n}` : ''}</b>
-          {done ? (
-            <small>Feito: {squares(done)} {solvedCount(done)}/{PER_DAY}. Volta amanhã!</small>
-          ) : (
-            <small>5 enigmas, os mesmos para toda a gente.{players > 0 ? ` ${players} ${players === 1 ? 'pessoa já jogou' : 'pessoas já jogaram'} hoje.` : ''}</small>
-          )}
+          <small>{done ? `Feito: ${squares(done)} ${solvedCount(done)}/${PER_DAY}` : players > 0 ? `${players} ${players === 1 ? 'pessoa já jogou' : 'pessoas já jogaram'} hoje` : `${PER_DAY} enigmas`}</small>
         </span>
-        <span className="quick-card__cta">{done ? 'Partilhar' : 'Jogar'}</span>
+        <span className="daily-row__cta daily-row__cta--primary">{done ? 'Ver' : 'Jogar'}</span>
       </Link>
-    </section>
-  )
-}
-
-// Jogos promovidos no backoffice: em destaque no topo da página inicial.
-function Promoted({ games }) {
-  if (!games.length) return null
-  return (
-    <section className={`home-promo${games.length > 1 ? ' home-promo--multi' : ''}`} aria-label="Em destaque" data-testid="home-promo">
-      {games.map((g) => (
-        <Link key={g.key} to={g.to} className={`promo-card gtile--${g.key}`} data-testid={`promo-${g.key}`}>
-          <div className="promo-card__art" aria-hidden="true"><GamePreview game={g.key} /></div>
-          <div className="promo-card__body">
-            <span className="promo-card__kicker">⭐ Em destaque{g.beta ? ' · Beta' : ''}</span>
-            <h2><GameIcon game={g.key} size={36} />{g.title}</h2>
-            <p>{g.description}</p>
-            <span className="promo-card__meta">{playersLabel(g.players)} · {g.tags.map((t) => MODE_LABEL[t]).join(' · ')}</span>
-            <span className="btn btn--primary promo-card__cta">Jogar agora</span>
-          </div>
+      {others.map((g) => (
+        <Link key={g.key} to={g.to} className="daily-row">
+          <GameIcon game={g.key} size={40} />
+          <span className="daily-row__text">
+            <b>{g.title}</b>
+            <small>{g.key === 'palavras' ? '6 tentativas' : 'Desafio do dia'}</small>
+          </span>
+          <span className="daily-row__cta">Jogar</span>
         </Link>
       ))}
     </section>
   )
 }
 
+function InviteCard() {
+  return (
+    <section className="aside-card aside-card--invite" aria-label="Convida amigos">
+      <h2>Joga com a malta</h2>
+      <p>Convida amigos para o Tuga Games e ganha medalhas, itens para o teu boneco e prémios.</p>
+      <Link to="/convidar" className="hero-btn hero-btn--discord">Convidar amigos</Link>
+    </section>
+  )
+}
+
 // Ranking do mês na página inicial (top 3 de três categorias).
-const HOME_RANKS = ['wins', 'plays', 'days']
+const HOME_RANKS = ['plays', 'wins', 'days']
 function HomeRanking() {
   const [data, setData] = useState(null)
   useEffect(() => {
@@ -136,15 +153,15 @@ function HomeRanking() {
   }, [])
   if (data === false) return null
   return (
-    <section className="home-ranking" aria-label="Ranking do mês" data-testid="home-ranking">
-      <div className="home-ranking__head">
-        <h2>🏆 Ranking do mês</h2>
-        <Link to="/ranking" className="link-btn">Ver ranking completo →</Link>
+    <section className="home-section home-ranking" aria-label="Ranking do mês" data-testid="home-ranking">
+      <div className="home-section__head">
+        <h2>Ranking do mês</h2>
+        <Link to="/ranking">Ver ranking completo</Link>
       </div>
       <div className="home-ranking__cols">
         {RANK_CATEGORIES.filter((c) => HOME_RANKS.includes(c.key)).map((c) => (
           <div key={c.key} className="home-ranking__col">
-            <h3><span aria-hidden="true">{c.icon}</span> {c.title}</h3>
+            <h3>{c.title}</h3>
             {data ? <RankList cat={c} list={data[c.key]} compact /> : <p className="rank-empty">A carregar…</p>}
           </div>
         ))}
@@ -157,10 +174,10 @@ function HomeRanking() {
 function ContinuePlaying({ games }) {
   const [keys, setKeys] = useState([])
   useEffect(() => setKeys(recentGames()), [])
-  const list = keys.map((k) => games.find((g) => g.key === k)).filter(Boolean).slice(0, 5)
+  const list = keys.map((k) => games.find((g) => g.key === k)).filter(Boolean).slice(0, 6)
   if (!list.length) return null
   return (
-    <section className="home-continue" aria-label="Continuar a jogar" data-testid="continue-playing">
+    <section className="home-section home-continue" aria-label="Continuar a jogar" data-testid="continue-playing">
       <h2>Continuar a jogar</h2>
       <div className="home-continue__list">
         {list.map((g) => (
@@ -171,6 +188,43 @@ function ContinuePlaying({ games }) {
         ))}
       </div>
     </section>
+  )
+}
+
+// Em destaque: cartões grandes com a pré-visualização do jogo.
+function Featured({ games }) {
+  if (!games.length) return null
+  return (
+    <section className="home-section" aria-label="Em destaque" data-testid="home-promo">
+      <div className="home-section__head">
+        <h2>Em destaque</h2>
+        <a href="#jogos">Ver todos</a>
+      </div>
+      <div className="feat-grid">
+        {games.map((g) => (
+          <Link key={g.key} to={g.to} className={`feat-card gtile--${g.key}`} data-testid={`promo-${g.key}`}>
+            <div className="feat-card__art" aria-hidden="true"><GamePreview game={g.key} /></div>
+            <div className="feat-card__body">
+              <h3>{g.title}{g.beta && <span className="gtile__badge">Beta</span>}</h3>
+              <p>{g.description}</p>
+              <small>{metaLine(g)}</small>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function GameCard({ game }) {
+  return (
+    <Link to={game.to} className={`game-card gtile--${game.key}`} title={game.description}>
+      <GameIcon game={game.key} size={44} />
+      <span className="game-card__text">
+        <b>{game.title}{game.beta && <span className="gtile__badge">Beta</span>}</b>
+        <small>{playersLabel(game.players)} · {MODE_LABEL[game.tags[0]]}</small>
+      </span>
+    </Link>
   )
 }
 
@@ -188,84 +242,95 @@ export default function Hub() {
     (g) => (!category || g.tags.includes(category)) && (!q || normalize(`${g.title} ${g.short} ${g.description}`).includes(q)),
   )
   const browsing = !category && !q
-  const big = browsing ? FEATURED_PICKS.map((k) => games.find((g) => g.key === k)).filter(Boolean).slice(0, 3) : []
-  const rest = browsing ? list.filter((g) => !big.includes(g)) : list
-  const current = CATEGORIES.find((c) => c.key === category)
+  const promoted = games.filter((g) => g.promoted)
+  const hero = promoted[0] || HERO_DEFAULT.map((k) => games.find((g) => g.key === k)).find(Boolean) || games[0]
+  const featured = [...promoted.slice(1), ...FEATURED_PICKS.map((k) => games.find((g) => g.key === k))]
+    .filter((g, i, a) => g && g !== hero && a.indexOf(g) === i)
+    .slice(0, 3)
   const count = (key) => (key ? games.filter((g) => g.tags.includes(key)).length : games.length)
 
   return (
-    <main className="home">
-      {/* No telemóvel o menu lateral está fechado: pesquisa e categorias aqui. */}
-      <div className="home-mobile-tools">
-        <GameSearch className="side-search home-search" />
-        <nav className="home-cats" aria-label="Categorias">
-          {[{ key: null, label: 'Todos' }, ...CATEGORIES].map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              className={`home-cat${category === c.key && !q ? ' home-cat--active' : ''}`}
-              aria-pressed={category === c.key && !q}
-              onClick={() => setParams(c.key ? { cat: c.key } : {})}
-            >
-              {c.label}
-              <span className="home-cat__n">{count(c.key)}</span>
-            </button>
-          ))}
-        </nav>
-      </div>
-
-      {browsing && <Promoted games={games.filter((g) => g.promoted)} />}
-      {browsing && <QuickStart />}
-      {browsing && <ContinuePlaying games={games} />}
-      {browsing && <HomeRanking />}
-      {browsing && <AppPromo />}
-
-      {!browsing && (
-        <div className="home-filter">
-          <h2>{q ? `Resultados para “${query}”` : current.label} <span>{list.length}</span></h2>
-          <button type="button" className="link-btn" onClick={() => setParams({})}>Ver todos os jogos</button>
+    <div className="home-layout">
+      <main className="home">
+        {/* No telemóvel o menu lateral está fechado: pesquisa aqui. */}
+        <div className="home-mobile-tools">
+          <GameSearch className="side-search home-search" />
         </div>
-      )}
 
-      {list.length === 0 ? (
-        <p className="home-empty">
-          Nenhum jogo encontrado.{' '}
-          <button type="button" className="link-btn" onClick={() => setParams({})}>Ver todos</button>
-        </p>
-      ) : (
-        <div className="tile-grid" id="jogos">
-          {big.map((g) => <BigTile key={g.key} game={g} />)}
-          {rest.slice(0, BEFORE_AD).map((g) => <Tile key={g.key} game={g} />)}
-          {browsing && rest.length > BEFORE_AD && (
-            <div className="tile-grid__ad">
-              <AdSlot variant="banner" />
+        {browsing && hero && <Hero game={hero} />}
+        {browsing && <QuickStart />}
+        {browsing && <AppPromo />}
+        {browsing && <ContinuePlaying games={games} />}
+        {browsing && <Featured games={featured} />}
+
+        <section className="home-section" id="jogos" aria-label="Todos os jogos">
+          <div className="home-section__head home-section__head--wrap">
+            <h2>{q ? `Resultados para “${query}”` : 'Todos os jogos'} {!browsing && <span className="home-count">{list.length}</span>}</h2>
+            <div className="seg" role="group" aria-label="Filtrar por modo">
+              {[{ key: null, label: 'Todos' }, ...CATEGORIES].map((c) => (
+                <button
+                  key={c.label}
+                  type="button"
+                  className={`seg__btn${category === c.key && !q ? ' seg__btn--on' : ''}`}
+                  aria-pressed={category === c.key && !q}
+                  onClick={() => setParams(c.key ? { cat: c.key } : {})}
+                >
+                  {c.label}
+                  <span className="seg__n">{count(c.key)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          {list.length === 0 ? (
+            <p className="home-empty">
+              Nenhum jogo encontrado.{' '}
+              <button type="button" className="link-btn" onClick={() => setParams({})}>Ver todos</button>
+            </p>
+          ) : (
+            <div className="game-grid">
+              {list.slice(0, BEFORE_AD).map((g) => <GameCard key={g.key} game={g} />)}
+              {browsing && list.length > BEFORE_AD && (
+                <div className="game-grid__ad">
+                  <AdSlot variant="banner" />
+                </div>
+              )}
+              {list.slice(BEFORE_AD).map((g) => <GameCard key={g.key} game={g} />)}
             </div>
           )}
-          {rest.slice(BEFORE_AD).map((g) => <Tile key={g.key} game={g} />)}
-        </div>
-      )}
+        </section>
 
-      <section className="home-about">
-        <h2>Sobre o Tuga Games</h2>
-        <div className="home-about__cols">
-          <div>
-            <h3>Feito para chamadas de Discord</h3>
-            <p>Estão em chamada? Cria uma sala, cola o link no chat e joguem todos ao mesmo tempo, enquanto falam. <Link to="/jogos-para-discord">Ver os jogos para o Discord</Link>.</p>
+        {browsing && <HomeRanking />}
+
+        <section className="home-about">
+          <h2>Sobre o Tuga Games</h2>
+          <div className="home-about__cols">
+            <div>
+              <h3>Feito para chamadas de Discord</h3>
+              <p>Estão em chamada? Cria uma sala, cola o link no chat e joguem todos ao mesmo tempo, enquanto falam. <Link to="/jogos-para-discord">Ver os jogos para o Discord</Link>.</p>
+            </div>
+            <div>
+              <h3>Sem instalar nada</h3>
+              <p>Todos os jogos abrem no browser, no computador ou no telemóvel. Não há downloads, aplicações nem bots para adicionar ao servidor.</p>
+            </div>
+            <div>
+              <h3>Também sozinho</h3>
+              <p>Sem ninguém online? Joga contra bots, faz o Emoji do Dia ou um solitário. Cada vitória conta para as medalhas e para o top. Aprende as regras e estratégias nos nossos <Link to="/guias">guias</Link>.</p>
+            </div>
           </div>
-          <div>
-            <h3>Sem instalar nada</h3>
-            <p>Todos os jogos abrem no browser, no computador ou no telemóvel. Não há downloads, aplicações nem bots para adicionar ao servidor.</p>
+          <div className="home-about__links">
+            {!hasAccount && <Link to="/conta?modo=criar" className="btn btn--primary btn--small">Criar conta grátis</Link>}
+            <Link to="/sobre" className="link-btn">Mais sobre o site</Link>
           </div>
-          <div>
-            <h3>Também sozinho</h3>
-            <p>Sem ninguém online? Joga contra bots, faz o Emoji do Dia ou um solitário. Cada vitória conta para as medalhas e para o top.</p>
-          </div>
+        </section>
+      </main>
+
+      <aside className="home-aside" aria-label="Desafios e novidades">
+        <DailyChallenges games={games} />
+        <InviteCard />
+        <div className="home-aside__ad">
+          <AdSlot variant="rail" />
         </div>
-        <div className="home-about__links">
-          {!hasAccount && <Link to="/conta?modo=criar" className="btn btn--primary btn--small">Criar conta grátis</Link>}
-          <Link to="/sobre" className="link-btn">Mais sobre o site</Link>
-        </div>
-      </section>
-    </main>
+      </aside>
+    </div>
   )
 }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import GameIcon from '../../components/GameIcon.jsx'
+import { GameHeader } from '../../components/GameShell.jsx'
+import { openRules, registerShell } from '../../lib/rules.js'
 import { recordResultOnce } from '../../lib/social.js'
 import { dailyPlayers } from '../../lib/plays.js'
 import { whatsappUrl } from '../../lib/share.js'
@@ -106,6 +108,8 @@ export default function EmojiDiaGame() {
   const inputRef = useRef(null)
   const done = st.results.length >= PER_DAY
 
+  // O botão "Como se joga" está no cabeçalho (sem o botão flutuante).
+  useEffect(() => registerShell(null), [])
   useEffect(() => save(STATE_KEY(day), st), [st, day])
   useEffect(() => {
     dailyPlayers('emojidia').then(setPlayers)
@@ -144,11 +148,7 @@ export default function EmojiDiaGame() {
   const puzzle = !done ? PUZZLES[ids[st.i]] : null
   return (
     <>
-      <header className="header header--game">
-        <span className="icon-btn icon-btn--ghost" aria-hidden="true" />
-        <h2 className="game-title"><GameIcon game="emojidia" size={30} />Emoji do Dia <span className="ed-num">#{n}</span></h2>
-        <span className="icon-btn icon-btn--ghost" aria-hidden="true" />
-      </header>
+      <GameHeader game="emojidia" title={<>Emoji do Dia <span className="ed-num">#{n}</span></>} onHelp={openRules} />
       <main className="game-area">
         <div className="game-panel ed">
           {!done && <div className="ed-progress" aria-label="Progresso">

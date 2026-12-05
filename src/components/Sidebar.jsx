@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { visibleGames } from '../data/games.js'
 import { useSocial } from '../social/SocialContext.jsx'
@@ -93,14 +93,29 @@ function Icon({ name }) {
 
 export const CATEGORIES = [
   { key: 'online', label: 'Multiplayer', icon: 'online' },
-  { key: 'bot', label: 'vs Bot', icon: 'bot' },
+  { key: 'bot', label: 'Contra bots', icon: 'bot' },
   { key: 'solo', label: 'Solo', icon: 'solo' },
   { key: 'diario', label: 'Diários', icon: 'diario' },
 ]
 
-export function GameSearch({ onDone, className = 'side-search' }) {
+export function GameSearch({ onDone, className = 'side-search', shortcut = false }) {
   const location = useLocation()
   const navigate = useNavigate()
+  const inputRef = useRef(null)
+  // Tecla "/" vai para a pesquisa (fora de campos de texto).
+  useEffect(() => {
+    if (!shortcut) return undefined
+    const onKey = (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      const t = e.target
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+      if (!inputRef.current || !inputRef.current.offsetParent) return
+      e.preventDefault()
+      inputRef.current.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shortcut])
   const current = location.pathname === '/' ? new URLSearchParams(location.search).get('q') || '' : ''
   const [value, setValue] = useState(current)
   // Acompanha o endereço (ex.: carregar em "Início" limpa a pesquisa).
@@ -130,9 +145,11 @@ export function GameSearch({ onDone, className = 'side-search' }) {
             navigate(q ? `/?q=${encodeURIComponent(q)}` : '/', { replace: true })
           }
         }}
-        placeholder="Pesquisar jogos…"
+        placeholder="Pesquisar jogos"
         aria-label="Pesquisar jogos"
+        ref={inputRef}
       />
+      {shortcut && <kbd className="side-search__kbd" aria-hidden="true">/</kbd>}
     </form>
   )
 }
@@ -159,7 +176,7 @@ export default function Sidebar({ onNavigate }) {
         <Logo size={28} />
       </Link>
 
-      <GameSearch onDone={onNavigate} />
+      <GameSearch onDone={onNavigate} shortcut />
 
       <nav className="side-nav" aria-label="Menu">
         <Link to="/" className={`side-link${homeActive ? ' side-link--on' : ''}`} onClick={onNavigate} title="Início">
@@ -182,13 +199,6 @@ export default function Sidebar({ onNavigate }) {
           <Icon name="gift" />
           <span className="side-link__label">Convida amigos</span>
         </Link>
-        {CATEGORIES.map((c) => (
-          <Link key={c.key} to={`/?cat=${c.key}`} className={`side-link side-link--cat${cat === c.key ? ' side-link--on' : ''}`} onClick={onNavigate}>
-            <Icon name={c.icon} />
-            <span className="side-link__label">{c.label}</span>
-            <small>{count(c.key)}</small>
-          </Link>
-        ))}
         {s && (
           <button type="button" className="side-link" onClick={openFriends} title="Amigos e mensagens">
             <Icon name="friends" />
@@ -196,6 +206,20 @@ export default function Sidebar({ onNavigate }) {
             {s.totalUnread > 0 && <em className="side-badge">{s.totalUnread}</em>}
           </button>
         )}
+      </nav>
+
+      <nav className="side-nav side-modes" aria-label="Modos de jogo">
+        <p className="side-games__title">Modos</p>
+        {CATEGORIES.map((c) => (
+          <Link key={c.key} to={`/?cat=${c.key}`} className={`side-link side-link--cat${cat === c.key ? ' side-link--on' : ''}`} onClick={onNavigate}>
+            <Icon name={c.icon} />
+            <span className="side-link__label">{c.label}</span>
+            <small>{count(c.key)}</small>
+          </Link>
+        ))}
+      </nav>
+
+      <div className="side-nav side-bottom">
         <button
           type="button"
           className="side-link"
@@ -215,7 +239,7 @@ export default function Sidebar({ onNavigate }) {
             <span className="side-link__label">Backoffice</span>
           </Link>
         )}
-      </nav>
+      </div>
 
       {!loading && !hasAccount && (
         <div className="side-promo">

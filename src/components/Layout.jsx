@@ -42,6 +42,23 @@ function AccountChip() {
   )
 }
 
+// Cumprimento no topo da página inicial ("Boa noite, nome").
+function HomeGreeting() {
+  const { user } = useAuth()
+  const [hello, setHello] = useState('')
+  useEffect(() => {
+    const h = new Date().getHours()
+    setHello(h >= 6 && h < 13 ? 'Bom dia' : h >= 13 && h < 20 ? 'Boa tarde' : 'Boa noite')
+  }, [])
+  const name = user && !user.is_anonymous ? getDisplayName(user) : ''
+  return (
+    <div className="topbar__hello">
+      <p>{hello && name ? `${hello}, ${name}` : 'Mini-jogos grátis para jogar com amigos no Discord'}</p>
+      <h1 className="topbar__title">O que jogamos hoje?</h1>
+    </div>
+  )
+}
+
 // Jogo da página atual (os jogos em beta só contam para quem os pode ver).
 function useCurrentGame() {
   const { pathname } = useLocation()
@@ -134,12 +151,12 @@ function SiteShell() {
           <Link to="/" className="topbar__logo" aria-label="Página inicial do Tuga Games">
             <Logo size={28} />
           </Link>
-          {isHome && (
-            <h1 className="topbar__title">
-              Mini-jogos para jogar com amigos no Discord <span>Ou sozinho, contra bots.</span>
-            </h1>
-          )}
+          {isHome && <HomeGreeting />}
           <div className="topbar__actions">
+            <Link to="/jogos-para-discord" className="topbar__room" data-testid="topbar-room">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span>Criar sala</span>
+            </Link>
             <HeaderChatButton />
             <AccountChip />
           </div>
@@ -154,7 +171,7 @@ function SiteShell() {
               </div>
             )}
           </div>
-          {ads && (
+          {ads && !isHome && (
             <aside className="side-col side-col--right">
               <AdSlot variant="rail" />
             </aside>

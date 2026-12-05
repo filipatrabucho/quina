@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { gameBreak } from '../../lib/ads.js'
 import { GRID_SIZE, getTodayDeck, getTodayKey, isValidPlacement, buildInitialSetup } from './utils/fiadaLogic.js'
-import GameIcon from '../../components/GameIcon.jsx'
+import { GameHeader } from '../../components/GameShell.jsx'
 import { RefreshIcon } from '../../components/Icons.jsx'
 import { recordResultOnce } from '../../lib/social.js'
 import FiadaMultiplayer from './components/FiadaMultiplayer.jsx'
@@ -136,15 +136,16 @@ export default function FiadaGame() {
 
   return (
     <>
-      <header className="header header--game">
-        <button className="icon-btn" onClick={() => setShowHelp(true)} aria-label="Como jogar">
-          ?
-        </button>
-        <h2 className="game-title"><GameIcon game="fiada" size={30} />Fiada</h2>
-        <button className="icon-btn" onClick={newGame} aria-label="Novo jogo" title="Novo jogo">
-          <RefreshIcon />
-        </button>
-      </header>
+      <GameHeader
+        game="fiada"
+        title="Fiada"
+        onHelp={() => setShowHelp(true)}
+        right={
+          <button className="icon-btn" onClick={newGame} aria-label="Novo jogo" title="Novo jogo">
+            <RefreshIcon />
+          </button>
+        }
+      />
 
       <div className="mode-switch">
         <button
