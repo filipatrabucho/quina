@@ -104,7 +104,8 @@ function Solo() {
 
   if (!run) {
     return (
-      <div className="game-panel">
+      <div className="game-panel game-setup">
+        <h3 className="game-setup__title">Configurar partida</h3>
         <p className="game-status">Descobre o filme, série, jogo ou personagem escondido nos emojis. São 10 enigmas de {SOLO_SECONDS} segundos.</p>
         <div className="bot-levels">
           {CATEGORY_OPTIONS.map((c) => (

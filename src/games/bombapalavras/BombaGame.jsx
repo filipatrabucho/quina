@@ -263,7 +263,8 @@ function VsBots() {
 
   if (!game) {
     return (
-      <div className="game-panel">
+      <div className="game-panel game-setup">
+        <h3 className="game-setup__title">Configurar partida</h3>
         <Options value={opts} onChange={setOpts} />
         <button type="button" className="share-btn" onClick={start} disabled={loading} data-testid="bp-start">{loading ? 'A carregar o dicionário…' : 'Começar'}</button>
         {error && <p className="duel-error">{error}</p>}

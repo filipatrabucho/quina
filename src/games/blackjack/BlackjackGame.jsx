@@ -271,7 +271,8 @@ function Solo() {
 
   if (!game) {
     return (
-      <div className="game-panel">
+      <div className="game-panel game-setup">
+        <h3 className="game-setup__title">Configurar partida</h3>
         <p className="game-status">
           {wallet === undefined ? 'A carregar as tuas fichas…' : <>As tuas fichas: <b data-testid="bj-wallet">{wallet}</b></>}
         </p>

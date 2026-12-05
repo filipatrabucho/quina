@@ -182,7 +182,8 @@ function VsBots() {
 
   if (!game) {
     return (
-      <div className="game-panel">
+      <div className="game-panel game-setup">
+        <h3 className="game-setup__title">Configurar partida</h3>
         <p className="game-status">Jogas com um bot como parceiro contra dois bots.</p>
         <p className="modal-note">Ganha a primeira equipa a fazer {TARGET} jogos.</p>
         <button

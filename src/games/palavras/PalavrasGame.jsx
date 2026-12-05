@@ -13,7 +13,7 @@ import { preloadDictionary, isRealWord } from './utils/dictionary.js'
 import DuelMode from './components/DuelMode.jsx'
 import LoginGate from '../../components/LoginGate.jsx'
 
-import GameIcon from '../../components/GameIcon.jsx'
+import { GameHeader } from '../../components/GameShell.jsx'
 import { ChartIcon } from '../../components/Icons.jsx'
 import { useGuessInput, keyFromEvent } from './hooks/useGuessInput.js'
 import { recordResultOnce } from '../../lib/social.js'
@@ -224,15 +224,16 @@ export default function PalavrasGame() {
 
   return (
     <div className="app">
-      <header className="header">
-        <button className="icon-btn" onClick={() => setShowHelp(true)} aria-label="Como jogar">
-          ?
-        </button>
-        <h2 className="game-title"><GameIcon game="palavras" size={30} />Palavras</h2>
-        <button className="icon-btn" onClick={() => setShowStats(true)} aria-label="Estatísticas">
-          <ChartIcon />
-        </button>
-      </header>
+      <GameHeader
+        game="palavras"
+        title="Palavras"
+        onHelp={() => setShowHelp(true)}
+        right={
+          <button className="icon-btn" onClick={() => setShowStats(true)} aria-label="Estatísticas" title="Estatísticas">
+            <ChartIcon />
+          </button>
+        }
+      />
 
       {view === 'duelo' ? (
         <LoginGate>

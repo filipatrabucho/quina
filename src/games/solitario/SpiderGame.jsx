@@ -39,7 +39,8 @@ function Board() {
 
   if (!g) {
     return (
-      <div className="game-panel">
+      <div className="game-panel game-setup">
+        <h3 className="game-setup__title">Configurar partida</h3>
         <p className="game-status">Com quantos naipes queres jogar?</p>
         <div className="bot-levels">
           {SUIT_OPTIONS.map((o) => (

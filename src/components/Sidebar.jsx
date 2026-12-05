@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { visibleGames } from '../data/games.js'
 import { useSocial } from '../social/SocialContext.jsx'
 import { openFeedback } from './Feedback.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { medalByKey } from '../data/medals.js'
 import MedalBadge from '../social/MedalBadge.jsx'
-import GameIcon from './GameIcon.jsx'
 import Logo from './Logo.jsx'
 
 // Ícones de linha do menu (mesmo traço em todos).
@@ -254,22 +253,6 @@ export default function Sidebar({ onNavigate }) {
           </Link>
         </div>
       )}
-
-      <div className="side-games">
-        <p className="side-games__title">Jogos</p>
-        {games.map((g) => (
-          <NavLink
-            key={g.key}
-            to={g.to}
-            className={({ isActive }) => `side-link side-link--game${isActive ? ' side-link--on' : ''}`}
-            onClick={onNavigate}
-            title={g.title}
-          >
-            <GameIcon game={g.key} size={26} />
-            <span className="side-link__label">{g.title}</span>
-          </NavLink>
-        ))}
-      </div>
     </div>
   )
 }

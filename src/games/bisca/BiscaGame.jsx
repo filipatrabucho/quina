@@ -193,7 +193,8 @@ function VsBots() {
 
   if (!game) {
     return (
-      <div className="game-panel">
+      <div className="game-panel game-setup">
+        <h3 className="game-setup__title">Configurar partida</h3>
         <p className="game-status">Como queres jogar?</p>
         <div className="bot-levels">
           <button className={`mode-btn${seats === 2 ? ' mode-btn--active' : ''}`} onClick={() => setSeats(2)} data-testid="bc-seats-2">1 contra 1</button>

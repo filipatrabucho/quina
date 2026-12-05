@@ -238,7 +238,8 @@ function OneScreen() {
 
   if (!play) {
     return (
-      <div className="game-panel">
+      <div className="game-panel game-setup">
+        <h3 className="game-setup__title">Configurar partida</h3>
         <p className="game-status">Num só ecrã: partilha o ecrã na chamada, desenha, e os amigos dizem os palpites em voz alta.</p>
         <p className="modal-note">Palavras:</p>
         <div className="bot-levels">
