@@ -82,7 +82,7 @@ const ICONS = {
   ),
 }
 
-function Icon({ name }) {
+export function Icon({ name }) {
   return (
     <svg className="side-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {ICONS[name]}

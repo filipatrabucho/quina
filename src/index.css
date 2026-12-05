@@ -5209,3 +5209,61 @@ h1, h2, h3, .game-title, .modal h2 { letter-spacing: -0.01em; }
 .game-setup > .share-btn, .game-setup > .game-actions:last-child { margin-top: 6px; }
 .game-setup > .share-btn { width: 100%; max-width: none; align-self: stretch; flex: none; height: 46px; }
 @media (max-width: 560px) { .game-panel.game-setup { padding: 18px; } }
+
+/* =========================================================
+   Telemóvel (design novo)
+   ========================================================= */
+.mtabs { display: none; }
+@media (max-width: 1099px) {
+  /* Barra de navegação em baixo */
+  .mtabs {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 58;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(14, 17, 23, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+  }
+  .mtabs__item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0;
+    border: 0; border-radius: 10px; background: none; color: #8790A0; font: 500 11px var(--font-body);
+    text-decoration: none; cursor: pointer;
+  }
+  .mtabs__item svg { width: 22px; height: 22px; }
+  .mtabs__item--on { color: #fff; }
+  .mtabs__item--on svg { color: var(--accent-soft); }
+  .site--tabs { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .site--tabs .cookie-bar, .site--tabs .end-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .side-search__kbd { display: none; }
+
+  /* Cumprimento por baixo da barra de cima, só na página inicial */
+  .topbar__hello { display: flex; order: 5; width: 100%; padding-top: 4px; }
+  .topbar__hello p { font-size: 12.5px; }
+  .topbar__hello .topbar__title { order: 0; width: auto; padding: 2px 0 0; font-size: 1.5rem; }
+  .topbar:has(.topbar__hello) { flex-wrap: wrap; }
+  .topbar__actions { margin-left: auto; }
+}
+@media (max-width: 760px) {
+  .home-layout { padding-top: 16px; gap: 24px; }
+  .home-hero__body { padding: 22px 18px; }
+  .home-hero__body h2, .home-hero__title { font-size: 1.9rem; }
+  .home-hero__art { min-height: 130px; flex-basis: 130px; }
+  .home-hero__art .pv { transform: scale(1); }
+  .home-quick { gap: 10px; }
+}
+@media (max-width: 560px) {
+  /* Em destaque: carrossel a deslizar */
+  .feat-grid {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px;
+    margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none;
+  }
+  .feat-grid::-webkit-scrollbar, .seg::-webkit-scrollbar { display: none; }
+  .feat-grid > * { flex: 0 0 78%; scroll-snap-align: start; }
+  /* Filtro numa só linha */
+  .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .seg__btn { flex: none; }
+  /* Todos os jogos: grelha de 2 colunas */
+  .game-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .game-card { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px; }
+  .game-card__text { width: 100%; }
+  .game-card__text b { font-size: 0.88rem; }
+  .game-card__text small { font-size: 11px; }
+}

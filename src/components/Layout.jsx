@@ -9,7 +9,7 @@ import { captureRef, claimPendingRef } from '../lib/referral.js'
 import { adsConfigured, showPrivacyOptions } from '../lib/ads.js'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
-import Sidebar from './Sidebar.jsx'
+import Sidebar, { Icon } from './Sidebar.jsx'
 import AdSlot from './AdSlot.jsx'
 import { SocialProvider } from '../social/SocialContext.jsx'
 import ChatDock, { HeaderChatButton } from '../social/ChatDock.jsx'
@@ -103,6 +103,31 @@ const MenuIcon = () => (
   </svg>
 )
 
+// Telemóvel: barra de navegação em baixo (não aparece nas páginas dos jogos).
+function MobileTabs({ onMenu }) {
+  const { pathname } = useLocation()
+  const tabs = [
+    { to: '/', icon: 'home', label: 'Início', on: pathname === '/' },
+    { to: '/jogos-para-discord', icon: 'discord', label: 'Discord', on: pathname === '/jogos-para-discord' },
+    { to: '/ranking', icon: 'trophy', label: 'Ranking', on: pathname === '/ranking' },
+    { to: '/guias', icon: 'book', label: 'Guias', on: pathname.startsWith('/guias') },
+  ]
+  return (
+    <nav className="mtabs" aria-label="Navegação rápida" data-testid="mobile-tabs">
+      {tabs.map((t) => (
+        <Link key={t.to} to={t.to} className={`mtabs__item${t.on ? ' mtabs__item--on' : ''}`} aria-current={t.on ? 'page' : undefined}>
+          <Icon name={t.icon} />
+          <span>{t.label}</span>
+        </Link>
+      ))}
+      <button type="button" className="mtabs__item" onClick={onMenu} aria-label="Abrir menu">
+        <MenuIcon />
+        <span>Menu</span>
+      </button>
+    </nav>
+  )
+}
+
 function SiteShell() {
   const { pathname } = useLocation()
   useSeo(useSocial()?.catalogVersion)
@@ -137,7 +162,7 @@ function SiteShell() {
   }, [drawer])
 
   return (
-    <div className={`site${game ? ' site--game' : ''}${drawer ? ' site--drawer' : ''}`}>
+    <div className={`site${game ? ' site--game' : ' site--tabs'}${drawer ? ' site--drawer' : ''}`}>
       <aside className="site-side" aria-label="Menu principal">
         <Sidebar onNavigate={() => setDrawer(false)} />
       </aside>
@@ -205,6 +230,7 @@ function SiteShell() {
         </footer>
       </div>
 
+      {!game && <MobileTabs onMenu={() => setDrawer(true)} />}
       <CookieBar />
       <GameEndToast />
       <FeedbackModal />
