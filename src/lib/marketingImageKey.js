@@ -27,4 +27,7 @@ export function imageHash(post) {
   return h.toString(16).padStart(8, '0')
 }
 
-export const imageIsStale = (post) => !post.image_path || post.image_hash !== imageHash(post)
+// Uma imagem do Claude Design nunca é refeita pelo servidor: se o texto da
+// imagem mudar depois, o painel avisa (designOutdated) e o Claude refaz o design.
+export const imageIsStale = (post) => !post.image_path || (post.image_source !== 'design' && post.image_hash !== imageHash(post))
+export const designOutdated = (post) => post.image_source === 'design' && !!post.image_path && post.image_hash !== imageHash(post)

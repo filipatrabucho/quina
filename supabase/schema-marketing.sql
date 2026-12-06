@@ -499,11 +499,14 @@ where not exists (select 1 from public.marketing_posts where scheduled_at = ('20
 
 -- =========================================================
 -- Fase 2: campeões automáticos, imagens finais e proposta do mês pelo Claude.
--- (As funções do Netlify marketing-diario e marketing-acao usam isto com a
--- service role; o browser só chama marketing_fill_champions.)
+-- A proposta vem da sessão mensal do Claude (Claude Design) pela função
+-- marketing-ingest; marketing-diario e marketing-acao usam a service role.
+-- O browser só chama marketing_fill_champions.
 -- =========================================================
 alter table public.marketing_posts add column if not exists image_hash text;
 alter table public.marketing_posts add column if not exists image_updated_at timestamptz;
+-- 'design' = imagem feita no Claude Design pela sessão mensal; 'template' = gerada pelo servidor (posts feitos à mão).
+alter table public.marketing_posts add column if not exists image_source text check (image_source in ('design', 'template'));
 alter table public.marketing_batches add column if not exists period_month date;
 alter table public.marketing_batches add column if not exists anthropic_batch_id text;
 alter table public.marketing_batches add column if not exists requested_by uuid references auth.users (id);

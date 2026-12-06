@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { MARKETING_TEMPLATES, TEMPLATE_KEYS, OBJECTIVES, CHANNELS, canvasLink } from '../data/marketingTemplates.js'
 import { STATUS, validatePost, isExpired, isEditable, contentChanged, parseHashtags, toLisbonInput, fromLisbonInput, fmtLisbon, PLACEHOLDER } from '../lib/marketingRules.js'
-import { listPosts, getRevisions, createPost, updatePost, approvePost, rejectPost, cancelPost, deletePost, fillChampions, serverAction, imageUrl, ConflictError } from '../lib/marketing.js'
-import { imageIsStale } from '../lib/marketingImageKey.js'
+import { listPosts, getRevisions, createPost, updatePost, approvePost, rejectPost, cancelPost, deletePost, fillChampions, serverAction, imageUrl, listBatches, ConflictError } from '../lib/marketing.js'
+import { imageIsStale, designOutdated } from '../lib/marketingImageKey.js'
 
 const VIEWS = [
   { key: 'pending', label: 'Pendentes', statuses: ['draft'] },
@@ -209,13 +209,17 @@ function Editor({ initial, onClose, onSaved }) {
                 {t.realNames && post.template_key === initial.template_key && (
                   <button type="button" className="btn btn--small btn--outline" disabled={busy || dirty} title={dirty ? 'Grava primeiro' : ''} onClick={() => server(() => fillChampions(initial))} data-testid="mkt-fill">Preencher campeões agora</button>
                 )}
-                <button type="button" className="btn btn--small btn--outline" disabled={busy || dirty} title={dirty ? 'Grava primeiro' : ''} onClick={() => server(() => serverAction('imagem', { id: initial.id }))} data-testid="mkt-render">
-                  {initial.image_path ? 'Refazer imagem' : 'Gerar imagem'}
-                </button>
+                {initial.image_source !== 'design' && (
+                  <button type="button" className="btn btn--small btn--outline" disabled={busy || dirty} title={dirty ? 'Grava primeiro' : ''} onClick={() => server(() => serverAction('imagem', { id: initial.id }))} data-testid="mkt-render">
+                    {initial.image_path ? 'Refazer imagem provisória' : 'Gerar imagem provisória'}
+                  </button>
+                )}
               </div>
             )}
             {t.realNames && <p className="admin-note">{championsNote(initial.template_key === 'campeoes' ? initial : post) || ''} Usa [JOGADOR 1], [JOGADOR 2], [JOGADOR 3] e [VITÓRIAS 1] no texto.</p>}
-            {initial.id && imageIsStale(current) && <p className="admin-note">A imagem final é gerada ao gravar, pelo trabalho de hora a hora, ou já com o botão.</p>}
+            {initial.image_source === 'design'
+              ? <p className="admin-note">Imagem feita no Claude Design.{designOutdated(current) ? ' Mudaste o texto da imagem depois do design: o design não muda sozinho; rejeita com o motivo ou pede-me para o refazer.' : ''}</p>
+              : initial.id && <p className="admin-note">Sem design do Claude Design: a imagem é provisória (template).</p>}
           </div>
         </div>
         <Problems list={problems} />
@@ -281,6 +285,7 @@ function PostCard({ post, selected, onSelect, onEdit, onReload, setError, channe
         {post.rationale && <p className="admin-note mkt-why"><b>Porquê:</b> {post.rationale}</p>}
         {post.reject_reason && <p className="admin-note"><b>Motivo:</b> {post.reject_reason}</p>}
         {championsNote(post) && <p className="admin-note">{championsNote(post)}</p>}
+        {designOutdated(post) && <p className="admin-note">O texto da imagem mudou depois do design do Claude Design.</p>}
         {expired && <p className="admin-note">A hora já passou sem aprovação: não vai ser publicado. Muda a data para uma vaga livre.</p>}
         <Problems list={problems} />
         {rejecting ? (
@@ -316,39 +321,31 @@ const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'jul
 const monthName = (iso) => { const [y, m] = String(iso).split('-').map(Number); return `${MONTHS[m - 1]} ${y}` }
 const BATCH_STATUS = { generating: 'A ser feita', ready: 'Pronta', failed: 'Falhou' }
 
-// Proposta do mês pelo Claude: estado, lotes recentes e os botões.
-function AiPanel({ ai, busy, onRun }) {
-  if (!ai) return null
-  if (ai.unavailable) return <p className="admin-note mkt-ai" data-testid="mkt-ai">Proposta do Claude: {ai.unavailable}</p>
-  const next = `${ai.next.year}-${String(ai.next.month).padStart(2, '0')}`
-  const waiting = ai.batches.some((b) => b.status === 'generating')
+// Propostas do mês: a sessão mensal do Claude (dia 15) desenha os posts no
+// Claude Design e manda-os para aqui pela função marketing-ingest.
+function ProposalPanel({ batches }) {
+  if (!batches) return null
   return (
     <div className="mkt-ai" data-testid="mkt-ai">
       <div className="mkt-ai__head">
         <b>Proposta do Claude</b>
-        {ai.ai
-          ? <span className="admin-role">Ligado · {ai.model}</span>
-          : <span className="admin-role">Desligado: falta ANTHROPIC_API_KEY no Netlify</span>}
-        <span className="mkt-ai__actions">
-          {waiting && <button type="button" className="btn btn--small btn--outline" disabled={busy} onClick={() => onRun('recolher')} data-testid="mkt-ai-collect">Ver se já chegou</button>}
-          <button type="button" className="btn btn--small btn--outline" disabled={busy || !ai.ai} onClick={() => window.confirm(`Pedir ao Claude a proposta de ${monthName(next)}?`) && onRun('gerar', { month: next })} data-testid="mkt-ai-generate">
-            {busy ? 'A pedir…' : `Gerar proposta de ${monthName(next)}`}
-          </button>
-        </span>
+        <span className="admin-role">Todos os meses, no dia 15, com os designs do Claude Design</span>
       </div>
-      {ai.batches.length > 0 && (
-        <ul className="mkt-ai__list">
-          {ai.batches.map((b) => (
-            <li key={b.id}>
-              <span>{monthName(b.period_month)}</span>
-              <span className={`mkt-status mkt-status--${b.status === 'ready' ? 'approved' : b.status === 'failed' ? 'failed' : 'draft'}`}>{BATCH_STATUS[b.status] || b.status}</span>
-              {b.status === 'ready' && <span>{b.posts} posts{b.problems ? `, ${b.problems} com avisos` : ''}</span>}
-              {b.error && <span className="mkt-ai__err">{b.error}</span>}
-              {b.claude_notes && <span className="mkt-ai__notes">{b.claude_notes}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+      {batches.length === 0
+        ? <p className="admin-note" style={{ margin: 0 }}>Ainda não chegou nenhuma proposta. A primeira chega no próximo dia 15.</p>
+        : (
+          <ul className="mkt-ai__list">
+            {batches.map((b) => (
+              <li key={b.id}>
+                <span>{monthName(b.period_month)}</span>
+                <span className={`mkt-status mkt-status--${b.status === 'ready' ? 'approved' : b.status === 'failed' ? 'failed' : 'draft'}`}>{BATCH_STATUS[b.status] || b.status}</span>
+                {b.status === 'ready' && b.notes?.posts != null && <span>{b.notes.posts} posts{b.notes.problems?.length ? `, ${b.notes.problems.length} com avisos` : ''}</span>}
+                {b.error && <span className="mkt-ai__err">{b.error}</span>}
+                {b.notes?.claude_notes && <span className="mkt-ai__notes">{b.notes.claude_notes}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
     </div>
   )
 }
@@ -362,26 +359,12 @@ export default function AdminMarketing() {
   const [channels, setChannels] = useState([...ALL_CHANNELS])
   const [bulkBusy, setBulkBusy] = useState(false)
 
-  const [ai, setAi] = useState(null)
-  const [aiBusy, setAiBusy] = useState(false)
-  const loadAi = () => serverAction('estado').then(setAi, (e) => setAi({ unavailable: e.message }))
-  const aiRun = async (action, extra) => {
-    setAiBusy(true)
-    setError('')
-    try {
-      await serverAction(action, extra)
-      await Promise.all([loadAi(), load()])
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setAiBusy(false)
-    }
-  }
+  const [batches, setBatches] = useState(null)
 
   const load = () => listPosts().then((p) => { setPosts(p); setSelected((s) => s.filter((id) => p.some((x) => x.id === id && x.status === 'draft'))) }, (e) => setError(e.message))
   useEffect(() => {
     load()
-    loadAi()
+    listBatches().then(setBatches, () => setBatches(null))
   }, [])
 
   const counts = useMemo(() => Object.fromEntries(VIEWS.map((v) => [v.key, (posts || []).filter((p) => v.statuses.includes(p.status)).length])), [posts])
@@ -410,12 +393,12 @@ export default function AdminMarketing() {
       <div className="bo-card__head">
         <p className="admin-note" style={{ margin: 0 }}>
           Posts do Facebook e do Instagram. Nada sai sem aprovação: aprovar põe o post na fila e mudar o texto ou a imagem depois volta a pedir aprovação.
-          Todos os meses, a partir do dia 15, o Claude prepara a proposta do mês seguinte; os nomes dos campeões e as imagens finais fazem-se sozinhos.
+          Todos os meses, no dia 15, o Claude prepara a proposta do mês seguinte com os designs feitos no Claude Design; no dia 1 desenha os Campeões com os nomes do ranking.
         </p>
         <button type="button" className="share-btn ads-new" onClick={() => setEditing(EMPTY())} data-testid="mkt-new">+ Novo post</button>
       </div>
 
-      <AiPanel ai={ai} busy={aiBusy} onRun={aiRun} />
+      <ProposalPanel batches={batches} />
 
       <div className="bo-filters" role="tablist" aria-label="Estado dos posts">
         {VIEWS.map((v) => (

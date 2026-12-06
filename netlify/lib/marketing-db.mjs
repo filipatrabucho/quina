@@ -51,7 +51,7 @@ export function db({ url, key } = supabaseEnv(), fetchFn = fetch) {
 
 export const publicImageUrl = (url, path) => `${url}/storage/v1/object/public/${BUCKET}/${path}`
 
-const POST_COLS = 'id,status,template_key,template_fields,image_path,image_hash,scheduled_at'
+const POST_COLS = 'id,status,template_key,template_fields,image_path,image_hash,image_source,scheduled_at'
 
 // Gera (ou refaz) a imagem de um post e guarda-a. O nome leva a impressão
 // digital, por isso uma imagem nova nunca fica presa em cache.
@@ -60,11 +60,12 @@ export async function renderAndStore(d, post) {
   const path = `posts/${post.id}-${hash}.jpg`
   const bytes = await renderPostImage(post)
   await d.upload(path, bytes)
-  await d.patch('marketing_posts', `id=eq.${post.id}`, { image_path: path, image_hash: hash, image_updated_at: new Date().toISOString() })
+  await d.patch('marketing_posts', `id=eq.${post.id}`, { image_path: path, image_hash: hash, image_source: 'template', image_updated_at: new Date().toISOString() })
   return path
 }
 
-// Imagens em falta ou desatualizadas dos posts que ainda vão sair.
+// Imagens em falta ou desatualizadas dos posts que ainda vão sair (só as de
+// template: as do Claude Design não se tocam).
 export async function renderStaleImages(d, { limit = 8 } = {}) {
   const rows = await d.get(`marketing_posts?select=${POST_COLS}&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date().toISOString()}&order=scheduled_at&limit=200`)
   const stale = rows.filter(imageIsStale).slice(0, limit)

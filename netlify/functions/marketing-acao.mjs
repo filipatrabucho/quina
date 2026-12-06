@@ -1,45 +1,17 @@
-// Ações do painel Marketing AI que precisam do servidor (service role e chave
-// do Claude). Só para admins: o browser manda o token da sessão do Supabase.
-//   { action: 'estado' }               -> se o Claude está ligado e os últimos lotes
-//   { action: 'imagem', id }           -> gera já a imagem de um post
-//   { action: 'gerar', month?: 'YYYY-MM' } -> pede a proposta do mês (o seguinte, por omissão)
-//   { action: 'recolher' }             -> vai já buscar propostas prontas
-import { db, supabaseEnv, renderAndStore, renderStaleImages, getPost, publicImageUrl } from '../lib/marketing-db.mjs'
-import { aiEnabled, aiModel, collectProposals, submitProposal, nextMonth } from '../lib/marketing-ai.mjs'
+// Ações do painel Marketing AI que precisam do servidor (service role). Só
+// para admins: o browser manda o token da sessão do Supabase.
+//   { action: 'imagem', id } -> gera já a imagem de template de um post
+import { db, supabaseEnv, renderAndStore, getPost, publicImageUrl } from '../lib/marketing-db.mjs'
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
 
-export async function handle(d, user, body, { ai = aiEnabled(), anthropic } = {}) {
-  switch (body.action) {
-    case 'estado': {
-      const batches = await d.get('marketing_batches?select=id,period_month,status,model,error,notes,input_tokens,output_tokens,created_at&period_month=not.is.null&order=created_at.desc&limit=6')
-      return { ai, model: aiModel(), next: nextMonth(), batches: batches.map(({ notes, ...b }) => ({ ...b, posts: notes?.posts ?? null, problems: notes?.problems?.length ?? 0, claude_notes: notes?.claude_notes || null })) }
-    }
-    case 'imagem': {
-      const post = await getPost(d, body.id)
-      if (!post) return { error: 'Post não encontrado.', status: 404 }
-      const path = await renderAndStore(d, post)
-      return { image_path: path, url: publicImageUrl(d.url, path) }
-    }
-    case 'gerar': {
-      if (!ai) return { error: 'O Claude ainda não está ligado: falta a variável ANTHROPIC_API_KEY no Netlify.', status: 400 }
-      let target = nextMonth()
-      if (body.month) {
-        const m = /^(\d{4})-(\d{2})$/.exec(body.month)
-        if (!m || +m[2] < 1 || +m[2] > 12) return { error: 'Mês inválido.', status: 400 }
-        target = { year: +m[1], month: +m[2] }
-      }
-      const b = await submitProposal(d, { ...target, requestedBy: user.id, anthropic })
-      return { batch: b.id }
-    }
-    case 'recolher': {
-      const got = ai ? await collectProposals(d, { anthropic }) : []
-      const images = await renderStaleImages(d)
-      return { collected: got, images }
-    }
-    default:
-      return { error: 'Ação desconhecida.', status: 400 }
-  }
+export async function handle(d, user, body) {
+  if (body.action !== 'imagem') return { error: 'Ação desconhecida.', status: 400 }
+  const post = await getPost(d, body.id)
+  if (!post) return { error: 'Post não encontrado.', status: 404 }
+  if (post.image_source === 'design') return { error: 'Este post tem o design do Claude Design; pede ao Claude para o refazer.', status: 400 }
+  const path = await renderAndStore(d, post)
+  return { image_path: path, url: publicImageUrl(d.url, path) }
 }
 
 export default async (req) => {

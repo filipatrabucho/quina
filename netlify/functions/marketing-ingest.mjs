@@ -1,0 +1,180 @@
+// Porta de entrada da sessão mensal do Claude (docs/marketing-sessao-mensal.md).
+// O Claude desenha os posts no Claude Design e manda-os para aqui; ficam em
+// rascunho no painel Marketing AI até o admin aprovar.
+//
+// Protegida por MARKETING_INGEST_TOKEN (variável do Netlify): o pedido traz
+// "Authorization: Bearer <token>". Esta chave só serve para isto: ler o
+// contexto do plano e criar rascunhos e imagens. Não aprova nem publica.
+//
+//   { action: 'contexto', month: 'YYYY-MM' }  -> vagas, datas, posts recentes, rejeições, ranking
+//   { action: 'proposta', month, notes, posts: [...] } -> cria os rascunhos (a imagem pode vir já ou depois, com 'imagem')
+// O Netlify aceita pedidos até 6 MB: com muitas imagens, manda-as uma a uma.
+//   { action: 'campeoes' }                     -> posts de Campeões dos próximos dias, com os nomes
+//   { action: 'imagem', id, image_base64, design_url } -> troca a imagem de um post pelo design
+import { timingSafeEqual } from 'node:crypto'
+import { db, supabaseEnv } from '../lib/marketing-db.mjs'
+import { buildSlots, specialDates, nextMonth, monthKey, MONTHS } from '../lib/marketing-plan.mjs'
+import { validatePost, toLisbonInput, fromLisbonInput } from '../../src/lib/marketingRules.js'
+import { MARKETING_TEMPLATES, TEMPLATE_KEYS, OBJECTIVES, CANVAS_URL } from '../../src/data/marketingTemplates.js'
+import { imageHash } from '../../src/lib/marketingImageKey.js'
+
+const MAX_IMAGE = 4 * 1024 * 1024
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+
+export function authorized(req, token = process.env.MARKETING_INGEST_TOKEN) {
+  if (!token || token.length < 24) return false
+  const got = Buffer.from((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''))
+  const want = Buffer.from(token)
+  return got.length === want.length && timingSafeEqual(got, want)
+}
+
+function parseMonth(m) {
+  if (!m) return nextMonth()
+  const r = /^(\d{4})-(\d{2})$/.exec(m)
+  if (!r || +r[2] < 1 || +r[2] > 12) throw Object.assign(new Error('Mês inválido (usa YYYY-MM).'), { status: 400 })
+  return { year: +r[1], month: +r[2] }
+}
+
+const monthRange = (year, month) => ({
+  from: fromLisbonInput(`${monthKey(year, month)}-01T00:00`),
+  to: fromLisbonInput(`${month === 12 ? monthKey(year + 1, 1) : monthKey(year, month + 1)}-01T00:00`),
+})
+
+// Imagem em base64 (JPEG ou PNG) -> bytes, com verificação do formato.
+export function decodeImage(b64) {
+  const bytes = Buffer.from(String(b64 || '').replace(/^data:image\/\w+;base64,/, ''), 'base64')
+  if (!bytes.length) throw Object.assign(new Error('Falta a imagem.'), { status: 400 })
+  if (bytes.length > MAX_IMAGE) throw Object.assign(new Error('Imagem com mais de 4 MB.'), { status: 400 })
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return { bytes, ext: 'jpg', type: 'image/jpeg' }
+  if (bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return { bytes, ext: 'png', type: 'image/png' }
+  throw Object.assign(new Error('A imagem tem de ser JPEG ou PNG.'), { status: 400 })
+}
+
+async function storeDesign(d, post, image, designUrl) {
+  const { bytes, ext, type } = decodeImage(image)
+  const hash = imageHash(post)
+  const path = `posts/${post.id}-design-${Date.now().toString(36)}.${ext}`
+  await d.upload(path, bytes, type)
+  const fields = designUrl ? { ...post.template_fields, design_url: designUrl } : post.template_fields
+  await d.patch('marketing_posts', `id=eq.${post.id}`, { image_path: path, image_source: 'design', image_hash: hash, image_updated_at: new Date().toISOString(), template_fields: fields })
+  return path
+}
+
+export async function handle(d, body, { now = Date.now() } = {}) {
+  switch (body.action) {
+    case 'contexto': {
+      const { year, month } = parseMonth(body.month)
+      const { from, to } = monthRange(year, month)
+      const taken = await d.get(`marketing_posts?select=scheduled_at,template_key,template_fields&deleted_at=is.null&status=not.in.(rejected,cancelled)&scheduled_at=gte.${from}&scheduled_at=lt.${to}`)
+      const busyDays = new Set(taken.map((p) => toLisbonInput(p.scheduled_at).slice(0, 10)))
+      const prev = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 }
+      const pr = monthRange(prev.year, prev.month)
+      return {
+        month: monthKey(year, month),
+        month_name: `${MONTHS[month - 1]} de ${year}`,
+        canvas_url: CANVAS_URL,
+        slots: buildSlots(year, month, { busyDays }),
+        already_planned: taken.map((p) => ({ day: toLisbonInput(p.scheduled_at).slice(0, 10), template_key: p.template_key, headline: p.template_fields?.headline || '' })),
+        special_dates: specialDates(year, month),
+        templates: TEMPLATE_KEYS.map((k) => ({ key: k, name: MARKETING_TEMPLATES[k].name, variants: MARKETING_TEMPLATES[k].variants, real_names: !!MARKETING_TEMPLATES[k].realNames })),
+        limits: Object.fromEntries(Object.entries(MARKETING_TEMPLATES.discord.fields).map(([k, f]) => [k, f.max])),
+        objectives: OBJECTIVES,
+        recent_posts: await d.get('marketing_posts?select=scheduled_at,template_key,objective,status,caption,template_fields&deleted_at=is.null&order=scheduled_at.desc&limit=40'),
+        rejections: await d.get('marketing_posts?select=template_fields,caption,reject_reason&status=eq.rejected&reject_reason=not.is.null&order=updated_at.desc&limit=15'),
+        ranking_so_far: { period: `${MONTHS[prev.month - 1]} de ${prev.year}`, provisional: Date.parse(pr.to) > now, top: await d.rpc('marketing_champions', { p_from: pr.from, p_to: pr.to, p_limit: 5 }) },
+      }
+    }
+
+    case 'proposta': {
+      const { year, month } = parseMonth(body.month)
+      const { from, to } = monthRange(year, month)
+      const posts = Array.isArray(body.posts) ? body.posts : []
+      if (!posts.length) return { error: 'A proposta não tem posts.', status: 400 }
+      if (posts.length > 40) return { error: 'Demasiados posts (máximo 40).', status: 400 }
+      const period = `${monthKey(year, month)}-01`
+      const existing = await d.get(`marketing_batches?select=id&period_month=eq.${period}&status=in.(generating,ready)`)
+      if (existing.length) return { error: `Já há uma proposta para ${MONTHS[month - 1]}. Rejeita ou apaga esses posts no painel e marca o lote como falhado antes de mandar outra.`, status: 409 }
+
+      // Primeiro valida tudo; só depois escreve.
+      const rows = []
+      const problems = []
+      for (const [i, p] of posts.entries()) {
+        const at = new Date(p.scheduled_at)
+        if (Number.isNaN(at.getTime()) || at.toISOString() < from || at.toISOString() >= to) return { error: `Post ${i + 1}: a data tem de ser em ${MONTHS[month - 1]} de ${year}.`, status: 400 }
+        if (!TEMPLATE_KEYS.includes(p.template_key)) return { error: `Post ${i + 1}: template desconhecido (${p.template_key}).`, status: 400 }
+        if (!OBJECTIVES[p.objective]) return { error: `Post ${i + 1}: objetivo desconhecido (${p.objective}).`, status: 400 }
+        if (p.image_base64) decodeImage(p.image_base64)
+        const t = MARKETING_TEMPLATES[p.template_key]
+        const fields = {
+          headline: String(p.headline || '').trim(),
+          subtitle: String(p.subtitle || '').trim(),
+          pill: String(p.pill || '').trim(),
+          variant: t.variants.includes(p.variant) ? p.variant : t.variants[0],
+          alt_text: String(p.alt_text || '').trim(),
+          ...(p.design_url ? { design_url: String(p.design_url) } : {}),
+          ...(p.template_key === 'campeoes' && p.period ? { period: p.period === 'week' ? 'week' : 'month' } : {}),
+        }
+        const hashtags = [...new Set((p.hashtags || []).map((h) => `#${String(h).replace(/^#+/, '').trim().toLowerCase()}`))]
+        const row = {
+          status: 'draft', objective: p.objective, caption: String(p.caption || '').trim(), hashtags,
+          template_key: p.template_key, template_fields: fields, scheduled_at: at.toISOString(),
+          ai_generated: true, rationale: String(p.rationale || '').trim().slice(0, 1000) || null,
+        }
+        row.ai_original = { caption: row.caption, hashtags, template_key: row.template_key, template_fields: fields, objective: row.objective }
+        const errs = validatePost(row, { now })
+        if (errs.length) problems.push({ post: i + 1, errors: errs })
+        rows.push(row)
+      }
+
+      const [batch] = await d.insert('marketing_batches', {
+        week_start: period, period_month: period, status: 'ready', model: 'Claude Design (sessão mensal)',
+        prompt_version: String(body.playbook_version || 'sessao-v1'), notes: { claude_notes: String(body.notes || '').slice(0, 2000), problems, posts: rows.length },
+      })
+      const inserted = await d.insert('marketing_posts', rows.map((r) => ({ ...r, batch_id: batch.id })))
+      await d.insert('marketing_revisions', inserted.map((p) => ({ post_id: p.id, changes: { criado: 'proposta do Claude (Claude Design)', lote: batch.id } })))
+      const failed = []
+      for (const [i, p] of inserted.entries()) {
+        if (!posts[i].image_base64) continue
+        try { await storeDesign(d, p, posts[i].image_base64, posts[i].design_url) } catch (e) { failed.push({ id: p.id, error: e.message }) }
+      }
+      await d.audit('ai_batch_ready', batch.id, { posts: inserted.length, problems: problems.length, image_failures: failed.length }, 'ai')
+      return { batch: batch.id, posts: inserted.map((p) => p.id), problems, image_failures: failed }
+    }
+
+    case 'campeoes': {
+      // Os posts de Campeões dos próximos 3 dias, com os nomes já preenchidos.
+      await d.rpc('marketing_fill_due_champions')
+      const until = new Date(now + 3 * 86400000).toISOString()
+      const posts = await d.get(`marketing_posts?select=id,status,caption,template_fields,scheduled_at,image_source&template_key=eq.campeoes&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&scheduled_at=lte.${until}&order=scheduled_at`)
+      return { posts: posts.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, caption: p.caption, headline: p.template_fields?.headline, pill: p.template_fields?.pill, period_label: p.template_fields?.period_label, players: p.template_fields?.players || null, provisional: !!p.template_fields?.provisional, has_design: p.image_source === 'design' })) }
+    }
+
+    case 'imagem': {
+      const rows = await d.get(`marketing_posts?select=id,status,template_key,template_fields&id=eq.${Number(body.id)}&deleted_at=is.null`)
+      const post = rows[0]
+      if (!post) return { error: 'Post não encontrado.', status: 404 }
+      if (!['draft', 'approved', 'scheduled'].includes(post.status)) return { error: `Este post já não pode ser alterado (${post.status}).`, status: 400 }
+      const path = await storeDesign(d, post, body.image_base64, body.design_url)
+      await d.audit('design_image', post.id, { path }, 'ai')
+      return { image_path: path }
+    }
+
+    default:
+      return { error: 'Ação desconhecida.', status: 400 }
+  }
+}
+
+export default async (req) => {
+  if (req.method !== 'POST') return json({ error: 'Usa POST.' }, 405)
+  if (!authorized(req)) return json({ error: 'Chave inválida ou MARKETING_INGEST_TOKEN por configurar no Netlify.' }, 401)
+  let d
+  try { d = db(supabaseEnv()) } catch (e) { return json({ error: e.message }, 500) }
+  let body
+  try { body = await req.json() } catch { return json({ error: 'Pedido inválido.' }, 400) }
+  try {
+    const r = await handle(d, body)
+    return json(r, r.status || 200)
+  } catch (e) {
+    return json({ error: e.message }, e.status || 400)
+  }
+}

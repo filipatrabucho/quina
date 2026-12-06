@@ -23,19 +23,21 @@ Resposta à pergunta em aberto: não há Redis nem `schedule:run`; o equivalente
 são as funções agendadas do Netlify (já em produção para o lembrete diário).
 
 Mudanças ao desenho (pedidas depois):
-- A proposta é mensal (não semanal): a partir do dia 15 (`MARKETING_AI_DAY`)
-  o Claude prepara o mês seguinte, com o ritmo ter 19:30 / qui 09:00 / sex 19:00
-  e os Campeões no dia 1 às 15:00. Botão "Gerar proposta" no painel.
-- O pedido ao Claude vai pela Message Batches API (as funções agendadas do
-  Netlify só têm 30 s): `netlify/functions/marketing-diario.mjs` corre de hora
-  a hora, pede o lote e vai buscar o resultado. Prompt em
-  `netlify/lib/marketing-prompt.mjs` (versão gravada no lote).
+- A proposta é mensal e feita por uma sessão agendada do Claude, que desenha
+  cada post no Claude Design (o canvas da marca) e o manda para o painel pela
+  função `netlify/functions/marketing-ingest.mjs`. O passo a passo da sessão
+  está em `docs/marketing-sessao-mensal.md`. Não há chamada à API da Anthropic
+  a partir do site (o Claude Design não tem API).
+- Dia 15: proposta do mês seguinte (ter 19:30 / qui 09:00 / sex 19:00 e os
+  Campeões no dia 1 às 15:00). Dia 1: design dos Campeões com os nomes.
 - Campeões: `marketing_fill_champions` tira o top 3 de vitórias do mês (ou da
   semana, com `template_fields.period = 'week'`) e troca [JOGADOR n] e
   [VITÓRIAS n]. São dados, não conteúdo: um post aprovado continua aprovado.
-- Variáveis no Netlify: `SUPABASE_SERVICE_ROLE_KEY` (já existe),
-  `ANTHROPIC_API_KEY` (liga o Claude) e, opcional, `ANTHROPIC_MODEL`
-  (por omissão `claude-opus-5-5`; `claude-sonnet-5-5` sai mais barato).
+- As imagens geradas por código (`netlify/lib/marketing-image.mjs`) ficam só
+  como provisórias, para os posts feitos à mão ou ainda sem design.
+- Variáveis no Netlify: `SUPABASE_SERVICE_ROLE_KEY` (já existe) e
+  `MARKETING_INGEST_TOKEN` (a chave da sessão mensal; a mesma fica como
+  credencial do ambiente do Claude para o host tugagames.pt).
 -->
 
 # TugaGames — Módulo Marketing AI
