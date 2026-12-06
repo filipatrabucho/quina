@@ -4,17 +4,26 @@
 -- Pode correr-se mais de uma vez.
 -- =========================================================
 
+-- Garante a tabela dos admins (a mesma de schema-social.sql), para este
+-- ficheiro correr sozinho. Se já existe, não muda nada.
+create table if not exists public.staff (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  role text not null check (role in ('admin', 'tester')),
+  added_at timestamptz not null default now()
+);
+alter table public.staff enable row level security;
+
 -- ---------- Permissões ----------
 -- marketing.manage (ver e editar) e marketing.approve (aprovar, publicar,
 -- ligar contas). Hoje as duas são do papel admin; para dar só "manage" a
 -- alguém, basta mudar marketing_can_manage().
 create or replace function public.marketing_can_manage() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from staff s where s.user_id = auth.uid() and s.role = 'admin')
+  select exists (select 1 from public.staff s where s.user_id = auth.uid() and s.role = 'admin')
 $$;
 create or replace function public.marketing_can_approve() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from staff s where s.user_id = auth.uid() and s.role = 'admin')
+  select exists (select 1 from public.staff s where s.user_id = auth.uid() and s.role = 'admin')
 $$;
 
 -- ---------- Tabelas ----------
@@ -150,7 +159,7 @@ begin
 end $$;
 
 -- ---------- Validação (o mesmo que validatePost em src/lib/marketingRules.js) ----------
-create or replace function public.marketing_check_post(p marketing_posts, for_approval boolean, channels text[] default null)
+create or replace function public.marketing_check_post(p public.marketing_posts, for_approval boolean, channels text[] default null)
 returns void language plpgsql stable set search_path = public as $$
 declare n int := jsonb_array_length(p.hashtags);
 begin
@@ -325,7 +334,7 @@ begin
   perform marketing_log('delete', p_id, null);
 end $$;
 
-revoke all on function public.marketing_check_post(marketing_posts, boolean, text[]) from public, anon;
+revoke all on function public.marketing_check_post(public.marketing_posts, boolean, text[]) from public, anon;
 revoke all on function public.marketing_log(text, bigint, jsonb) from public, anon, authenticated;
 
 -- ---------- Plano de dez 2026 a mar 2027 (folha "Plano de posts Facebook"), em rascunho ----------
