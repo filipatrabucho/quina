@@ -16,11 +16,26 @@ documento diz, o desenho mantém-se e só mudam os nomes:
 | Controllers + rotas `/api/admin/marketing` | Chamadas `supabase.rpc(...)` a partir de `src/lib/marketing.js` (RLS protege tudo) |
 | Scheduler + queues do Laravel | Funções agendadas do Netlify (como `netlify/functions/lembrete-diario.mjs`) e as tabelas como fila |
 | `.env` do servidor | Variáveis de ambiente do Netlify (nunca `VITE_*`, que vão para o browser) |
-| Browsershot | A decidir na Fase 2 (render numa função do Netlify) |
+| Browsershot | `netlify/lib/marketing-image.mjs`: satori + resvg + jpeg-js, fontes e logótipo em `netlify/assets/`, JPEG no bucket público `marketing` do Supabase |
 | Ant Design / Redux-Saga | Componentes e CSS do backoffice que já existem (`src/pages/Admin*.jsx`) |
 
 Resposta à pergunta em aberto: não há Redis nem `schedule:run`; o equivalente
 são as funções agendadas do Netlify (já em produção para o lembrete diário).
+
+Mudanças ao desenho (pedidas depois):
+- A proposta é mensal (não semanal): a partir do dia 15 (`MARKETING_AI_DAY`)
+  o Claude prepara o mês seguinte, com o ritmo ter 19:30 / qui 09:00 / sex 19:00
+  e os Campeões no dia 1 às 15:00. Botão "Gerar proposta" no painel.
+- O pedido ao Claude vai pela Message Batches API (as funções agendadas do
+  Netlify só têm 30 s): `netlify/functions/marketing-diario.mjs` corre de hora
+  a hora, pede o lote e vai buscar o resultado. Prompt em
+  `netlify/lib/marketing-prompt.mjs` (versão gravada no lote).
+- Campeões: `marketing_fill_champions` tira o top 3 de vitórias do mês (ou da
+  semana, com `template_fields.period = 'week'`) e troca [JOGADOR n] e
+  [VITÓRIAS n]. São dados, não conteúdo: um post aprovado continua aprovado.
+- Variáveis no Netlify: `SUPABASE_SERVICE_ROLE_KEY` (já existe),
+  `ANTHROPIC_API_KEY` (liga o Claude) e, opcional, `ANTHROPIC_MODEL`
+  (por omissão `claude-opus-5-5`; `claude-sonnet-5-5` sai mais barato).
 -->
 
 # TugaGames — Módulo Marketing AI

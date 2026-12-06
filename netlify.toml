@@ -2,6 +2,13 @@
   command = "npm run build"
   publish = "dist"
 
+# Funções: o resvg (imagens do Marketing AI) é nativo e vai como módulo à
+# parte; as fontes e o logótipo das imagens vão junto.
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["@resvg/resvg-js"]
+  included_files = ["netlify/assets/**"]
+
 # Endereços antigos e www: tudo para https://tugagames.pt (301 = permanente,
 # o Google passa a reputação para o domínio novo).
 [[redirects]]

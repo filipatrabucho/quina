@@ -11,7 +11,7 @@ function fail(error) {
   throw new Error(msg)
 }
 
-const COLS = 'id, status, objective, caption, hashtags, template_key, template_fields, image_path, scheduled_at, ai_generated, ai_original, rationale, reject_reason, approved_at, lock_version, created_at, updated_at, marketing_post_targets (channel, status, permalink, last_error)'
+const COLS = 'id, status, objective, caption, hashtags, template_key, template_fields, image_path, image_hash, scheduled_at, ai_generated, ai_original, rationale, reject_reason, approved_at, lock_version, created_at, updated_at, marketing_post_targets (channel, status, permalink, last_error)'
 
 export async function listPosts() {
   const { data, error } = await supabase.from('marketing_posts').select(COLS).order('scheduled_at')
@@ -46,3 +46,30 @@ export const approvePost = (p, channels) => rpc('marketing_post_approve', { p_id
 export const rejectPost = (p, reason) => rpc('marketing_post_reject', { p_id: p.id, p_lock: p.lock_version, p_reason: reason })
 export const cancelPost = (p) => rpc('marketing_post_cancel', { p_id: p.id, p_lock: p.lock_version })
 export const deletePost = (p) => rpc('marketing_post_delete', { p_id: p.id, p_lock: p.lock_version })
+
+// Nomes dos campeões a partir do ranking (função SQL; não tira a aprovação).
+export const fillChampions = (p) => rpc('marketing_fill_champions', { p_id: p.id, p_lock: p.lock_version })
+
+// URL pública da imagem final (bucket "marketing" do Supabase).
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '')
+export const imageUrl = (path) => (path ? `${SUPABASE_URL}/storage/v1/object/public/marketing/${path}` : null)
+
+// Ações que precisam do servidor (netlify/functions/marketing-acao.mjs):
+// gerar imagens e pedir a proposta do mês ao Claude.
+export async function serverAction(action, extra = {}) {
+  const { data } = await supabase.auth.getSession()
+  let res
+  try {
+    res = await fetch('/.netlify/functions/marketing-acao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` },
+      body: JSON.stringify({ action, ...extra }),
+    })
+  } catch {
+    throw new Error('Sem ligação ao servidor.')
+  }
+  const body = await res.json().catch(() => null)
+  if (!body) throw new Error('As funções do Netlify não respondem aqui (só funcionam no site publicado ou com netlify dev).')
+  if (!res.ok || body.error) throw new Error(body.error || `Erro ${res.status}`)
+  return body
+}

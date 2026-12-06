@@ -65,6 +65,8 @@ export function parseHashtags(text) {
 }
 
 // Frases que só se podem usar num certo contexto (guia da marca).
+export const PLACEHOLDER = /\[(JOGADOR|VIT[ÓO]RIAS)\s*\d\]/i
+
 export const RULED_PHRASES = [
   { phrase: 'sem conta', unless: /bots?/i, why: '“sem conta” só se pode dizer para jogar sozinho contra bots' },
 ]
@@ -88,7 +90,10 @@ export function validatePost(post, { now = Date.now(), forApproval = false } = {
   if (tags.length < 3 || tags.length > 6) errors.push(`Usa de 3 a 6 hashtags (tens ${tags.length}).`)
   const bad = tags.filter((h) => !HASHTAG.test(h))
   if (bad.length) errors.push(`Hashtags só em minúsculas, sem espaços: ${bad.join(' ')}`)
-  const full = `${caption} ${Object.values(post.template_fields || {}).join(' ')}`
+  const full = `${caption} ${Object.values(post.template_fields || {}).filter((v) => typeof v === 'string').join(' ')}`
+  // [JOGADOR 1], [VITÓRIAS 1]: nos Campeões o sistema troca-os pelos nomes do
+  // ranking antes de publicar; nos outros posts não há quem os troque.
+  if (PLACEHOLDER.test(full) && !t?.realNames) errors.push('Há marcadores [JOGADOR]/[VITÓRIAS] por trocar; só os posts de Campeões os preenchem sozinhos.')
   for (const r of RULED_PHRASES) {
     if (full.toLowerCase().includes(r.phrase) && !r.unless.test(full)) errors.push(r.why)
   }

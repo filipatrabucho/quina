@@ -164,6 +164,9 @@ begin
   if exists (select 1 from jsonb_array_elements_text(p.hashtags) h where h !~ '^#[a-z0-9à-öø-ÿ_]+$') then
     raise exception 'Hashtags só em minúsculas, sem espaços.';
   end if;
+  if p.template_key <> 'campeoes' and (p.caption || ' ' || p.template_fields::text) ~* '\[(JOGADOR|VIT[ÓO]RIAS) *[0-9]\]' then
+    raise exception 'Há marcadores [JOGADOR]/[VITÓRIAS] por trocar; só os posts de Campeões os preenchem sozinhos.';
+  end if;
   if for_approval then
     if p.scheduled_at <= now() then raise exception 'A data já passou: escolhe outra.'; end if;
     if coalesce(array_length(channels, 1), 0) = 0 then raise exception 'Escolhe pelo menos um canal.'; end if;
@@ -483,3 +486,153 @@ insert into public.marketing_posts (objective, caption, hashtags, template_key, 
 select 'publico_classico', 'Torneio de Sueca lá em casa? Agora pode ser online. 🃏 Junta 3 amigos e joguem no tugagames.pt.', '["#tugagames", "#sueca", "#torneio", "#jogosdecartas"]'::jsonb, 'classicos', '{"headline": "Torneio de Sueca lá em casa? Agora pode ser online.", "subtitle": "Junta 3 amigos, cada um no seu sofá.", "pill": "Sueca", "variant": "FB-Torneio"}'::jsonb,
   ('2027-03-05 19:00'::timestamp at time zone 'Europe/Lisbon'), 'Plano de 3 meses (Público mais velho).'
 where not exists (select 1 from public.marketing_posts where scheduled_at = ('2027-03-05 19:00'::timestamp at time zone 'Europe/Lisbon') and template_fields->>'variant' = 'FB-Torneio');
+
+
+-- =========================================================
+-- Fase 2: campeões automáticos, imagens finais e proposta do mês pelo Claude.
+-- (As funções do Netlify marketing-diario e marketing-acao usam isto com a
+-- service role; o browser só chama marketing_fill_champions.)
+-- =========================================================
+alter table public.marketing_posts add column if not exists image_hash text;
+alter table public.marketing_posts add column if not exists image_updated_at timestamptz;
+alter table public.marketing_batches add column if not exists period_month date;
+alter table public.marketing_batches add column if not exists anthropic_batch_id text;
+alter table public.marketing_batches add column if not exists requested_by uuid references auth.users (id);
+alter table public.marketing_batches add column if not exists notes jsonb;
+create unique index if not exists marketing_batches_month_idx on public.marketing_batches (period_month) where status in ('generating', 'ready');
+
+-- Imagens finais: públicas (o Instagram vai buscá-las por URL), só a service role escreve.
+insert into storage.buckets (id, name, public) values ('marketing', 'marketing', true) on conflict (id) do nothing;
+
+-- Pedido feito pela service role (funções do Netlify)?
+create or replace function public.marketing_is_service() returns boolean
+language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''),
+                  (nullif(current_setting('request.jwt.claims', true), '')::jsonb)->>'role', '') = 'service_role'
+$$;
+
+-- Top de vitórias (partidas ganhas com conta) entre duas datas.
+create or replace function public.marketing_champions(p_from timestamptz, p_to timestamptz, p_limit int default 3)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (marketing_can_manage() or marketing_is_service()) then raise exception 'sem permissão'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('rank', rk, 'name', username, 'wins', wins, 'plays', plays) order by rk)
+    from (
+      select pr.username, count(*) filter (where gp.won) as wins, count(*) as plays,
+        row_number() over (order by count(*) filter (where gp.won) desc, count(*) asc, pr.username) as rk
+      from game_plays gp join profiles pr on pr.id = gp.user_id
+      where gp.kind = 'partida' and gp.user_id is not null and gp.created_at >= p_from and gp.created_at < p_to
+      group by pr.username
+      having count(*) filter (where gp.won) > 0
+    ) t where rk <= greatest(1, least(coalesce(p_limit, 3), 10))
+  ), '[]'::jsonb);
+end $$;
+
+-- Período de um post de Campeões: o mês de calendário (ou a semana de segunda
+-- a domingo, com template_fields.period = 'week') anterior à data do post.
+create or replace function public.marketing_champion_period(p_at timestamptz, p_kind text)
+returns table (period_from timestamptz, period_to timestamptz, label text)
+language sql immutable set search_path = public as $$
+  with d as (select (p_at at time zone 'Europe/Lisbon')::date as day),
+  b as (
+    select case when p_kind = 'week' then (date_trunc('week', day) - interval '7 days')::date
+                else (date_trunc('month', day) - interval '1 month')::date end as f,
+           case when p_kind = 'week' then date_trunc('week', day)::date
+                else date_trunc('month', day)::date end as t
+    from d
+  )
+  select (f::timestamp at time zone 'Europe/Lisbon'), (t::timestamp at time zone 'Europe/Lisbon'),
+    case when p_kind = 'week'
+      then 'Semana de ' || extract(day from f) ||
+           case when extract(month from f) <> extract(month from t - 1) then ' de ' || (array['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'])[extract(month from f)] else '' end ||
+           ' a ' || extract(day from t - 1) || ' de ' ||
+           (array['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'])[extract(month from t - 1)]
+      else (array['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'])[extract(month from f)] || ' ' || extract(year from f)
+    end
+  from b
+$$;
+
+-- Preenche os campeões de um post (nomes e vitórias na imagem, e no texto
+-- troca [JOGADOR n] e [VITÓRIAS n]). São dados do ranking, não conteúdo novo:
+-- um post aprovado continua aprovado. Antes de o período acabar fica marcado
+-- como provisório e o trabalho de hora a hora volta a preencher no fim.
+create or replace function public.marketing_fill_champions(p_id bigint, p_lock int default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  cur marketing_posts;
+  per record;
+  top jsonb;
+  players jsonb := '[]'::jsonb;
+  src text;
+  cap text;
+  f jsonb;
+  i int;
+  service boolean := marketing_is_service();
+begin
+  if not (marketing_can_manage() or service) then raise exception 'sem permissão'; end if;
+  select * into cur from marketing_posts where id = p_id and deleted_at is null for update;
+  if not found then raise exception 'post não encontrado'; end if;
+  if p_lock is not null and cur.lock_version <> p_lock then raise exception 'conflito'; end if;
+  if cur.template_key <> 'campeoes' then raise exception 'Só os posts de Campeões têm nomes do ranking.'; end if;
+  if cur.status not in ('draft', 'approved', 'scheduled') then raise exception 'Este post já não pode ser alterado (%).', cur.status; end if;
+
+  select * into per from marketing_champion_period(cur.scheduled_at, cur.template_fields->>'period');
+  top := marketing_champions(per.period_from, per.period_to, 3);
+  for i in 0..2 loop
+    players := players || jsonb_build_array(coalesce(
+      (select jsonb_build_object('name', e->>'name', 'wins', (e->>'wins')::int) from jsonb_array_elements(top) e where (e->>'rank')::int = i + 1),
+      jsonb_build_object('name', '—', 'wins', 0)));
+  end loop;
+
+  -- O texto original (com os marcadores) fica guardado para se poder voltar a preencher.
+  src := coalesce(cur.template_fields->>'caption_source', case when cur.caption ~* '\[(JOGADOR|VIT[ÓO]RIAS) *[0-9]\]' then cur.caption end);
+  cap := cur.caption;
+  if src is not null then
+    cap := src;
+    for i in 1..3 loop
+      cap := regexp_replace(cap, '\[JOGADOR *' || i || '\]', players->(i - 1)->>'name', 'gi');
+      cap := regexp_replace(cap, '\[VIT[ÓO]RIAS *' || i || '\]', players->(i - 1)->>'wins', 'gi');
+    end loop;
+  end if;
+
+  f := cur.template_fields || jsonb_build_object(
+    'players', players, 'period_label', per.label,
+    'period_from', per.period_from, 'period_to', per.period_to,
+    'filled_at', now(), 'provisional', per.period_to > now(), 'real_players', jsonb_array_length(top));
+  if src is not null then f := f || jsonb_build_object('caption_source', src); end if;
+
+  update marketing_posts set caption = cap, template_fields = f, lock_version = lock_version + 1, updated_at = now() where id = p_id;
+  insert into marketing_revisions (post_id, user_id, changes)
+    values (p_id, auth.uid(), jsonb_build_object('campeoes', jsonb_build_object('periodo', per.label, 'jogadores', players, 'provisorio', per.period_to > now())));
+  insert into marketing_audit_log (actor_type, actor_id, action, subject_type, subject_id, payload)
+    values (case when service then 'system' else 'user' end, auth.uid(), 'fill_champions', 'post', p_id, jsonb_build_object('players', players, 'period', per.label));
+  return jsonb_build_object('lock_version', cur.lock_version + 1, 'players', players, 'period', per.label, 'provisional', per.period_to > now(), 'found', jsonb_array_length(top));
+end $$;
+
+-- Para o trabalho de hora a hora: posts de Campeões dos próximos 7 dias cujo
+-- período já acabou e que ainda não têm os nomes finais.
+create or replace function public.marketing_fill_due_champions()
+returns int language plpgsql security definer set search_path = public as $$
+declare r record; n int := 0;
+begin
+  if not marketing_is_service() then raise exception 'sem permissão'; end if;
+  for r in
+    select p.id from marketing_posts p, lateral marketing_champion_period(p.scheduled_at, p.template_fields->>'period') per
+    where p.template_key = 'campeoes' and p.deleted_at is null and p.status in ('draft', 'approved', 'scheduled')
+      and p.scheduled_at between now() and now() + interval '7 days'
+      and per.period_to <= now()
+      and (p.template_fields->>'filled_at' is null or (p.template_fields->>'filled_at')::timestamptz < per.period_to)
+  loop
+    perform marketing_fill_champions(r.id);
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+revoke all on function public.marketing_champions(timestamptz, timestamptz, int) from public, anon;
+revoke all on function public.marketing_fill_champions(bigint, int) from public, anon;
+revoke all on function public.marketing_fill_due_champions() from public, anon, authenticated;
+grant execute on function public.marketing_champions(timestamptz, timestamptz, int) to authenticated, service_role;
+grant execute on function public.marketing_fill_champions(bigint, int) to authenticated, service_role;
+grant execute on function public.marketing_fill_due_champions() to service_role;
