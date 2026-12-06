@@ -38,6 +38,19 @@ Mudanças ao desenho (pedidas depois):
 - Variáveis no Netlify: `SUPABASE_SERVICE_ROLE_KEY` (já existe) e
   `MARKETING_INGEST_TOKEN` (a chave da sessão mensal; a mesma fica como
   credencial do ambiente do Claude para o host tugagames.pt).
+- Publicação (Fase 3): `netlify/functions/marketing-publicar.mjs`, de 5 em 5
+  minutos. `marketing_claim_due` reserva os destinos na hora (com `skip
+  locked`, para nunca sair duas vezes), a função publica pela Graph API
+  (`netlify/lib/marketing-meta.mjs`) e `marketing_finish_target` guarda o
+  link ou o erro. Erros passageiros voltam à fila (até 3 tentativas); um post
+  que não saiu até 3 horas depois da hora marcada falha e o painel mostra
+  "Tentar outra vez". O token é o do utilizador do sistema
+  `tugagames-publicador` (validade "Nunca"), só na variável
+  `META_ACCESS_TOKEN` do Netlify (não na tabela `marketing_social_accounts`);
+  o token da Página pede-se em cada publicação. `META_PAGE_ID`,
+  `META_IG_USER_ID` e `META_GRAPH_VERSION` são opcionais (os valores por
+  omissão estão no código). Um design em PNG ganha uma cópia JPEG para o
+  Instagram. O botão "Testar ligação" do painel confirma tudo sem publicar.
 -->
 
 # TugaGames — Módulo Marketing AI

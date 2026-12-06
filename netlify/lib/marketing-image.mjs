@@ -176,3 +176,15 @@ export async function renderPostImage(post, { quality = 88 } = {}) {
   const r = new Resvg(svg, { fitTo: { mode: 'width', value: SIZE }, font: { loadSystemFonts: false } }).render()
   return jpeg.encode({ data: r.pixels, width: r.width, height: r.height }, quality).data
 }
+
+// O Instagram só aceita JPEG: passa um PNG (design exportado do Claude Design)
+// a JPEG, com fundo escuro por baixo de qualquer transparência.
+export function pngToJpeg(png, { quality = 90 } = {}) {
+  const buf = Buffer.from(png)
+  if (buf.readUInt32BE(0) !== 0x89504e47) throw new Error('A imagem não é PNG.')
+  const w = buf.readUInt32BE(16)
+  const h = buf.readUInt32BE(20)
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#0f1115"/><image width="${w}" height="${h}" href="data:image/png;base64,${buf.toString('base64')}"/></svg>`
+  const r = new Resvg(svg, { font: { loadSystemFonts: false } }).render()
+  return jpeg.encode({ data: r.pixels, width: r.width, height: r.height }, quality).data
+}

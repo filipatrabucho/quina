@@ -46,6 +46,7 @@ export const approvePost = (p, channels) => rpc('marketing_post_approve', { p_id
 export const rejectPost = (p, reason) => rpc('marketing_post_reject', { p_id: p.id, p_lock: p.lock_version, p_reason: reason })
 export const cancelPost = (p) => rpc('marketing_post_cancel', { p_id: p.id, p_lock: p.lock_version })
 export const deletePost = (p) => rpc('marketing_post_delete', { p_id: p.id, p_lock: p.lock_version })
+export const retryPost = (p) => rpc('marketing_post_retry', { p_id: p.id })
 
 // Nomes dos campeões a partir do ranking (função SQL; não tira a aprovação).
 export const fillChampions = (p) => rpc('marketing_fill_champions', { p_id: p.id, p_lock: p.lock_version })

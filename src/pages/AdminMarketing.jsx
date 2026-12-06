@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { MARKETING_TEMPLATES, TEMPLATE_KEYS, OBJECTIVES, CHANNELS, canvasLink } from '../data/marketingTemplates.js'
 import { STATUS, validatePost, isExpired, isEditable, contentChanged, parseHashtags, toLisbonInput, fromLisbonInput, fmtLisbon, PLACEHOLDER } from '../lib/marketingRules.js'
-import { listPosts, getRevisions, createPost, updatePost, approvePost, rejectPost, cancelPost, deletePost, fillChampions, serverAction, imageUrl, listBatches, ConflictError } from '../lib/marketing.js'
+import { listPosts, getRevisions, createPost, updatePost, approvePost, rejectPost, cancelPost, deletePost, retryPost, fillChampions, serverAction, imageUrl, listBatches, ConflictError } from '../lib/marketing.js'
 import { imageIsStale, designOutdated } from '../lib/marketingImageKey.js'
 
 const VIEWS = [
@@ -287,6 +287,7 @@ function PostCard({ post, selected, onSelect, onEdit, onReload, setError, channe
         {championsNote(post) && <p className="admin-note">{championsNote(post)}</p>}
         {designOutdated(post) && <p className="admin-note">O texto da imagem mudou depois do design do Claude Design.</p>}
         {expired && <p className="admin-note">A hora já passou sem aprovação: não vai ser publicado. Muda a data para uma vaga livre.</p>}
+        <Targets post={post} />
         <Problems list={problems} />
         {rejecting ? (
           <form className="mkt-reject" onSubmit={(e) => { e.preventDefault(); run(() => rejectPost(post, reason)) }}>
@@ -304,6 +305,9 @@ function PostCard({ post, selected, onSelect, onEdit, onReload, setError, channe
             {['approved', 'scheduled'].includes(post.status) && (
               <button type="button" className="link-btn" disabled={busy} onClick={() => window.confirm('Tirar este post da fila?') && run(() => cancelPost(post))}>Cancelar publicação</button>
             )}
+            {['failed', 'partially_published'].includes(post.status) && (
+              <button type="button" className="btn btn--small btn--outline" disabled={busy} onClick={() => window.confirm('Voltar a tentar publicar o que falhou? (o que já saiu não se repete)') && run(() => retryPost(post))} data-testid={`mkt-retry-${post.id}`}>Tentar outra vez</button>
+            )}
             {['rejected', 'cancelled'].includes(post.status) && (
               <button type="button" className="link-btn" disabled={busy} onClick={() => window.confirm('Apagar este post?') && run(() => deletePost(post))}>Apagar</button>
             )}
@@ -314,6 +318,54 @@ function PostCard({ post, selected, onSelect, onEdit, onReload, setError, channe
         )}
       </div>
     </article>
+  )
+}
+
+const TARGET_STATUS = { pending: 'Na fila', scheduled: 'Na fila', publishing: 'A publicar', published: 'Publicado', failed: 'Falhou', cancelled: 'Cancelado' }
+
+// Onde o post saiu (ou porque falhou), por canal.
+function Targets({ post }) {
+  if (!['publishing', 'published', 'partially_published', 'failed'].includes(post.status)) return null
+  const targets = (post.marketing_post_targets || []).filter((t) => t.status !== 'cancelled')
+  if (!targets.length) return null
+  return (
+    <ul className="mkt-targets" data-testid={`mkt-targets-${post.id}`}>
+      {targets.map((t) => (
+        <li key={t.channel}>
+          <b>{CHANNELS[t.channel] || t.channel}</b>
+          <span className={`mkt-status mkt-status--${t.status === 'published' ? 'published' : t.status === 'failed' ? 'failed' : 'publishing'}`}>{TARGET_STATUS[t.status] || t.status}</span>
+          {t.permalink && <a className="link-btn" href={t.permalink} target="_blank" rel="noopener noreferrer">Ver post ↗</a>}
+          {t.status !== 'published' && t.last_error && <span className="mkt-ai__err">{t.last_error}</span>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// Ligação à Meta: confirma o token, a Página e o Instagram sem publicar nada.
+function MetaPanel() {
+  const [state, setState] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const test = async () => {
+    setBusy(true)
+    try { setState(await serverAction('meta-teste')) } catch (e) { setState({ ok: false, problems: [e.message] }) } finally { setBusy(false) }
+  }
+  return (
+    <div className="mkt-ai" data-testid="mkt-meta">
+      <div className="mkt-ai__head">
+        <b>Publicação automática</b>
+        <span className="admin-role">Os posts aprovados saem sozinhos à hora marcada (verificação de 5 em 5 minutos)</span>
+        <button type="button" className="btn btn--small btn--outline" onClick={test} disabled={busy} data-testid="mkt-meta-test">{busy ? 'A testar…' : 'Testar ligação'}</button>
+      </div>
+      {state && (
+        <ul className="mkt-ai__list">
+          {state.page && <li><span>Facebook</span><span className={`mkt-status mkt-status--${state.page.can_post ? 'published' : 'failed'}`}>{state.page.can_post ? 'Ligado' : 'Sem acesso'}</span><span>{state.page.name}</span></li>}
+          {state.instagram && <li><span>Instagram</span><span className="mkt-status mkt-status--published">Ligado</span><span>@{state.instagram.username}{state.instagram.quota ? ` · ${state.instagram.quota.quota_usage ?? 0} de ${state.instagram.quota.config?.quota_total ?? 50} posts nas últimas 24 h` : ''}</span></li>}
+          {(state.problems || []).map((p) => <li key={p}><span className="mkt-ai__err">{p}</span></li>)}
+          {state.ok && <li><span>Está tudo pronto para publicar.</span></li>}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -399,6 +451,7 @@ export default function AdminMarketing() {
       </div>
 
       <ProposalPanel batches={batches} />
+      <MetaPanel />
 
       <div className="bo-filters" role="tablist" aria-label="Estado dos posts">
         {VIEWS.map((v) => (
@@ -432,7 +485,7 @@ export default function AdminMarketing() {
         <p className="bo-empty">
           {view === 'pending' && 'Não há posts por aprovar. A proposta do Claude para o mês seguinte chega a partir do dia 15; até lá podes criar posts à mão.'}
           {view === 'approved' && 'Nenhum post aprovado.'}
-          {view === 'sent' && 'Ainda não saiu nenhum post: a publicação no Facebook e no Instagram chega na Fase 4.'}
+          {view === 'sent' && 'Ainda não saiu nenhum post. Os aprovados aparecem aqui quando saírem, com o link para o Facebook e o Instagram.'}
           {view === 'archive' && 'Nada no arquivo.'}
         </p>
       )}

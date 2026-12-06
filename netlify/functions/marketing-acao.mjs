@@ -1,11 +1,19 @@
 // Ações do painel Marketing AI que precisam do servidor (service role). Só
 // para admins: o browser manda o token da sessão do Supabase.
 //   { action: 'imagem', id } -> gera já a imagem de template de um post
+//   { action: 'meta-teste' }  -> confirma a ligação à Página e ao Instagram
 import { db, supabaseEnv, renderAndStore, getPost, publicImageUrl } from '../lib/marketing-db.mjs'
+import { metaEnv, graph, checkConnection } from '../lib/marketing-meta.mjs'
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
 
-export async function handle(d, user, body) {
+export async function handle(d, user, body, { fetchFn = fetch, env } = {}) {
+  if (body.action === 'meta-teste') {
+    let e
+    try { e = env || metaEnv() } catch (err) { return { ok: false, problems: [err.message] } }
+    const r = await checkConnection(graph(e, fetchFn), e)
+    return { ok: r.problems.length === 0, ...r }
+  }
   if (body.action !== 'imagem') return { error: 'Ação desconhecida.', status: 400 }
   const post = await getPost(d, body.id)
   if (!post) return { error: 'Post não encontrado.', status: 404 }

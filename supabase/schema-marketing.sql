@@ -649,6 +649,130 @@ grant execute on function public.marketing_champions(timestamptz, timestamptz, i
 grant execute on function public.marketing_fill_champions(bigint, int) to authenticated, service_role;
 grant execute on function public.marketing_fill_due_champions() to service_role;
 
+-- ============================================================================
+-- Fase 3: publicação no Facebook e no Instagram (função marketing-publicar do
+-- Netlify, de 5 em 5 minutos). Só a service role reserva e fecha destinos.
+-- ============================================================================
+alter table public.marketing_post_targets add column if not exists claimed_at timestamptz;
+
+-- Estado do post a partir dos destinos (Facebook/Instagram).
+create or replace function public.marketing_refresh_post_status(p_id bigint)
+returns text language plpgsql security definer set search_path = public as $$
+declare total int; pub int; busy int; nxt text;
+begin
+  select count(*), count(*) filter (where status = 'published'), count(*) filter (where status in ('pending', 'scheduled', 'publishing'))
+    into total, pub, busy from marketing_post_targets where post_id = p_id and status <> 'cancelled';
+  if total = 0 then return null; end if;
+  nxt := case when busy > 0 then 'publishing' when pub = total then 'published' when pub > 0 then 'partially_published' else 'failed' end;
+  update marketing_posts set status = nxt, lock_version = lock_version + 1, updated_at = now()
+    where id = p_id and status in ('approved', 'scheduled', 'publishing', 'published', 'partially_published', 'failed') and status <> nxt;
+  return nxt;
+end $$;
+
+-- Reserva os destinos que já estão na hora. Antes disso:
+--  - um post aprovado cuja hora passou há mais de p_window não sai (falha);
+--  - um destino que ficou "a publicar" mais de 15 minutos (a função caiu a
+--    meio) fica como falhado, para não publicar duas vezes.
+create or replace function public.marketing_claim_due(p_limit int default 4, p_window interval default interval '3 hours')
+returns table (target_id bigint, post_id bigint, channel text, container_id text, attempts int)
+language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  if not marketing_is_service() then raise exception 'sem permissão'; end if;
+  for r in
+    update marketing_post_targets t set status = 'failed', claimed_at = null,
+      last_error = 'A hora de publicação passou sem o site conseguir publicar. Usa "Tentar outra vez" ou publica à mão.'
+    from marketing_posts p
+    where p.id = t.post_id and t.status in ('pending', 'scheduled') and p.deleted_at is null
+      and p.status in ('approved', 'scheduled', 'publishing') and p.scheduled_at < now() - p_window
+    returning t.post_id
+  loop perform marketing_refresh_post_status(r.post_id); end loop;
+  for r in
+    update marketing_post_targets t set status = 'failed', claimed_at = null,
+      last_error = 'A publicação ficou a meio. Confirma na página se saiu antes de tentar outra vez.'
+    where t.status = 'publishing' and t.claimed_at < now() - interval '15 minutes'
+    returning t.post_id
+  loop perform marketing_refresh_post_status(r.post_id); end loop;
+
+  return query
+  with due as (
+    select t.id from marketing_post_targets t join marketing_posts p on p.id = t.post_id
+    where t.status in ('pending', 'scheduled') and p.deleted_at is null
+      and p.status in ('approved', 'scheduled', 'publishing') and p.scheduled_at <= now()
+    order by p.scheduled_at, t.id
+    limit greatest(1, least(p_limit, 20))
+    for update of t skip locked
+  ), claimed as (
+    update marketing_post_targets t set status = 'publishing', claimed_at = now(), attempts = t.attempts + 1
+    from due where t.id = due.id
+    returning t.id, t.post_id, t.channel, t.container_id, t.attempts
+  ), posts as (
+    update marketing_posts p set status = 'publishing', lock_version = p.lock_version + 1, updated_at = now()
+    where p.id in (select c.post_id from claimed c) and p.status in ('approved', 'scheduled')
+  )
+  select c.id, c.post_id, c.channel, c.container_id, c.attempts from claimed c;
+end $$;
+
+-- Fecha um destino: publicado, ou falhou (volta à fila se der para tentar
+-- outra vez, até 3 tentativas).
+create or replace function public.marketing_finish_target(p_target bigint, p_ok boolean, p_external_id text default null,
+  p_permalink text default null, p_error text default null, p_retry boolean default false)
+returns text language plpgsql security definer set search_path = public as $$
+declare t marketing_post_targets;
+begin
+  if not marketing_is_service() then raise exception 'sem permissão'; end if;
+  select * into t from marketing_post_targets where id = p_target for update;
+  if not found then raise exception 'destino não encontrado'; end if;
+  if t.status <> 'publishing' then return t.status; end if;
+  if p_ok then
+    update marketing_post_targets set status = 'published', external_id = p_external_id, permalink = p_permalink,
+      published_at = now(), last_error = null, claimed_at = null where id = p_target;
+  elsif p_retry and t.attempts < 3 then
+    update marketing_post_targets set status = 'pending', last_error = left(p_error, 500), claimed_at = null where id = p_target;
+  else
+    update marketing_post_targets set status = 'failed', last_error = left(p_error, 500), claimed_at = null where id = p_target;
+  end if;
+  insert into marketing_audit_log (actor_type, action, subject_type, subject_id, payload)
+    values ('system', case when p_ok then 'published' else 'publish_error' end, 'post', t.post_id,
+      jsonb_build_object('channel', t.channel, 'external_id', p_external_id, 'permalink', p_permalink, 'error', p_error, 'attempt', t.attempts));
+  return marketing_refresh_post_status(t.post_id);
+end $$;
+
+-- Painel: voltar a tentar os destinos que falharam (os publicados ficam).
+-- Se a hora original já passou, sai na próxima volta (até 5 minutos).
+create or replace function public.marketing_post_retry(p_id bigint)
+returns int language plpgsql security definer set search_path = public as $$
+declare cur marketing_posts; n int;
+begin
+  if not marketing_can_approve() then raise exception 'sem permissão'; end if;
+  select * into cur from marketing_posts where id = p_id and deleted_at is null for update;
+  if not found then raise exception 'post não encontrado'; end if;
+  if cur.status not in ('failed', 'partially_published') then raise exception 'Só se repetem posts que falharam.'; end if;
+  update marketing_post_targets set status = 'pending', attempts = 0, container_id = null, claimed_at = null
+    where post_id = p_id and status = 'failed';
+  get diagnostics n = row_count;
+  if n = 0 then raise exception 'Não há nada para repetir.'; end if;
+  -- A hora fica, salvo se já passou há mais de 1 hora (aí conta a partir de agora,
+  -- senão a reserva achava que estava atrasado demais).
+  update marketing_posts set status = 'publishing',
+    scheduled_at = case when scheduled_at < now() - interval '1 hour' then now() else scheduled_at end,
+    lock_version = lock_version + 1, updated_at = now()
+  where id = p_id;
+  insert into marketing_revisions (post_id, user_id, changes)
+    values (p_id, auth.uid(), jsonb_build_object('status', jsonb_build_object('antes', cur.status, 'depois', 'publishing'), 'repetir', n));
+  perform marketing_log('retry', p_id, jsonb_build_object('targets', n));
+  return cur.lock_version + 1;
+end $$;
+
+revoke all on function public.marketing_refresh_post_status(bigint) from public, anon, authenticated;
+revoke all on function public.marketing_claim_due(int, interval) from public, anon, authenticated;
+revoke all on function public.marketing_finish_target(bigint, boolean, text, text, text, boolean) from public, anon, authenticated;
+revoke all on function public.marketing_post_retry(bigint) from public, anon;
+grant execute on function public.marketing_refresh_post_status(bigint) to service_role;
+grant execute on function public.marketing_claim_due(int, interval) to service_role;
+grant execute on function public.marketing_finish_target(bigint, boolean, text, text, text, boolean) to service_role;
+grant execute on function public.marketing_post_retry(bigint) to authenticated, service_role;
+
 -- Avisa a API do Supabase das tabelas e funções novas (sem isto pode dizer
 -- "Could not find the table ... in the schema cache" durante uns minutos).
 notify pgrst, 'reload schema';

@@ -5345,3 +5345,9 @@ h1, h2, h3, .game-title, .modal h2 { letter-spacing: -0.01em; }
 .mkt-ai__err { color: #FF9AA2; }
 .mkt-ai__notes { flex-basis: 100%; color: var(--muted, #9AA3B2); }
 p.mkt-ai { margin: 0; }
+
+/* Marketing AI, Fase 3: publicação */
+.mkt-status--publishing { background: #3A3015; color: #FFD27A; }
+.mkt-targets { list-style: none; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--cream-deep); display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
+.mkt-targets li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+[data-testid="mkt-meta"] .mkt-ai__head .btn { margin-left: auto; }
