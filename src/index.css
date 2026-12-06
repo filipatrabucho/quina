@@ -5267,3 +5267,69 @@ h1, h2, h3, .game-title, .modal h2 { letter-spacing: -0.01em; }
   .game-card__text b { font-size: 0.88rem; }
   .game-card__text small { font-size: 11px; }
 }
+
+/* =========================================================
+   Backoffice: Marketing AI
+   ========================================================= */
+.mkt .bo-card__head { align-items: flex-start; }
+.mkt-list { display: flex; flex-direction: column; gap: 12px; }
+.mkt-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; padding: 14px; border-radius: 14px; border: 1px solid var(--stone-light); background: var(--cream-deep); }
+.mkt-card--expired { opacity: 0.7; border-style: dashed; }
+.mkt-card__body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mkt-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+.mkt-card__meta time { font-weight: 600; color: #fff; text-transform: capitalize; }
+.mkt-card__meta input { width: 18px; height: 18px; accent-color: var(--azulejo); }
+.mkt-card__caption { margin: 0; white-space: pre-wrap; line-height: 1.45; color: var(--ink); }
+.mkt-card__tags, .mkt-feed__tags { margin: 0; font-size: 0.85rem; color: #7AA7FF; }
+.mkt-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
+.mkt-approve { width: auto; flex: none; height: 36px; padding: 0 16px; font-size: 0.9rem; }
+.mkt-why { margin: 0; }
+.mkt-status { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 600 0.72rem var(--font-body); background: var(--stone-light); color: var(--muted); }
+.mkt-status--approved, .mkt-status--scheduled { background: #16304F; color: #9CC3FF; }
+.mkt-status--published { background: #143A26; color: #7FE0A6; }
+.mkt-status--failed, .mkt-status--partially_published { background: #3A1519; color: #FF9AA2; }
+.mkt-status--rejected, .mkt-status--cancelled { background: #24242C; color: #8790A0; }
+.mkt-chan { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--stone-light); }
+.mkt-problems { margin: 0; padding: 8px 12px 8px 28px; border-radius: 10px; background: #2A1519; color: #FFB3B9; font-size: 0.82rem; display: flex; flex-direction: column; gap: 2px; }
+.mkt-reject { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mkt-reject input { flex: 1 1 260px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--stone-light); background: var(--white); color: var(--ink); }
+.mkt-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--cream-deep); font-size: 0.88rem; color: var(--muted); }
+
+/* Miniatura da imagem 1:1 */
+.mkt-preview { position: relative; aspect-ratio: 1; width: 100%; box-sizing: border-box; padding: 9%; border-radius: 12px; background: var(--mkt-bg); color: #fff; display: flex; flex-direction: column; gap: 6px; overflow: hidden; container-type: inline-size; }
+.mkt-preview__logo { font: 800 7cqw var(--font-display); color: #fff; }
+.mkt-preview__pill { align-self: flex-start; margin-top: auto; padding: 1.5cqw 4cqw; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--mkt-accent); font: 600 5cqw var(--font-body); }
+.mkt-preview__title { font: 800 10cqw/1 var(--font-display); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.mkt-preview__sub { font-size: 5cqw; line-height: 1.35; color: rgba(255, 255, 255, 0.72); }
+.mkt-preview__cta { align-self: flex-start; margin-top: 3cqw; padding: 2.5cqw 4.5cqw; border-radius: 3cqw; background: #D92D3F; font: 700 5cqw var(--font-body); }
+.mkt-preview:not(:has(.mkt-preview__pill)) .mkt-preview__title { margin-top: auto; }
+
+/* Editor (gaveta à direita) */
+.mkt-drawer { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: flex-end; }
+.mkt-drawer__backdrop { position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.55); cursor: pointer; }
+.mkt-drawer__panel { position: relative; width: min(980px, 100%); height: 100%; overflow-y: auto; box-sizing: border-box; padding: 20px 24px; background: var(--panel-dark); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+.mkt-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mkt-drawer__head .bo-sub { margin: 0; display: flex; align-items: center; gap: 10px; }
+.mkt-editor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.mkt-editor__form { display: flex; flex-direction: column; gap: 10px; }
+.mkt-editor__side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; }
+.mkt-label { display: flex; justify-content: space-between; gap: 8px; }
+.mkt-count { font-weight: 500; color: var(--stone); }
+.mkt-count--over { color: #FF7A85; font-weight: 700; }
+.mkt-channels { display: flex; gap: 16px; align-items: center; border: 0; padding: 0; margin: 0; }
+.mkt-channels legend { float: left; margin-right: 6px; font-size: 0.85rem; color: var(--muted); }
+.mkt-feed { padding: 12px; border-radius: 12px; background: var(--white); border: 1px solid var(--stone-light); font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; }
+.mkt-feed p { margin: 0; white-space: pre-wrap; color: var(--ink); line-height: 1.4; }
+.mkt-original { margin: 0; }
+.mkt-revisions summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; }
+.mkt-revisions ul { margin: 8px 0 0; padding-left: 18px; font-size: 0.82rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.mkt-revisions time { color: var(--ink); margin-right: 6px; }
+@media (max-width: 760px) {
+  .mkt-card { grid-template-columns: 1fr; }
+  .mkt-card .mkt-preview { max-width: 260px; }
+  .mkt-editor { grid-template-columns: 1fr; }
+  .mkt-editor__side { position: static; }
+  .mkt-drawer__panel { padding: 16px; }
+}
+.mkt .ads-new { height: 40px; flex: none; }
+.mkt select { height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--stone-light); background: var(--white); color: var(--ink); font: inherit; }

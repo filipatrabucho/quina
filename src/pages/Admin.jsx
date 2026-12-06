@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useSocial } from '../social/SocialContext.jsx'
 import { adminListUsers, adminSetRole, adminStats, adminPlayStats, adminRecentPlays, adminSetGameBeta, adminSetGamePromoted, adminRetention, adminListFeedback, adminSetFeedbackStatus } from '../lib/social.js'
 import AdminAds from './AdminAds.jsx'
+import AdminMarketing from './AdminMarketing.jsx'
 import { adminReferrals, adminSetRewardStatus, adminReferrerDetail, REF_RULES } from '../lib/referral.js'
 import { FEEDBACK_KINDS } from '../components/Feedback.jsx'
 import { GAMES, gameByKey, defaultBeta } from '../data/games.js'
@@ -862,6 +863,7 @@ export default function Admin() {
         <button type="button" role="tab" aria-selected={tab === 'activity'} className={`bo-tab${tab === 'activity' ? ' bo-tab--on' : ''}`} onClick={() => setTab('activity')} data-testid="bo-tab-activity">Atividade</button>
         <button type="button" role="tab" aria-selected={tab === 'convites'} className={`bo-tab${tab === 'convites' ? ' bo-tab--on' : ''}`} onClick={() => setTab('convites')} data-testid="bo-tab-convites">Convites</button>
         <button type="button" role="tab" aria-selected={tab === 'ads'} className={`bo-tab${tab === 'ads' ? ' bo-tab--on' : ''}`} onClick={() => setTab('ads')} data-testid="bo-tab-ads">Publicidade</button>
+        <button type="button" role="tab" aria-selected={tab === 'marketing'} className={`bo-tab${tab === 'marketing' ? ' bo-tab--on' : ''}`} onClick={() => setTab('marketing')} data-testid="bo-tab-marketing">Marketing AI</button>
         <button type="button" role="tab" aria-selected={tab === 'feedback'} className={`bo-tab${tab === 'feedback' ? ' bo-tab--on' : ''}`} onClick={() => setTab('feedback')} data-testid="bo-tab-feedback">Feedback</button>
         <button type="button" role="tab" aria-selected={tab === 'users'} className={`bo-tab${tab === 'users' ? ' bo-tab--on' : ''}`} onClick={() => setTab('users')}>Utilizadores e testers</button>
         <button type="button" role="tab" aria-selected={tab === 'games'} className={`bo-tab${tab === 'games' ? ' bo-tab--on' : ''}`} onClick={() => setTab('games')}>Jogos</button>
@@ -872,6 +874,7 @@ export default function Admin() {
       {tab === 'feedback' && <FeedbackList />}
       {tab === 'convites' && <Referrals />}
       {tab === 'ads' && <AdminAds />}
+      {tab === 'marketing' && <AdminMarketing />}
       {tab === 'users' && <Users myId={s.myId} onChanged={loadStats} />}
       {tab === 'games' && <Games stats={stats} social={s} />}
     </main>
