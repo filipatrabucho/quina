@@ -645,3 +645,7 @@ revoke all on function public.marketing_fill_due_champions() from public, anon, 
 grant execute on function public.marketing_champions(timestamptz, timestamptz, int) to authenticated, service_role;
 grant execute on function public.marketing_fill_champions(bigint, int) to authenticated, service_role;
 grant execute on function public.marketing_fill_due_champions() to service_role;
+
+-- Avisa a API do Supabase das tabelas e funções novas (sem isto pode dizer
+-- "Could not find the table ... in the schema cache" durante uns minutos).
+notify pgrst, 'reload schema';
