@@ -5351,3 +5351,34 @@ p.mkt-ai { margin: 0; }
 .mkt-targets { list-style: none; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--cream-deep); display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
 .mkt-targets li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 [data-testid="mkt-meta"] .mkt-ai__head .btn { margin-left: auto; }
+
+/* Redes sociais: rodapé, menu e convite para seguir */
+.social-links { display: flex; align-items: center; gap: 10px; }
+.social-links__item { display: inline-flex; align-items: center; gap: 8px; color: var(--stone); text-decoration: none; border-radius: 8px; transition: transform 0.15s, color 0.15s; }
+.social-links__item:hover { color: #fff; transform: translateY(-1px); }
+.site-footer__social .social-icon { border-radius: 8px; }
+.side-follow { display: flex; flex-direction: column; gap: 6px; }
+.side-follow .social-links { flex-direction: column; align-items: stretch; gap: 4px; }
+.side-follow .social-links__item { padding: 6px 12px; font-size: 0.9rem; }
+.side-follow .social-links__item:hover { background: var(--cream-deep); transform: none; }
+@media (min-width: 1100px) {
+  .site--game .side-follow { align-items: center; width: 100%; }
+  .site--game .side-follow .social-links__item { padding: 6px; justify-content: center; }
+  .site--game .side-follow .social-links__item span { display: none; }
+}
+
+.follow-pop { position: fixed; left: 20px; bottom: 20px; z-index: 70; width: 340px; max-width: calc(100vw - 16px); display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 12px; border-radius: 16px; background: var(--white); border: 1px solid var(--stone-light); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); animation: end-toast-in 0.25s ease-out; }
+.follow-pop__close { position: absolute; top: 6px; right: 8px; width: 32px; height: 32px; border: 0; background: none; color: var(--stone); font-size: 1.4rem; line-height: 1; cursor: pointer; border-radius: 8px; }
+.follow-pop__close:hover { color: #fff; background: var(--cream-deep); }
+.follow-pop__title { margin: 0; padding-right: 28px; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: #fff; }
+.follow-pop__text { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--stone); }
+.follow-pop__actions { display: flex; flex-direction: column; gap: 8px; }
+.follow-pop__btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; color: #fff; text-decoration: none; transition: filter 0.15s; }
+.follow-pop__btn:hover { filter: brightness(1.1); }
+.follow-pop__btn .social-icon { background: transparent; }
+.follow-pop__btn--instagram { background: linear-gradient(45deg, #F58529, #DD2A7B 50%, #8134AF); }
+.follow-pop__btn--facebook { background: #1877F2; }
+.follow-pop__later { align-self: center; font-size: 0.85rem; }
+html.is-game-fs .follow-pop { display: none !important; }
+@media (max-width: 640px) { .follow-pop { left: 8px; right: 8px; bottom: 8px; width: auto; } }
+@media (max-width: 1099px) { .site--tabs .follow-pop { bottom: calc(76px + env(safe-area-inset-bottom)); } }

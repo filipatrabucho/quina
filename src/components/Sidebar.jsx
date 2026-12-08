@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SocialLinks } from './FollowUs.jsx'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { visibleGames } from '../data/games.js'
 import { useSocial } from '../social/SocialContext.jsx'
@@ -238,6 +239,11 @@ export default function Sidebar({ onNavigate }) {
             <span className="side-link__label">Backoffice</span>
           </Link>
         )}
+      </div>
+
+      <div className="side-follow">
+        <p className="side-games__title">Segue-nos</p>
+        <SocialLinks labels where="menu" />
       </div>
 
       {!loading && !hasAccount && (

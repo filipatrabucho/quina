@@ -17,6 +17,7 @@ import { useSocial } from '../social/SocialContext.jsx'
 import { useSeo } from '../hooks/useSeo.js'
 import CookieBar, { openCookieBar } from './CookieBar.jsx'
 import GameEndToast from './GameEndToast.jsx'
+import FollowPopup, { SocialLinks } from './FollowUs.jsx'
 import FeedbackModal, { openFeedback } from './Feedback.jsx'
 import { logOpen, rememberGame } from '../lib/plays.js'
 
@@ -225,6 +226,7 @@ function SiteShell() {
                 </a>
               )}
             </nav>
+            <SocialLinks className="site-footer__social" />
             <span className="site-footer__copy">© {new Date().getFullYear()} Tuga Games PT</span>
           </div>
         </footer>
@@ -233,6 +235,7 @@ function SiteShell() {
       {!game && <MobileTabs onMenu={() => setDrawer(true)} />}
       <CookieBar />
       <GameEndToast />
+      <FollowPopup />
       <FeedbackModal />
       <ChatDock />
     </div>
