@@ -1,8 +1,27 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient.js'
 import { isInsideDiscordActivity, initDiscordActivity } from '../lib/discordActivity.js'
+import { track } from '../lib/analytics.js'
 
 export const GUEST_NAME_KEY = 'quina-nome-convidado'
+
+// Conta nova pelo Discord ou pela Google: regista o "sign_up" no Analytics
+// (uma vez por conta), para se saber de onde vêm os registos (UTM da visita).
+const SIGNUP_KEY = 'tg-signup-'
+export function trackOAuthSignup(user, now = Date.now()) {
+  if (!user || user.is_anonymous) return false
+  const provider = user.app_metadata?.provider
+  if (provider !== 'discord' && provider !== 'google') return false
+  if (now - Date.parse(user.created_at) > 10 * 60 * 1000) return false
+  try {
+    if (localStorage.getItem(SIGNUP_KEY + user.id)) return false
+    localStorage.setItem(SIGNUP_KEY + user.id, '1')
+  } catch {
+    return false
+  }
+  track('sign_up', { method: provider })
+  return true
+}
 
 export function useAuth() {
   const [user, setUser] = useState(null)
@@ -10,8 +29,9 @@ export function useAuth() {
   const [discordActivity, setDiscordActivity] = useState(null)
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
+      if (event === 'SIGNED_IN') trackOAuthSignup(session?.user)
     })
 
     async function boot() {

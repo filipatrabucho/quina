@@ -36,7 +36,7 @@ async function publishTarget(d, call, env, target, post, fetchFn) {
     post = { ...post, image_path: path }
   }
   const url = publicImageUrl(d.url, path)
-  const caption = fullCaption(post)
+  const caption = fullCaption(post, target.channel)
   if (target.channel === 'facebook') return publishFacebook(call, env, { imageUrl: url, caption })
   return publishInstagram(call, env, {
     imageUrl: await instagramImage(d, post, url, fetchFn),

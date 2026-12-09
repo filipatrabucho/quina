@@ -29,6 +29,27 @@
   status = 301
   force = true
 
+# Links curtos das redes sociais, com UTM para o Google Analytics saber de
+# onde vêm as visitas: tugagames.pt/ig (bio do Instagram), tugagames.pt/fb
+# (Página e posts do Facebook). 302 para o browser não guardar.
+[[redirects]]
+  from = "/ig"
+  to = "/?utm_source=instagram&utm_medium=social&utm_campaign=bio"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/fb"
+  to = "/?utm_source=facebook&utm_medium=social&utm_campaign=pagina"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/fb/post"
+  to = "/?utm_source=facebook&utm_medium=social&utm_campaign=post"
+  status = 302
+  force = true
+
 # SPA: qualquer outro caminho abre a app.
 [[redirects]]
   from = "/*"

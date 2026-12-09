@@ -64,9 +64,23 @@ export function graph(env, fetchFn = fetch) {
   }
 }
 
-export const fullCaption = (post) => {
+// No Facebook o "tugagames.pt" do texto vira link: passa a tugagames.pt/fb/post,
+// que leva ao site com UTM (netlify.toml), para as visitas contarem como
+// vindas dos posts. No Instagram os links do texto não abrem, fica igual.
+// Só o último (o "👉 tugagames.pt" do fim): um "No tugagames.pt há…" a meio
+// da frase fica como está.
+export function trackedLinks(text, channel) {
+  if (channel !== 'facebook') return text
+  const re = /(?<![\w@./-])(?:https?:\/\/)?tugagames\.pt\/?(?![\w/.-])/gi
+  const all = [...text.matchAll(re)]
+  const last = all[all.length - 1]
+  return last ? text.slice(0, last.index) + 'tugagames.pt/fb/post' + text.slice(last.index + last[0].length) : text
+}
+
+export const fullCaption = (post, channel = null) => {
   const tags = (post.hashtags || []).join(' ').trim()
-  return tags ? `${post.caption.trim()}\n\n${tags}` : post.caption.trim()
+  const text = trackedLinks(post.caption.trim(), channel)
+  return tags ? `${text}\n\n${tags}` : text
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

@@ -170,3 +170,16 @@ test('painel: testar ligação mostra a Página e o Instagram sem publicar', asy
   assert.equal(bad.ok, false)
   assert.match(bad.problems[0], /permissão/)
 })
+
+test('Facebook: o tugagames.pt do texto passa a link com UTM; Instagram fica igual', async () => {
+  const { trackedLinks } = await import('../netlify/lib/marketing-meta.mjs')
+  assert.equal(trackedLinks('Joga já 👉 tugagames.pt', 'facebook'), 'Joga já 👉 tugagames.pt/fb/post')
+  assert.equal(trackedLinks('No tugagames.pt há jogos. https://tugagames.pt/', 'facebook'), 'No tugagames.pt há jogos. tugagames.pt/fb/post')
+  assert.equal(trackedLinks('vê tugagames.pt/emoji-do-dia ou @tugagames.pt', 'facebook'), 'vê tugagames.pt/emoji-do-dia ou @tugagames.pt')
+  assert.equal(trackedLinks('👉 tugagames.pt', 'instagram'), '👉 tugagames.pt')
+  const meta = fakeMeta(OK_ROUTES)
+  const d = fakeDb({ claimed: [{ target_id: 1, post_id: 7, channel: 'facebook' }, { target_id: 2, post_id: 7, channel: 'instagram' }] })
+  await runPublisher(d, { env: ENV, fetchFn: meta.fetchFn })
+  assert.match(meta.calls.find((c) => c.key === 'POST PAGE/photos').params.caption, /tugagames\.pt\/fb\/post/)
+  assert.doesNotMatch(meta.calls.find((c) => c.key === 'POST IG/media').params.caption, /\/fb/)
+})
