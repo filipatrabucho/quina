@@ -140,6 +140,8 @@ test('imagem: troca pelo design; não mexe em posts já publicados', async () =>
   assert.match(r.image_path, /\.png$/)
   const gone = fakeDb({ marketing_posts: [{ id: 7, status: 'published', template_key: 'campeoes', template_fields: {} }] })
   assert.equal((await handle(gone, { action: 'imagem', id: 7, image_base64: PNG })).status, 400)
+  const half = fakeDb({ marketing_posts: [{ id: 7, status: 'partially_published', template_key: 'discord', template_fields: { headline: 'A' } }] })
+  assert.match((await handle(half, { action: 'imagem', id: 7, image_base64: PNG })).image_path, /posts\/7-design/)
 })
 
 test('imagens do Claude Design não ficam "desatualizadas" para o servidor, mas o painel avisa', () => {

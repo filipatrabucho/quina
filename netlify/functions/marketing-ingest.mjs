@@ -160,7 +160,9 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       const rows = await d.get(`marketing_posts?select=id,status,template_key,template_fields&id=eq.${Number(body.id)}&deleted_at=is.null`)
       const post = rows[0]
       if (!post) return { error: 'Post não encontrado.', status: 404 }
-      if (!['draft', 'approved', 'scheduled'].includes(post.status)) return { error: `Este post já não pode ser alterado (${post.status}).`, status: 400 }
+      // Também os que falharam (num canal ou nos dois): o "Tentar outra vez"
+      // do painel publica com a imagem nova.
+      if (!['draft', 'approved', 'scheduled', 'failed', 'partially_published'].includes(post.status)) return { error: `Este post já não pode ser alterado (${post.status}).`, status: 400 }
       const path = await storeDesign(d, post, body.image_base64, body.design_url)
       await d.audit('design_image', post.id, { path }, 'ai')
       return { image_path: path }
