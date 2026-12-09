@@ -130,8 +130,25 @@ export async function publishInstagram(call, env, { imageUrl, caption, container
 
 // Para o botão "Testar ligação" do painel: confirma token, Página e Instagram
 // sem publicar nada.
+// Permissões que o token tem de ter para publicar.
+export const REQUIRED_PERMISSIONS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish']
+
 export async function checkConnection(call, env) {
-  const out = { page: null, instagram: null, problems: [] }
+  const out = { page: null, instagram: null, permissions: null, problems: [] }
+  try {
+    const r = await call('GET', 'me/permissions')
+    const granted = (r.data || []).filter((x) => x.status === 'granted').map((x) => x.permission)
+    const missing = REQUIRED_PERMISSIONS.filter((x) => !granted.includes(x))
+    out.permissions = { granted, missing }
+    if (missing.length) out.problems.push(`O token não tem: ${missing.join(', ')}. Gera um token novo no utilizador do sistema com estas permissões marcadas (se não aparecerem, junta-as primeiro à app) e atualiza META_ACCESS_TOKEN no Netlify.`)
+  } catch (e) { out.problems.push(`Permissões do token: ${e.message}`) }
+  try {
+    const r = await call('GET', 'me/accounts', { fields: 'id,tasks' })
+    const page = (r.data || []).find((x) => String(x.id) === String(env.pageId))
+    if (page && Array.isArray(page.tasks) && !page.tasks.includes('CREATE_CONTENT')) {
+      out.problems.push('O utilizador do sistema não pode criar conteúdo na Página: em Utilizadores do sistema → Atribuir ativos, dá-lhe controlo total da Página.')
+    }
+  } catch { /* não é essencial */ }
   try {
     const p = await call('GET', env.pageId, { fields: 'name,access_token' })
     out.page = { id: env.pageId, name: p.name, can_post: !!p.access_token }

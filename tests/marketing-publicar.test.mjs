@@ -160,7 +160,8 @@ test('design em PNG: o Instagram recebe uma cópia em JPEG', async () => {
 })
 
 test('painel: testar ligação mostra a Página e o Instagram sem publicar', async () => {
-  const meta = fakeMeta({ ...OK_ROUTES, 'GET IG': { username: 'tugagamespt' }, 'GET IG/content_publishing_limit': { data: [{ quota_usage: 1, config: { quota_total: 50 } }] } })
+  const PERMS = { data: ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish'].map((permission) => ({ permission, status: 'granted' })) }
+  const meta = fakeMeta({ ...OK_ROUTES, 'GET me/permissions': PERMS, 'GET me/accounts': { data: [{ id: 'PAGE', tasks: ['CREATE_CONTENT', 'MANAGE'] }] }, 'GET IG': { username: 'tugagamespt' }, 'GET IG/content_publishing_limit': { data: [{ quota_usage: 1, config: { quota_total: 50 } }] } })
   const r = await acao(fakeDb(), {}, { action: 'meta-teste' }, { env: ENV, fetchFn: meta.fetchFn })
   assert.equal(r.ok, true)
   assert.equal(r.page.name, 'Tuga Games PT')
@@ -168,7 +169,7 @@ test('painel: testar ligação mostra a Página e o Instagram sem publicar', asy
   assert.ok(!meta.calls.some((c) => c.key.startsWith('POST')))
   const bad = await acao(fakeDb(), {}, { action: 'meta-teste' }, { env: ENV, fetchFn: fakeMeta({ 'GET PAGE': { status: 400, body: { error: { message: 'x', code: 200 } } } }).fetchFn })
   assert.equal(bad.ok, false)
-  assert.match(bad.problems[0], /permissão/)
+  assert.match(bad.problems.join(' '), /Página: .*permissão/)
 })
 
 test('Facebook: o tugagames.pt do texto passa a link com UTM; Instagram fica igual', async () => {
@@ -182,4 +183,13 @@ test('Facebook: o tugagames.pt do texto passa a link com UTM; Instagram fica igu
   await runPublisher(d, { env: ENV, fetchFn: meta.fetchFn })
   assert.match(meta.calls.find((c) => c.key === 'POST PAGE/photos').params.caption, /tugagames\.pt\/fb\/post/)
   assert.doesNotMatch(meta.calls.find((c) => c.key === 'POST IG/media').params.caption, /\/fb/)
+})
+
+test('testar ligação: diz que permissões faltam ao token', async () => {
+  const meta = fakeMeta({ ...OK_ROUTES, 'GET me/permissions': { data: [{ permission: 'pages_show_list', status: 'granted' }, { permission: 'pages_manage_posts', status: 'declined' }] }, 'GET me/accounts': { data: [{ id: 'PAGE', tasks: ['ANALYZE'] }] }, 'GET IG': { username: 'tugagamespt' } })
+  const r = await acao(fakeDb(), {}, { action: 'meta-teste' }, { env: ENV, fetchFn: meta.fetchFn })
+  assert.equal(r.ok, false)
+  assert.deepEqual(r.permissions.missing, ['pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish'])
+  assert.match(r.problems.join(' '), /pages_manage_posts/)
+  assert.match(r.problems.join(' '), /criar conteúdo/)
 })
