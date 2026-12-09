@@ -128,7 +128,7 @@ export async function handle(d, body, { now = Date.now() } = {}) {
 
       const [batch] = await d.insert('marketing_batches', {
         week_start: period, period_month: period, status: 'ready', model: 'Claude Design (sessão mensal)',
-        prompt_version: String(body.playbook_version || 'sessao-v1'), notes: { claude_notes: String(body.notes || '').slice(0, 2000), problems, posts: rows.length },
+        prompt_version: String(body.playbook_version || 'sessao-v2'), notes: { claude_notes: String(body.notes || '').slice(0, 2000), problems, posts: rows.length },
       })
       const inserted = await d.insert('marketing_posts', rows.map((r) => ({ ...r, batch_id: batch.id })))
       await d.insert('marketing_revisions', inserted.map((p) => ({ post_id: p.id, changes: { criado: 'proposta do Claude (Claude Design)', lote: batch.id } })))
@@ -147,6 +147,13 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       const until = new Date(now + 3 * 86400000).toISOString()
       const posts = await d.get(`marketing_posts?select=id,status,caption,template_fields,scheduled_at,image_source&template_key=eq.campeoes&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&scheduled_at=lte.${until}&order=scheduled_at`)
       return { posts: posts.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, caption: p.caption, headline: p.template_fields?.headline, pill: p.template_fields?.pill, period_label: p.template_fields?.period_label, players: p.template_fields?.players || null, provisional: !!p.template_fields?.provisional, has_design: p.image_source === 'design' })) }
+    }
+
+    case 'posts': {
+      // Os posts que ainda vão sair, para a sessão saber o id de cada um e se
+      // já tem o design do Claude Design.
+      const rows = await d.get(`marketing_posts?select=id,status,scheduled_at,template_key,template_fields,image_source&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&order=scheduled_at&limit=120`)
+      return { posts: rows.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, template_key: p.template_key, variant: p.template_fields?.variant || null, headline: p.template_fields?.headline || '', design_url: p.template_fields?.design_url || null, has_design: p.image_source === 'design' })) }
     }
 
     case 'imagem': {

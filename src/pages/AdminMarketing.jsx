@@ -286,6 +286,9 @@ function PostCard({ post, selected, onSelect, onEdit, onReload, setError, channe
         {post.reject_reason && <p className="admin-note"><b>Motivo:</b> {post.reject_reason}</p>}
         {championsNote(post) && <p className="admin-note">{championsNote(post)}</p>}
         {designOutdated(post) && <p className="admin-note">O texto da imagem mudou depois do design do Claude Design.</p>}
+        {['draft', 'approved', 'scheduled'].includes(post.status) && post.image_source !== 'design' && (
+          <p className="admin-note mkt-nodesign" data-testid={`mkt-nodesign-${post.id}`}>Ainda sem o design do Claude Design: se sair assim, sai a imagem provisória.</p>
+        )}
         {expired && <p className="admin-note">A hora já passou sem aprovação: não vai ser publicado. Muda a data para uma vaga livre.</p>}
         <Targets post={post} />
         <Problems list={problems} />

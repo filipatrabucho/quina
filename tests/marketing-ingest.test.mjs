@@ -178,3 +178,10 @@ test('imagem provisória: JPEG 1080×1080, sem emojis no texto', async () => {
   assert.equal(jpg.readUInt16BE(i + 5), 1080)
   assert.equal(jpg.readUInt16BE(i + 7), 1080)
 })
+
+test('posts: lista os próximos posts com o id e se já têm design', async () => {
+  const d = fakeDb({ marketing_posts: [{ id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', template_fields: { variant: 'FB-Discord', headline: 'x' }, image_source: 'template' }] })
+  const r = await handle(d, { action: 'posts' }, { now: NOW })
+  assert.deepEqual(r.posts[0], { id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', variant: 'FB-Discord', headline: 'x', design_url: null, has_design: false })
+  assert.match(d.calls[0][1], /status=in\.\(draft,approved,scheduled\)/)
+})

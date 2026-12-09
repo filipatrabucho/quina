@@ -5382,3 +5382,4 @@ p.mkt-ai { margin: 0; }
 html.is-game-fs .follow-pop { display: none !important; }
 @media (max-width: 640px) { .follow-pop { left: 8px; right: 8px; bottom: 8px; width: auto; } }
 @media (max-width: 1099px) { .site--tabs .follow-pop { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+.mkt-nodesign { color: #FFD27A; }

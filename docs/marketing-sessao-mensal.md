@@ -5,7 +5,7 @@ Este é o guia que a sessão agendada do Claude segue. Há duas tarefas agendada
 - **Dia 15 (proposta do mês seguinte):** escrever os posts, desenhá-los no Claude Design e mandá-los para o painel Marketing AI, onde ficam em rascunho até o admin aprovar.
 - **Dia 1 (Campeões):** desenhar o post dos Campeões com os nomes verdadeiros do ranking do mês que acabou.
 
-Versão do guia: `sessao-v1` (vai no campo `playbook_version` da proposta).
+Versão do guia: `sessao-v2` (vai no campo `playbook_version` da proposta).
 
 ## O que a sessão precisa
 
@@ -34,8 +34,11 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
    - no estilo dos artboards `FB-*` que já lá estão: fundo escuro, etiqueta, título em Bricolage Grotesque, botão vermelho "Joga em tugagames.pt";
    - o título, o subtítulo e a etiqueta da imagem são os mesmos que mandas em `headline`, `subtitle` e `pill`;
    - para os Campeões, deixa o pódio com `[JOGADOR 1]` e afins (o design final faz-se no dia 1).
-4. **Exporta cada artboard em JPEG de 1080×1080.** Usa a skill `anthropic-skills:artifact-emulator` para abrir o canvas e tirar a captura de cada artboard. JPEG com qualidade por volta de 85, para ficar com menos de 1 MB.
-5. **Manda a proposta sem as imagens:** `{"action":"proposta","month":"YYYY-MM","notes":"…","playbook_version":"sessao-v1","posts":[…]}`. Cada post tem:
+4. **Exporta cada artboard em JPEG de 1080×1080:**
+   - lê os ficheiros `project/<artboard>.dc.html` e o logótipo (a imagem `/_blob/<id>` que os artboards usam: ação `read` do Artifact com `path` = o id) para uma pasta de rascunho;
+   - corre `node scripts/export-artboards.cjs <pasta> <saída> FB-AAAA-MM-DD …`. O script desenha cada artboard no Chromium, espera pelas fontes e sai com erro se alguma fonte ou imagem faltar;
+   - **abre cada JPEG e compara-o com o artboard** antes de o mandar: ícones, logótipo, fontes e texto têm de estar lá. Um JPEG com falhas não segue.
+5. **Manda a proposta sem as imagens:** `{"action":"proposta","month":"YYYY-MM","notes":"…","playbook_version":"sessao-v2","posts":[…]}`. Cada post tem:
    - `scheduled_at`: o da vaga;
    - `objective`, `template_key`, `variant` (uma das variantes do template);
    - `headline`, `subtitle`, `pill`, `caption`, `hashtags`, `alt_text`, `rationale`;
@@ -43,7 +46,8 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
 
    A resposta traz `posts`, os ids pela mesma ordem, e `problems`, os avisos de validação. Se houver avisos, corrige no painel ou repete o post com `imagem`.
 6. **Manda as imagens uma a uma:** `{"action":"imagem","id":<id>,"image_base64":"…","design_url":"…"}`. O Netlify só aceita pedidos até 6 MB, por isso não as juntes à proposta.
-7. **Fecha** com um resumo curto: quantos posts, avisos, e o link do canvas.
+7. **Confirma:** pede `{"action":"posts"}` e vê que todos os posts do mês têm `has_design: true`. Os que estiverem a `false` sairiam com a imagem provisória: repete-lhes o passo 6.
+8. **Fecha** com um resumo curto: quantos posts, avisos, e o link do canvas.
 
 Se a proposta responder 409, já há uma proposta para esse mês: não mandes outra. Diz isso no resumo.
 
@@ -51,7 +55,7 @@ Se a proposta responder 409, já há uma proposta para esse mês: não mandes ou
 
 1. Pede `{"action":"campeoes"}`. A resposta traz os posts de Campeões dos próximos 3 dias, já com os nomes (`players`, `period_label`) e o texto preenchidos pelo site.
 2. Para cada post, atualiza no canvas o artboard dos Campeões (ou cria `FB-Campeoes-AAAA-MM`) com o período e os 3 nomes e vitórias, no estilo do `FB-Ranking`. Se houver menos de 3 jogadores, o site manda `—`: desenha só os que existem.
-3. Exporta em JPEG 1080×1080 e manda `{"action":"imagem","id":<id>,"image_base64":"…","design_url":"…"}`. Um post já aprovado continua aprovado: são os dados do ranking, não conteúdo novo.
+3. Exporta como no passo 4 do dia 15 (com a verificação) e manda `{"action":"imagem","id":<id>,"image_base64":"…","design_url":"…"}`. Um post já aprovado continua aprovado: são os dados do ranking, não conteúdo novo.
 
 ## A voz da marca
 

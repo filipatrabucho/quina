@@ -66,11 +66,19 @@ const TAGLINE = {
   jogo: 'Grátis, no browser.',
 }
 
+// Os mesmos ícones do artboard FB-Discord do canvas.
+const ICON_PATHS = {
+  impostor: (c) => `<g fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="5"/><path d="M9 7.5h6M4 22a8 8 0 0 1 16 0"/></g>`,
+  desenha: (c) => `<g fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20H4v-4z"/><path d="M14 6l4 4"/></g>`,
+  sueca: (c) => `<g fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/><path d="M17 10l1.5 2-1.5 2-1.5-2z" fill="${c}"/></g>`,
+}
+const iconSrc = (name, color) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24">${ICON_PATHS[name](color)}</svg>`).toString('base64')}`
+
 const DISCORD_TILES = [
-  ['O Impostor', '#2A1519', '#FF7A85'],
-  ['Desenha e Adivinha', '#3A2213', '#FF9B5C'],
-  ['Sueca', '#3A1830', '#F28BC8'],
-  ['Palavras', '#2A1E45', '#B79CFF'],
+  ['O Impostor', '#2A1519', '#FF7A85', 'impostor'],
+  ['Desenha e Adivinha', '#3A2213', '#FF9B5C', 'desenha'],
+  ['Sueca', '#3A1830', '#F28BC8', 'sueca'],
+  ['Palavras', '#2A1E45', '#B79CFF', null],
 ]
 
 function brand() {
@@ -106,8 +114,10 @@ function decor() {
 function middle(key) {
   if (key === 'discord') {
     return h('div', { display: 'flex', gap: 16 },
-      DISCORD_TILES.map(([name, bg, fg]) => h('div', { display: 'flex', flex: 1, height: 150, borderRadius: 24, background: bg, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 },
-        h('div', { display: 'flex', width: 44, height: 44, borderRadius: 999, border: `4px solid ${fg}` }),
+      DISCORD_TILES.map(([name, bg, fg, icon]) => h('div', { display: 'flex', flex: 1, height: 150, borderRadius: 24, background: bg, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 },
+        icon
+          ? img(iconSrc(icon, fg), { width: 48, height: 48 })
+          : h('div', { display: 'flex', height: 48, alignItems: 'center', fontFamily: 'Bricolage', fontWeight: 800, fontSize: 44, color: fg }, 'ABC'),
         h('div', { display: 'flex', fontSize: 20, fontWeight: 600, color: '#EDEFF3' }, name))))
   }
   if (key === 'palavra-do-dia') {
