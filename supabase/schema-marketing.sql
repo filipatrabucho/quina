@@ -179,6 +179,7 @@ begin
   if for_approval then
     if p.scheduled_at <= now() then raise exception 'A data já passou: escolhe outra.'; end if;
     if coalesce(array_length(channels, 1), 0) = 0 then raise exception 'Escolhe pelo menos um canal.'; end if;
+    if to_jsonb(p)->>'format' = 'reel' and to_jsonb(p)->>'video_path' is null then raise exception 'Falta o vídeo do Reel.'; end if;
   end if;
 end $$;
 
@@ -772,6 +773,33 @@ grant execute on function public.marketing_refresh_post_status(bigint) to servic
 grant execute on function public.marketing_claim_due(int, interval) to service_role;
 grant execute on function public.marketing_finish_target(bigint, boolean, text, text, text, boolean) to service_role;
 grant execute on function public.marketing_post_retry(bigint) to authenticated, service_role;
+
+-- ---------- Reels (vídeo vertical) ----------
+-- Um Reel é um post com format = 'reel' e o vídeo em video_path (MP4 no bucket
+-- "marketing"); image_path fica com a capa. Sai no Instagram como Reel e no
+-- Facebook como Reel da Página.
+alter table public.marketing_posts add column if not exists format text not null default 'image';
+alter table public.marketing_posts add column if not exists video_path text;
+do $$ begin
+  alter table public.marketing_posts add constraint marketing_posts_format_check check (format in ('image', 'reel'));
+exception when duplicate_object then null; end $$;
+
+-- O vídeo ainda está a ser processado pela Meta: volta à fila sem gastar uma
+-- das 3 tentativas (a janela de 3 horas da reserva continua a pôr um limite).
+create or replace function public.marketing_requeue_target(p_target bigint, p_note text default null)
+returns text language plpgsql security definer set search_path = public as $$
+declare t marketing_post_targets;
+begin
+  if not marketing_is_service() then raise exception 'sem permissão'; end if;
+  select * into t from marketing_post_targets where id = p_target for update;
+  if not found then raise exception 'destino não encontrado'; end if;
+  if t.status <> 'publishing' then return t.status; end if;
+  update marketing_post_targets set status = 'pending', attempts = greatest(0, attempts - 1), claimed_at = null,
+    last_error = left(p_note, 500) where id = p_target;
+  return marketing_refresh_post_status(t.post_id);
+end $$;
+revoke all on function public.marketing_requeue_target(bigint, text) from public, anon, authenticated;
+grant execute on function public.marketing_requeue_target(bigint, text) to service_role;
 
 -- Avisa a API do Supabase das tabelas e funções novas (sem isto pode dizer
 -- "Could not find the table ... in the schema cache" durante uns minutos).

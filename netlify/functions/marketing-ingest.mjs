@@ -11,6 +11,9 @@
 // O Netlify aceita pedidos até 6 MB: com muitas imagens, manda-as uma a uma.
 //   { action: 'campeoes' }                     -> posts de Campeões dos próximos dias, com os nomes
 //   { action: 'imagem', id, image_base64, design_url } -> troca a imagem de um post pelo design
+//   { action: 'reel', id, video_base64 }       -> põe o vídeo (MP4 até 4 MB) e o post passa a Reel;
+//                                                 a capa vai com 'imagem' (pedidos separados, pelo limite de 6 MB)
+//   { action: 'posts' }                        -> os próximos posts, com has_design / has_video
 import { timingSafeEqual } from 'node:crypto'
 import { db, supabaseEnv } from '../lib/marketing-db.mjs'
 import { buildSlots, specialDates, nextMonth, monthKey, MONTHS } from '../lib/marketing-plan.mjs'
@@ -19,6 +22,7 @@ import { MARKETING_TEMPLATES, TEMPLATE_KEYS, OBJECTIVES, CANVAS_URL } from '../.
 import { imageHash } from '../../src/lib/marketingImageKey.js'
 
 const MAX_IMAGE = 4 * 1024 * 1024
+const MAX_VIDEO = 4.2 * 1024 * 1024
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
 
 export function authorized(req, token = process.env.MARKETING_INGEST_TOKEN) {
@@ -48,6 +52,15 @@ export function decodeImage(b64) {
   if (bytes[0] === 0xff && bytes[1] === 0xd8) return { bytes, ext: 'jpg', type: 'image/jpeg' }
   if (bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return { bytes, ext: 'png', type: 'image/png' }
   throw Object.assign(new Error('A imagem tem de ser JPEG ou PNG.'), { status: 400 })
+}
+
+// MP4 (o "ftyp" logo no início), até 4,2 MB para o pedido caber nos 6 MB do Netlify.
+export function decodeVideo(b64) {
+  const bytes = Buffer.from(String(b64 || '').replace(/^data:video\/\w+;base64,/, ''), 'base64')
+  if (!bytes.length) throw Object.assign(new Error('Falta o vídeo.'), { status: 400 })
+  if (bytes.length > MAX_VIDEO) throw Object.assign(new Error('Vídeo com mais de 4,2 MB: grava com menos qualidade (crf mais alto).'), { status: 400 })
+  if (bytes.subarray(4, 8).toString('latin1') !== 'ftyp') throw Object.assign(new Error('O vídeo tem de ser MP4.'), { status: 400 })
+  return bytes
 }
 
 async function storeDesign(d, post, image, designUrl) {
@@ -119,6 +132,7 @@ export async function handle(d, body, { now = Date.now() } = {}) {
           status: 'draft', objective: p.objective, caption: String(p.caption || '').trim(), hashtags,
           template_key: p.template_key, template_fields: fields, scheduled_at: at.toISOString(),
           ai_generated: true, rationale: String(p.rationale || '').trim().slice(0, 1000) || null,
+          ...(p.format === 'reel' ? { format: 'reel' } : {}),
         }
         row.ai_original = { caption: row.caption, hashtags, template_key: row.template_key, template_fields: fields, objective: row.objective }
         const errs = validatePost(row, { now })
@@ -128,7 +142,7 @@ export async function handle(d, body, { now = Date.now() } = {}) {
 
       const [batch] = await d.insert('marketing_batches', {
         week_start: period, period_month: period, status: 'ready', model: 'Claude Design (sessão mensal)',
-        prompt_version: String(body.playbook_version || 'sessao-v2'), notes: { claude_notes: String(body.notes || '').slice(0, 2000), problems, posts: rows.length },
+        prompt_version: String(body.playbook_version || 'sessao-v3'), notes: { claude_notes: String(body.notes || '').slice(0, 2000), problems, posts: rows.length },
       })
       const inserted = await d.insert('marketing_posts', rows.map((r) => ({ ...r, batch_id: batch.id })))
       await d.insert('marketing_revisions', inserted.map((p) => ({ post_id: p.id, changes: { criado: 'proposta do Claude (Claude Design)', lote: batch.id } })))
@@ -146,14 +160,14 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       await d.rpc('marketing_fill_due_champions')
       const until = new Date(now + 3 * 86400000).toISOString()
       const posts = await d.get(`marketing_posts?select=id,status,caption,template_fields,scheduled_at,image_source&template_key=eq.campeoes&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&scheduled_at=lte.${until}&order=scheduled_at`)
-      return { posts: posts.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, caption: p.caption, headline: p.template_fields?.headline, pill: p.template_fields?.pill, period_label: p.template_fields?.period_label, players: p.template_fields?.players || null, provisional: !!p.template_fields?.provisional, has_design: p.image_source === 'design' })) }
+      return { posts: posts.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, caption: p.caption, headline: p.template_fields?.headline, pill: p.template_fields?.pill, period_label: p.template_fields?.period_label, players: p.template_fields?.players || null, provisional: !!p.template_fields?.provisional, has_design: p.image_source === 'design', format: p.format || 'image', has_video: !!p.video_path })) }
     }
 
     case 'posts': {
       // Os posts que ainda vão sair, para a sessão saber o id de cada um e se
       // já tem o design do Claude Design.
-      const rows = await d.get(`marketing_posts?select=id,status,scheduled_at,template_key,template_fields,image_source&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&order=scheduled_at&limit=120`)
-      return { posts: rows.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, template_key: p.template_key, variant: p.template_fields?.variant || null, headline: p.template_fields?.headline || '', design_url: p.template_fields?.design_url || null, has_design: p.image_source === 'design' })) }
+      const rows = await d.get(`marketing_posts?select=id,status,scheduled_at,template_key,template_fields,image_source,format,video_path&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&order=scheduled_at&limit=120`)
+      return { posts: rows.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, template_key: p.template_key, variant: p.template_fields?.variant || null, headline: p.template_fields?.headline || '', design_url: p.template_fields?.design_url || null, has_design: p.image_source === 'design', format: p.format || 'image', has_video: !!p.video_path })) }
     }
 
     case 'imagem': {
@@ -166,6 +180,19 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       const path = await storeDesign(d, post, body.image_base64, body.design_url)
       await d.audit('design_image', post.id, { path }, 'ai')
       return { image_path: path }
+    }
+
+    case 'reel': {
+      const rows = await d.get(`marketing_posts?select=id,status&id=eq.${Number(body.id)}&deleted_at=is.null`)
+      const post = rows[0]
+      if (!post) return { error: 'Post não encontrado.', status: 404 }
+      if (!['draft', 'approved', 'scheduled', 'failed', 'partially_published'].includes(post.status)) return { error: `Este post já não pode ser alterado (${post.status}).`, status: 400 }
+      const bytes = decodeVideo(body.video_base64)
+      const path = `posts/${post.id}-reel-${Date.now().toString(36)}.mp4`
+      await d.upload(path, bytes, 'video/mp4')
+      await d.patch('marketing_posts', `id=eq.${post.id}`, { format: 'reel', video_path: path })
+      await d.audit('reel_video', post.id, { path, bytes: bytes.length }, 'ai')
+      return { video_path: path }
     }
 
     default:

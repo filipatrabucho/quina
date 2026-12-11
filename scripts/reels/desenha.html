@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Reel — Desenha e Adivinha</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reel-kit.css">
+<style>
+  #stage { --glow: #12324A; --bg: #0C1620; }
+  #pill span { background: #123049; color: #9FD8FF; }
+  #canvas { position: absolute; left: 100px; top: 620px; width: 880px; height: 760px; border-radius: 40px; background: #FFFDF7;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden; }
+  #canvas svg { position: absolute; left: 60px; top: 0; width: 760px; height: 760px; }
+  #timer { position: absolute; right: 28px; top: 24px; height: 64px; padding: 0 22px; border-radius: 99px; background: #0C1620; color: #fff;
+    font-size: 34px; font-weight: 700; display: flex; align-items: center; }
+  #pen { position: absolute; left: 0; top: 0; font-size: 70px; }
+  #word { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; }
+  #word span { padding: 14px 40px; border-radius: 24px; background: #16A34A; color: #fff; font-size: 84px; }
+  #chat { top: 1410px; flex-direction: column; align-items: center; gap: 14px; }
+  .g { display: flex; align-items: center; gap: 18px; width: 880px; height: 78px; padding: 0 26px; border-radius: 22px; background: #15283A; font-size: 38px; }
+  .g b { color: #9FD8FF; font-weight: 700; }
+  .g span { color: #fff; font-weight: 600; flex: 1; }
+  .g em { font-style: normal; font-weight: 700; font-size: 32px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="logo"><img data-logo alt="tugagames.pt"></div>
+  <div class="abs" id="hook">Adivinhas o que está a ser desenhado?</div>
+  <div class="abs" id="pill"><span id="pilltext">Desenha e Adivinha · com amigos</span></div>
+  <div id="canvas">
+    <svg viewBox="0 0 400 400" fill="none" stroke-linecap="round" stroke-linejoin="round" id="art"></svg>
+    <div id="timer">0:45</div>
+    <div id="pen" class="emoji">✏️</div>
+    <div id="word"><span class="display">FAROL</span></div>
+  </div>
+  <div class="abs" id="chat"></div>
+  <div class="abs" id="end">
+    <img data-logo id="endlogo" alt="tugagames.pt">
+    <h2>Agora desenhas tu.</h2>
+    <p>Junta a malta na chamada<br>e partilha o ecrã. Grátis.</p>
+    <span id="cta">Joga em tugagames.pt</span>
+  </div>
+</div>
+<script src="reel-kit.js"></script>
+<script>
+const INK = '#1B1B22'
+const STROKES = [
+  { d: 'M20 340 q30 -20 60 0 t60 0 t60 0 t60 0 t60 0 t60 0', c: '#2F80ED', w: 7 },
+  { d: 'M160 320 L180 140 L220 140 L240 320 Z', c: INK, w: 7 },
+  { d: 'M166 270 L234 270', c: '#E5243B', w: 12 },
+  { d: 'M174 200 L226 200', c: '#E5243B', w: 12 },
+  { d: 'M192 320 L192 296 Q200 284 208 296 L208 320', c: INK, w: 6 },
+  { d: 'M178 140 L178 108 L222 108 L222 140', c: INK, w: 7 },
+  { d: 'M168 108 L200 80 L232 108 Z', c: INK, w: 7 },
+  { d: 'M244 112 L330 86 M244 128 L330 154 M156 112 L70 86 M156 128 L70 154', c: '#F5B83D', w: 7 },
+]
+const GUESSES = [
+  { who: 'Rita', text: 'vela?', res: 'miss', at: 3.0 },
+  { who: 'Duarte', text: 'foguetão', res: 'miss', at: 4.4 },
+  { who: 'Joana', text: 'torre', res: 'near', at: 5.9 },
+  { who: 'Pedro', text: 'farol!!', res: 'good', at: 7.6 },
+]
+const T_DRAW = 1.0, T_DRAW_END = 7.2, T_WIN = 7.6, T_END = T_WIN + 2.4, DURATION = T_END + 3.6
+
+const art = $('art')
+const paths = STROKES.map((s) => {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  p.setAttribute('d', s.d); p.setAttribute('stroke', s.c); p.setAttribute('stroke-width', s.w)
+  art.appendChild(p)
+  return { el: p, len: p.getTotalLength() }
+})
+const total = paths.reduce((a, p) => a + p.len, 0)
+let acc = 0
+paths.forEach((p) => { p.from = T_DRAW + (acc / total) * (T_DRAW_END - T_DRAW); acc += p.len; p.to = T_DRAW + (acc / total) * (T_DRAW_END - T_DRAW) })
+
+const rows = GUESSES.map((g) => {
+  const d = document.createElement('div'); d.className = 'g'
+  const tag = g.res === 'good' ? ['ACERTOU +120', '#4ADE80'] : g.res === 'near' ? ['quase!', '#FACC15'] : ['✗', '#F87171']
+  d.innerHTML = `<b>${g.who}</b><span>${g.text}</span><em style="color:${tag[1]}">${tag[0]}</em>`
+  $('chat').appendChild(d)
+  return d
+})
+const confetti = makeConfetti(70, [540, 1000])
+
+const sounds = [{ t: 0.15, kind: 'pop' }]
+paths.forEach((p) => sounds.push({ t: p.from, kind: 'draw', len: p.to - p.from }))
+GUESSES.forEach((g) => sounds.push({ t: g.at, kind: g.res === 'good' ? 'win' : g.res === 'near' ? 'near' : 'miss' }))
+sounds.push({ t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+
+function render(t) {
+  intro(t)
+  $('canvas').style.opacity = ease((t - 0.7) / 0.3)
+  $('canvas').style.transform = `scale(${0.92 + 0.08 * back((t - 0.7) / 0.4)})`
+  // Traços desenhados aos poucos e o lápis a seguir a ponta.
+  let tip = null
+  paths.forEach((p) => {
+    const k = clamp((t - p.from) / (p.to - p.from))
+    p.el.style.strokeDasharray = p.len
+    p.el.style.strokeDashoffset = p.len * (1 - k)
+    if (k > 0 && k < 1) tip = p.el.getPointAtLength(p.len * k)
+  })
+  $('pen').style.display = tip ? 'block' : 'none'
+  if (tip) $('pen').style.transform = `translate(${60 + tip.x * 1.9}px, ${tip.y * 1.9 - 64}px)`
+  $('timer').textContent = `0:${String(Math.max(0, 45 - Math.floor(Math.max(0, t - T_DRAW) * 3))).padStart(2, '0')}`
+
+  rows.forEach((el, i) => {
+    const a = GUESSES[i].at
+    el.style.opacity = ease((t - a) / 0.2)
+    el.style.transform = `translateY(${(1 - ease((t - a) / 0.25)) * 40}px) scale(${1 + (GUESSES[i].res === 'good' ? 0.06 : 0.03) * bump(t - a)})`
+    el.style.background = GUESSES[i].res === 'good' && t >= a ? '#14532D' : '#15283A'
+  })
+  $('word').style.opacity = t < T_WIN ? 0 : 1
+  $('word').style.transform = `scale(${back((t - T_WIN) / 0.35)})`
+  $('pilltext').textContent = t >= T_WIN ? 'O Pedro acertou!' : 'Desenha e Adivinha · com amigos'
+  confetti(t - T_WIN)
+
+  outro(t, T_END, ['logo', 'hook', 'pill', 'canvas', 'chat'])
+}
+
+window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, cover: 5.6, render }
+render(0)
+</script>
+</body>
+</html>

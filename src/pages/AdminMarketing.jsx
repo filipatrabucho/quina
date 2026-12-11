@@ -17,6 +17,12 @@ const ALL_CHANNELS = Object.keys(CHANNELS)
 export function PostPreview({ post }) {
   const t = MARKETING_TEMPLATES[post.template_key] || MARKETING_TEMPLATES.discord
   const f = post.template_fields || {}
+  if (post.format === 'reel' && post.video_path) {
+    return (
+      <video className="mkt-preview mkt-preview--video" src={imageUrl(post.video_path)} poster={post.image_path ? imageUrl(post.image_path) : undefined}
+        controls playsInline preload="none" aria-label={`Reel: ${f.headline || ''}`} data-testid="mkt-video" />
+    )
+  }
   if (post.image_path && !imageIsStale(post)) {
     return <img className="mkt-preview mkt-preview--img" src={imageUrl(post.image_path)} alt={f.alt_text || `Imagem: ${f.headline || ''}`} loading="lazy" data-testid="mkt-image" />
   }
@@ -277,6 +283,7 @@ function PostCard({ post, selected, onSelect, onEdit, onReload, setError, channe
           <time>{fmtLisbon(post.scheduled_at)}</time>
           <span className={`mkt-status mkt-status--${post.status}`}>{expired ? 'Expirou' : STATUS[post.status]}</span>
           <span className="admin-role">{OBJECTIVES[post.objective] || post.objective}</span>
+          {post.format === 'reel' && <span className="mkt-reel">Reel</span>}
           {post.ai_generated && <span className="admin-role">Claude</span>}
           {(post.channels || []).map((c) => <span key={c} className="mkt-chan">{CHANNELS[c]}</span>)}
         </div>
@@ -286,7 +293,10 @@ function PostCard({ post, selected, onSelect, onEdit, onReload, setError, channe
         {post.reject_reason && <p className="admin-note"><b>Motivo:</b> {post.reject_reason}</p>}
         {championsNote(post) && <p className="admin-note">{championsNote(post)}</p>}
         {designOutdated(post) && <p className="admin-note">O texto da imagem mudou depois do design do Claude Design.</p>}
-        {['draft', 'approved', 'scheduled'].includes(post.status) && post.image_source !== 'design' && (
+        {post.format === 'reel' && !post.video_path && ['draft', 'approved', 'scheduled'].includes(post.status) && (
+          <p className="admin-note mkt-nodesign">Ainda sem o vídeo do Reel: só dá para aprovar quando o vídeo chegar.</p>
+        )}
+        {post.format !== 'reel' && ['draft', 'approved', 'scheduled'].includes(post.status) && post.image_source !== 'design' && (
           <p className="admin-note mkt-nodesign" data-testid={`mkt-nodesign-${post.id}`}>Ainda sem o design do Claude Design: se sair assim, sai a imagem provisória.</p>
         )}
         {expired && <p className="admin-note">A hora já passou sem aprovação: não vai ser publicado. Muda a data para uma vaga livre.</p>}
@@ -338,7 +348,7 @@ function Targets({ post }) {
           <b>{CHANNELS[t.channel] || t.channel}</b>
           <span className={`mkt-status mkt-status--${t.status === 'published' ? 'published' : t.status === 'failed' ? 'failed' : 'publishing'}`}>{TARGET_STATUS[t.status] || t.status}</span>
           {t.permalink && <a className="link-btn" href={t.permalink} target="_blank" rel="noopener noreferrer">Ver post ↗</a>}
-          {t.status !== 'published' && t.last_error && <span className="mkt-ai__err">{t.last_error}</span>}
+          {t.status === 'failed' && t.last_error && <span className="mkt-ai__err">{t.last_error}</span>}
         </li>
       ))}
     </ul>

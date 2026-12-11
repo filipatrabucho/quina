@@ -184,6 +184,25 @@ test('imagem provisória: JPEG 1080×1080, sem emojis no texto', async () => {
 test('posts: lista os próximos posts com o id e se já têm design', async () => {
   const d = fakeDb({ marketing_posts: [{ id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', template_fields: { variant: 'FB-Discord', headline: 'x' }, image_source: 'template' }] })
   const r = await handle(d, { action: 'posts' }, { now: NOW })
-  assert.deepEqual(r.posts[0], { id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', variant: 'FB-Discord', headline: 'x', design_url: null, has_design: false })
+  assert.deepEqual(r.posts[0], { id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', variant: 'FB-Discord', headline: 'x', design_url: null, has_design: false, format: 'image', has_video: false })
   assert.match(d.calls[0][1], /status=in\.\(draft,approved,scheduled\)/)
+})
+
+const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypisom'), Buffer.alloc(8)]).toString('base64')
+
+test('reel: guarda o MP4 e o post passa a Reel; recusa o que não é MP4 e posts já publicados', async () => {
+  const d = fakeDb({ marketing_posts: [{ id: 7, status: 'draft' }] })
+  const r = await handle(d, { action: 'reel', id: 7, video_base64: MP4 })
+  assert.match(r.video_path, /^posts\/7-reel-\w+\.mp4$/)
+  assert.deepEqual(d.calls.find((c) => c[0] === 'upload').slice(2), ['video/mp4'])
+  assert.deepEqual(d.calls.find((c) => c[0] === 'patch')[3], { format: 'reel', video_path: r.video_path })
+  await assert.rejects(handle(d, { action: 'reel', id: 7, video_base64: JPEG }), /MP4/)
+  const gone = fakeDb({ marketing_posts: [{ id: 7, status: 'published' }] })
+  assert.equal((await handle(gone, { action: 'reel', id: 7, video_base64: MP4 })).status, 400)
+})
+
+test('reel: não se aprova sem o vídeo', () => {
+  const post = { caption: 'Olá 👉 tugagames.pt', hashtags: ['#a', '#b', '#c'], template_key: 'impostor', template_fields: { headline: 'Quem é?' }, scheduled_at: '2027-03-02T19:30:00Z', channels: ['instagram'], format: 'reel' }
+  assert.ok(validatePost(post, { now: NOW, forApproval: true }).includes('Falta o vídeo do Reel.'))
+  assert.ok(!validatePost({ ...post, video_path: 'posts/1-reel.mp4' }, { now: NOW, forApproval: true }).includes('Falta o vídeo do Reel.'))
 })

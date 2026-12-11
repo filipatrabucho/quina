@@ -5,7 +5,7 @@ Este é o guia que a sessão agendada do Claude segue. Há duas tarefas agendada
 - **Dia 15 (proposta do mês seguinte):** escrever os posts, desenhá-los no Claude Design e mandá-los para o painel Marketing AI, onde ficam em rascunho até o admin aprovar.
 - **Dia 1 (Campeões):** desenhar o post dos Campeões com os nomes verdadeiros do ranking do mês que acabou.
 
-Versão do guia: `sessao-v2` (vai no campo `playbook_version` da proposta).
+Versão do guia: `sessao-v3` (vai no campo `playbook_version` da proposta).
 
 ## O que a sessão precisa
 
@@ -38,7 +38,7 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
    - lê os ficheiros `project/<artboard>.dc.html` e o logótipo (a imagem `/_blob/<id>` que os artboards usam: ação `read` do Artifact com `path` = o id) para uma pasta de rascunho;
    - corre `node scripts/export-artboards.cjs <pasta> <saída> FB-AAAA-MM-DD …`. O script desenha cada artboard no Chromium, espera pelas fontes e sai com erro se alguma fonte ou imagem faltar;
    - **abre cada JPEG e compara-o com o artboard** antes de o mandar: ícones, logótipo, fontes e texto têm de estar lá. Um JPEG com falhas não segue.
-5. **Manda a proposta sem as imagens:** `{"action":"proposta","month":"YYYY-MM","notes":"…","playbook_version":"sessao-v2","posts":[…]}`. Cada post tem:
+5. **Manda a proposta sem as imagens:** `{"action":"proposta","month":"YYYY-MM","notes":"…","playbook_version":"sessao-v3","posts":[…]}`. Cada post tem:
    - `scheduled_at`: o da vaga;
    - `objective`, `template_key`, `variant` (uma das variantes do template);
    - `headline`, `subtitle`, `pill`, `caption`, `hashtags`, `alt_text`, `rationale`;
@@ -47,7 +47,13 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
    A resposta traz `posts`, os ids pela mesma ordem, e `problems`, os avisos de validação. Se houver avisos, corrige no painel ou repete o post com `imagem`.
 6. **Manda as imagens uma a uma:** `{"action":"imagem","id":<id>,"image_base64":"…","design_url":"…"}`. O Netlify só aceita pedidos até 6 MB, por isso não as juntes à proposta.
 7. **Confirma:** pede `{"action":"posts"}` e vê que todos os posts do mês têm `has_design: true`. Os que estiverem a `false` sairiam com a imagem provisória: repete-lhes o passo 6.
-8. **Fecha** com um resumo curto: quantos posts, avisos, e o link do canvas.
+8. **Reels (1 a 2 por semana).** Os Reels chegam mais longe do que as imagens. Em vez de um post de imagem, numa vaga à quarta ou ao domingo:
+   - Faz a animação em `scripts/reels/` (vê `impostor.html`, `emoji-do-dia.html`, `desenha.html`, `sueca.html`, `palavra-do-dia.html` e o `reel-kit.js`). Tem de ter: gancho nos primeiros 2 segundos, 12 a 18 segundos no total e o cartão final com "Joga em tugagames.pt". Os sons são sintetizados, sem músicas de terceiros.
+   - Revê antes de gravar: `node scripts/reels/render-reel.cjs scripts/reels/<reel>.html /tmp/rev --logo <logo.png> --stills 1,4,8,12` e abre as imagens.
+   - Grava: `node scripts/reels/render-reel.cjs scripts/reels/<reel>.html reel.mp4 --logo <logo.png> --cover capa.jpg`. O MP4 tem de ter até 4,2 MB.
+   - Na proposta, o post leva `"format":"reel"` (o texto, os títulos e as hashtags são como nos outros). Depois manda o vídeo com `{"action":"reel","id":<id>,"video_base64":"…"}` e a capa com `{"action":"imagem","id":<id>,"image_base64":"…"}`, em pedidos separados.
+   - No passo 7, um Reel tem de ter `has_video: true` e `has_design: true`. Sem vídeo, o painel não deixa aprovar.
+9. **Fecha** com um resumo curto: quantos posts e Reels, avisos, e o link do canvas.
 
 Se a proposta responder 409, já há uma proposta para esse mês: não mandes outra. Diz isso no resumo.
 

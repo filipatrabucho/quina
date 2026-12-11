@@ -4,14 +4,14 @@
 // imagem, publica pela Graph API da Meta e guarda o link ou o erro.
 // Precisa de SUPABASE_SERVICE_ROLE_KEY e META_ACCESS_TOKEN.
 import { db, supabaseEnv, renderAndStore, publicImageUrl } from '../lib/marketing-db.mjs'
-import { metaEnv, graph, fullCaption, publishFacebook, publishInstagram, MetaError } from '../lib/marketing-meta.mjs'
+import { metaEnv, graph, fullCaption, publishFacebook, publishInstagram, publishFacebookReel, publishInstagramReel, MetaError } from '../lib/marketing-meta.mjs'
 import { pngToJpeg } from '../lib/marketing-image.mjs'
 import { imageIsStale } from '../../src/lib/marketingImageKey.js'
 import { PLACEHOLDER } from '../../src/lib/marketingRules.js'
 
 export const config = { schedule: '*/5 * * * *' }
 
-const COLS = 'id,status,caption,hashtags,template_key,template_fields,image_path,image_hash,image_source,scheduled_at'
+const COLS = 'id,status,caption,hashtags,template_key,template_fields,image_path,image_hash,image_source,scheduled_at,format,video_path'
 
 // O Instagram só aceita JPEG: um design em PNG ganha uma cópia em JPEG.
 async function instagramImage(d, post, url, fetchFn) {
@@ -26,7 +26,7 @@ async function instagramImage(d, post, url, fetchFn) {
   return publicImageUrl(d.url, jpgPath)
 }
 
-async function publishTarget(d, call, env, target, post, fetchFn) {
+async function publishTarget(d, call, env, target, post, fetchFn, reelWait) {
   const fields = Object.entries(post.template_fields || {}).filter(([k, v]) => k !== 'caption_source' && typeof v === 'string').map(([, v]) => v)
   const text = [post.caption, ...fields].join('\n')
   if (PLACEHOLDER.test(text)) throw new MetaError('Os nomes dos Campeões ainda não estão preenchidos ([JOGADOR n]).')
@@ -37,16 +37,25 @@ async function publishTarget(d, call, env, target, post, fetchFn) {
   }
   const url = publicImageUrl(d.url, path)
   const caption = fullCaption(post, target.channel)
+  const saveContainer = (id) => d.patch('marketing_post_targets', `id=eq.${target.target_id}`, { container_id: id })
+  if (post.format === 'reel') {
+    if (!post.video_path) throw new MetaError('Falta o vídeo do Reel.')
+    const videoUrl = publicImageUrl(d.url, post.video_path)
+    if (target.channel === 'facebook') return publishFacebookReel(call, env, { videoUrl, caption, fetchFn })
+    return publishInstagramReel(call, env, {
+      videoUrl, caption, coverUrl: await instagramImage(d, post, url, fetchFn), containerId: target.container_id, onContainer: saveContainer, ...(reelWait != null ? { wait: reelWait } : {}),
+    })
+  }
   if (target.channel === 'facebook') return publishFacebook(call, env, { imageUrl: url, caption })
   return publishInstagram(call, env, {
     imageUrl: await instagramImage(d, post, url, fetchFn),
     caption,
     containerId: target.container_id,
-    onContainer: (id) => d.patch('marketing_post_targets', `id=eq.${target.target_id}`, { container_id: id }),
+    onContainer: saveContainer,
   })
 }
 
-export async function runPublisher(d, { env, fetchFn = fetch, limit = 4 } = {}) {
+export async function runPublisher(d, { env, fetchFn = fetch, limit = 4, reelWait = null } = {}) {
   const claimed = await d.rpc('marketing_claim_due', { p_limit: limit })
   if (!claimed?.length) return { claimed: 0, results: [] }
   if (!env) {
@@ -69,10 +78,15 @@ export async function runPublisher(d, { env, fetchFn = fetch, limit = 4 } = {}) 
     const post = posts[t.post_id]
     try {
       if (!post) throw new MetaError('O post foi apagado.')
-      const r = await publishTarget(d, call, env, t, post, fetchFn)
+      const r = await publishTarget(d, call, env, t, post, fetchFn, reelWait)
       const status = await d.rpc('marketing_finish_target', { p_target: t.target_id, p_ok: true, p_external_id: r.external_id, p_permalink: r.permalink })
       results.push({ post: t.post_id, channel: t.channel, ok: true, permalink: r.permalink, post_status: status })
     } catch (e) {
+      if (e instanceof MetaError && e.pending) {
+        const status = await d.rpc('marketing_requeue_target', { p_target: t.target_id, p_note: e.message })
+        results.push({ post: t.post_id, channel: t.channel, ok: false, pending: true, post_status: status })
+        continue
+      }
       const transient = e instanceof MetaError ? e.transient : true
       const status = await d.rpc('marketing_finish_target', { p_target: t.target_id, p_ok: false, p_error: e.message, p_retry: transient })
       results.push({ post: t.post_id, channel: t.channel, ok: false, error: e.message, retry: transient, post_status: status })

@@ -3,11 +3,15 @@
 // A página desenha o frame do instante t (sem animações CSS: tudo calculado a
 // partir de t), por isso o vídeo sai sempre igual e sem saltos.
 //
-//   node scripts/reels/render-reel.cjs scripts/reels/palavra-do-dia.html saida.mp4 [--logo logo.png]
+//   node scripts/reels/render-reel.cjs scripts/reels/palavra-do-dia.html saida.mp4 [--logo logo.png] [--cover capa.jpg]
+//   node scripts/reels/render-reel.cjs pagina.html prefixo --stills 1,4.5,9   (só imagens, para rever)
 //
-// Sons: window.reel.sounds = [{ t, kind }] com kind em type | flip | good |
-// near | miss | win | whoosh | pop. São sintetizados aqui (sem músicas de
-// terceiros, sem direitos de autor).
+// --cover grava a capa (o frame de window.reel.cover, ou o do meio) em JPEG:
+// é a imagem que aparece no painel e na grelha do Instagram.
+//
+// Sons: window.reel.sounds = [{ t, kind, len? }] com kind em type | flip | good |
+// near | miss | win | whoosh | pop | tick | buzz | alarm | card | draw | ding.
+// São sintetizados aqui (sem músicas de terceiros, sem direitos de autor).
 const { chromium } = require('playwright')
 const { spawn } = require('child_process')
 const fs = require('fs')
@@ -16,7 +20,10 @@ const os = require('os')
 
 const args = process.argv.slice(2)
 const [page_, out] = args
-const logoArg = args.indexOf('--logo') >= 0 ? args[args.indexOf('--logo') + 1] : null
+const opt = (name) => (args.indexOf(name) >= 0 ? args[args.indexOf(name) + 1] : null)
+const logoArg = opt('--logo')
+const coverArg = opt('--cover')
+const stills = opt('--stills')
 if (!page_ || !out) { console.error('uso: render-reel.cjs <pagina.html> <saida.mp4> [--logo logo.png]'); process.exit(1) }
 
 const RATE = 44100
@@ -53,6 +60,12 @@ function synth(sounds, duration) {
       case 'near': tone(s.t, 660, 0.22, 0.14, { decay: 14, type: 'tri' }); break
       case 'miss': tone(s.t, 330, 0.18, 0.12, { decay: 18, type: 'tri' }); break
       case 'flip': noise(s.t, 0.06, 0.1); break
+      case 'tick': tone(s.t, 1800, 0.06, 0.14, { decay: 50 }); tone(s.t, 900, 0.08, 0.08, { decay: 40 }); break
+      case 'buzz': tone(s.t, 140, 0.5, 0.2, { decay: 4, type: 'tri' }); tone(s.t, 147, 0.5, 0.16, { decay: 4, type: 'tri' }); break
+      case 'alarm': for (let k = 0; k < 3; k++) { tone(s.t + k * 0.36, 740, 0.18, 0.16, { decay: 3, type: 'tri' }); tone(s.t + k * 0.36 + 0.18, 560, 0.18, 0.16, { decay: 3, type: 'tri' }) } break
+      case 'card': noise(s.t, 0.05, 0.3); tone(s.t, 180, 0.08, 0.16, { decay: 40 }); break
+      case 'draw': for (let k = 0; k < (s.len || 1) / 0.12; k++) noise(s.t + k * 0.12, 0.1, 0.07); break
+      case 'ding': tone(s.t, 1568, 0.5, 0.14, { decay: 7 }); tone(s.t, 2093, 0.4, 0.06, { decay: 9 }); break
       case 'whoosh': noise(s.t, 0.45, 0.22); break
       case 'win':
         ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(s.t + i * 0.09, f, 0.6, 0.15, { decay: 5, type: 'tri' }))
@@ -89,7 +102,19 @@ function synth(sounds, duration) {
   await page.evaluate(() => document.fonts.ready)
   const fontsOk = await page.evaluate(() => document.fonts.check("800 40px 'Bricolage Grotesque'") && document.fonts.check('600 20px Inter'))
   if (!fontsOk) console.error('AVISO: as fontes não carregaram')
-  const { duration, fps, sounds } = await page.evaluate(() => ({ duration: window.reel.duration, fps: window.reel.fps || 30, sounds: window.reel.sounds || [] }))
+  const { duration, fps, sounds, cover } = await page.evaluate(() => ({ duration: window.reel.duration, fps: window.reel.fps || 30, sounds: window.reel.sounds || [], cover: window.reel.cover }))
+  if (stills) {
+    for (const t of stills.split(',').map(Number)) {
+      await page.evaluate((x) => window.reel.render(x), t)
+      await page.screenshot({ path: `${out}-${t}.jpg`, type: 'jpeg', quality: 85 })
+    }
+    await browser.close()
+    return console.log(`imagens em ${out}-*.jpg (duração ${duration}s)`)
+  }
+  if (coverArg) {
+    await page.evaluate((x) => window.reel.render(x), cover ?? duration / 2)
+    await page.screenshot({ path: coverArg, type: 'jpeg', quality: 90 })
+  }
   const wav = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'reel-')), 'audio.wav')
   fs.writeFileSync(wav, synth(sounds, duration))
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-i', wav,

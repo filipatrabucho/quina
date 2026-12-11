@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Reel — Sueca</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reel-kit.css">
+<style>
+  #stage { --glow: #123A26; --bg: #0B1A12; }
+  #pill span { background: #14402A; color: #A7F3C4; }
+  #hook { font-size: 84px; padding: 0 30px; top: 290px; white-space: nowrap; }
+  #scores { top: 610px; gap: 30px; }
+  .sc { width: 330px; height: 120px; border-radius: 28px; background: #12301F; border: 4px solid #1F5236; display: flex; align-items: center; justify-content: space-between; padding: 0 34px; }
+  .sc b { font-size: 40px; color: #A7F3C4; font-weight: 700; }
+  .sc span { font-size: 72px; color: #fff; }
+  #table { position: absolute; left: 70px; top: 770px; width: 940px; height: 900px; border-radius: 120px; background: radial-gradient(circle at 50% 45%, #1E7A4A, #125233 75%);
+    border: 14px solid #6B4423; box-shadow: inset 0 0 80px rgba(0,0,0,.35), 0 30px 80px rgba(0,0,0,.5); }
+  .lbl { position: absolute; font-size: 30px; font-weight: 700; color: rgba(255,255,255,.6); width: 220px; text-align: center; }
+  .card { position: absolute; width: 200px; height: 280px; border-radius: 20px; background: #FFFDF7; box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; }
+  .card .r { position: absolute; left: 18px; top: 10px; font-size: 56px; line-height: 1; text-align: center; }
+  .card .r small { display: block; font-size: 44px; }
+  .card .s { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font-size: 150px; line-height: 1; }
+  #trunfo { position: absolute; right: 40px; top: 36px; font-size: 30px; font-weight: 700; color: #fff; background: rgba(0,0,0,.3); padding: 10px 20px; border-radius: 99px; }
+  #say { top: 1700px; }
+  #say span { padding: 20px 36px; border-radius: 28px; background: #fff; color: #0B1A12; font-size: 46px; font-weight: 700; }
+  #win { top: 1080px; }
+  #win span { padding: 26px 50px; border-radius: 34px; background: #F5B83D; color: #1A1200; font-size: 110px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="logo"><img data-logo alt="tugagames.pt"></div>
+  <div class="abs" id="hook">A última vaza decide tudo.</div>
+  <div class="abs" id="pill"><span id="pilltext">Sueca · faltam 17 pontos</span></div>
+  <div class="abs" id="scores"><div class="sc"><b>Nós</b><span class="display" id="us">50</span></div><div class="sc"><b>Eles</b><span class="display" id="them">53</span></div></div>
+  <div id="table"><div id="trunfo">Trunfo ♠</div></div>
+  <div class="abs" id="say"><span id="saytext">Só me resta trunfo… 😏</span></div>
+  <div class="abs" id="win"><span class="display">GANHÁMOS!</span></div>
+  <div class="abs" id="end">
+    <img data-logo id="endlogo" alt="tugagames.pt">
+    <h2>Junta a malta para uma sueca.</h2>
+    <p>Com amigos ou contra bots.<br>Grátis, no telemóvel ou no PC.</p>
+    <span id="cta">Joga em tugagames.pt</span>
+  </div>
+</div>
+<script src="reel-kit.js"></script>
+<script>
+// Posições na mesa (canto do cartão, relativo à mesa) e de onde vem cada carta.
+const PLAYS = [
+  { rank: 'A', suit: '♥', who: 'Eles', x: 110, y: 300, from: [-400, 300], rot: -8, at: 1.3 },
+  { rank: 'K', suit: '♥', who: 'Parceiro', x: 360, y: 90, from: [360, -700], rot: 4, at: 2.3 },
+  { rank: 'Q', suit: '♥', who: 'Eles', x: 610, y: 300, from: [1200, 300], rot: 7, at: 3.3 },
+  { rank: '2', suit: '♠', who: 'Tu', x: 360, y: 480, from: [360, 1300], rot: -3, at: 5.0 },
+]
+const LABELS = [[100, 600], [350, 30], [600, 600], [350, 776]]
+const T_SAY = 4.0, T_TAKE = 6.3, T_COUNT = 6.6, T_WIN = 7.8, T_END = T_WIN + 2.2, DURATION = T_END + 3.6
+
+const table = $('table')
+LABELS.forEach(([x, y], i) => { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = PLAYS[i].who; l.style.left = x + 'px'; l.style.top = y + 'px'; table.appendChild(l) })
+const cards = PLAYS.map((p) => {
+  const c = document.createElement('div'); c.className = 'card'
+  const col = p.suit === '♥' ? '#D92D3F' : '#14141C'
+  c.innerHTML = `<div class="r" style="color:${col}">${p.rank}<small>${p.suit}</small></div><div class="s" style="color:${col}">${p.suit}</div>`
+  table.appendChild(c)
+  return c
+})
+const confetti = makeConfetti(80, [540, 1150])
+
+const sounds = [{ t: 0.15, kind: 'pop' }]
+PLAYS.forEach((p, i) => sounds.push({ t: p.at + 0.25, kind: 'card' }))
+sounds.push({ t: T_SAY, kind: 'pop' }, { t: PLAYS[3].at + 0.25, kind: 'good' }, { t: T_TAKE, kind: 'whoosh' })
+for (let k = 0; k < 6; k++) sounds.push({ t: T_COUNT + k * 0.18, kind: 'tick' })
+sounds.push({ t: T_WIN, kind: 'win' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+
+function render(t) {
+  intro(t)
+  $('scores').style.opacity = ease((t - 0.6) / 0.3)
+  $('table').style.opacity = ease((t - 0.8) / 0.3)
+  $('table').style.transform = `scale(${0.94 + 0.06 * back((t - 0.8) / 0.4)})`
+
+  const take = ease((t - T_TAKE) / 0.4)
+  cards.forEach((c, i) => {
+    const p = PLAYS[i]
+    const k = ease((t - p.at) / (i === 3 ? 0.25 : 0.35))
+    let x = lerp(p.from[0], p.x, k), y = lerp(p.from[1], p.y, k)
+    let s = i === 3 ? 1 + 0.25 * bump(t - p.at - 0.2, 0.3) : 1
+    x = lerp(x, 360, take); y = lerp(y, 520, take)
+    c.style.display = t < p.at ? 'none' : 'block'
+    c.style.opacity = 1 - ease((t - T_TAKE - 0.3) / 0.3)
+    c.style.transform = `translate(${x}px, ${y}px) rotate(${p.rot * (1 - take)}deg) scale(${s})`
+    c.style.boxShadow = i === 3 && t > p.at + 0.2 && t < T_TAKE ? '0 0 0 8px #F5B83D, 0 10px 24px rgba(0,0,0,.35)' : ''
+  })
+  // A mesa treme quando entra o trunfo.
+  const hit = t - PLAYS[3].at - 0.25
+  if (hit > 0 && hit < 0.35) $('table').style.transform += ` translateX(${Math.sin(hit * 80) * 10 * (1 - hit / 0.35)}px)`
+
+  const sayOn = t >= T_SAY && t < T_TAKE
+  $('saytext').textContent = t >= PLAYS[3].at + 0.25 ? 'Corto com o 2 de trunfo! 😎' : 'Só me resta trunfo… 😏'
+  $('say').style.opacity = sayOn ? ease((t - T_SAY) / 0.2) : 0
+  $('say').style.transform = `scale(${0.9 + 0.1 * back((t - T_SAY) / 0.3) + 0.08 * bump(t - PLAYS[3].at - 0.25)})`
+
+  const us = Math.round(lerp(50, 67, (t - T_COUNT) / 1.0))
+  $('us').textContent = us
+  $('us').parentElement.style.borderColor = t >= T_COUNT ? '#F5B83D' : '#1F5236'
+  $('us').parentElement.style.transform = `scale(${1 + 0.12 * bump(t - T_WIN, 0.35)})`
+  $('pilltext').textContent = t >= T_WIN ? 'Nós 67 · Eles 53' : t >= PLAYS[3].at + 0.25 ? 'A vaza vale 17 pontos!' : 'Sueca · faltam 17 pontos'
+  $('win').style.opacity = t < T_WIN ? 0 : 1
+  $('win').style.transform = `scale(${back((t - T_WIN) / 0.35)}) rotate(-4deg)`
+  confetti(t - T_WIN)
+
+  outro(t, T_END, ['logo', 'hook', 'pill', 'scores', 'table', 'win'])
+}
+
+window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, cover: 5.6, render }
+render(0)
+</script>
+</body>
+</html>

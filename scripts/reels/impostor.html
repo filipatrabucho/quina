@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Reel — O Impostor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reel-kit.css">
+<style>
+  #stage { --glow: #1D2B52; --bg: #0E1326; }
+  #hook { font-size: 112px; top: 280px; white-space: nowrap; }
+  #stars i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+  .player { position: absolute; width: 300px; display: flex; flex-direction: column; align-items: center; }
+  .player svg { width: 230px; height: 230px; }
+  .player .name { margin-top: -6px; font-size: 38px; font-weight: 700; color: #fff; }
+  .player .votes { display: flex; gap: 8px; height: 40px; margin-top: 10px; }
+  .vote { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #14141C; }
+  #alarm { top: 860px; height: 200px; align-items: center; background: #D92D3F; color: #fff; font-size: 74px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  #chat { top: 1340px; flex-direction: column; align-items: center; gap: 22px; }
+  .msg { display: flex; align-items: center; gap: 22px; width: 900px; padding: 22px 28px; border-radius: 28px; background: #1E2747; }
+  .msg .dot { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 4px solid #14141C; }
+  .msg b { display: block; font-size: 28px; color: #9FB3E8; margin-bottom: 4px; }
+  .msg span { font-size: 40px; font-weight: 600; color: #fff; }
+  #verdict { top: 1180px; flex-direction: column; align-items: center; gap: 26px; text-align: center; padding: 0 70px; }
+  #verdict .big { font-size: 92px; line-height: 1; color: #fff; }
+  #verdict .small { font-size: 48px; font-weight: 700; color: #FF8A95; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="stars"></div>
+  <div class="abs" id="logo"><img data-logo alt="tugagames.pt"></div>
+  <div class="abs" id="hook">Quem é o impostor?</div>
+  <div class="abs" id="pill"><span id="pilltext">O Impostor · de 4 a 10 jogadores</span></div>
+  <div id="players"></div>
+  <div class="abs display" id="alarm">REUNIÃO DE EMERGÊNCIA</div>
+  <div class="abs" id="chat"></div>
+  <div class="abs" id="verdict"><div class="big display" id="v1">O Zé não era o impostor.</div><div class="small" id="v2">E o impostor continua na nave…</div></div>
+  <div class="abs" id="end">
+    <img data-logo id="endlogo" alt="tugagames.pt">
+    <h2>Descobres tu?</h2>
+    <p>Joga com os amigos na chamada<br>ou com bots. Grátis, no browser.</p>
+    <span id="cta">Joga em tugagames.pt</span>
+  </div>
+</div>
+<script src="reel-kit.js"></script>
+<script>
+const INK = '#14141C'
+const astro = (color) => `<svg viewBox="-3 -6 46 46"><line x1="20" y1="9" x2="20" y2="3" stroke="${INK}" stroke-width="2"/><circle cx="20" cy="3" r="2.6" fill="#FFC93C" stroke="${INK}" stroke-width="1.5"/><circle cx="20" cy="22" r="13" fill="${color}" stroke="${INK}" stroke-width="2"/><rect x="11" y="15" width="18" height="9" rx="4.5" fill="#BFE7FF" stroke="${INK}" stroke-width="1.8"/><circle cx="16" cy="19.5" r="1.8" fill="${INK}"/><circle cx="24" cy="19.5" r="1.8" fill="${INK}"/><ellipse cx="14" cy="36" rx="4" ry="2.4" fill="${INK}"/><ellipse cx="26" cy="36" rx="4" ry="2.4" fill="${INK}"/></svg>`
+
+const P = [
+  { name: 'Rui', color: '#E5243B' }, { name: 'Ana', color: '#2F80ED' }, { name: 'Tiago', color: '#2FBF71' },
+  { name: 'Inês', color: '#F2B53B' }, { name: 'Zé', color: '#8E44AD' }, { name: 'Marta', color: '#FF7A1A' },
+]
+const ZE = 4
+const CELL = (i) => ({ x: [60, 390, 720][i % 3], y: [640, 980][Math.floor(i / 3)] })
+// Quem vota em quem (índice do votante -> alvo).
+const VOTES = [{ from: 1, to: ZE }, { from: 2, to: ZE }, { from: 5, to: ZE }, { from: 4, to: 0 }, { from: 3, to: ZE }]
+const MSGS = [
+  { who: 1, text: 'Eu estava na Cozinha. 🍳' },
+  { who: 2, text: 'Vi o Zé a sair das Comunicações 👀' },
+  { who: 4, text: 'Eu?! Estava a fazer tarefas!' },
+]
+
+// Linha do tempo.
+const T_PLAYERS = 1.0, T_ALARM = 2.4, T_CHAT = 3.6, MSG_GAP = 1.15, T_VOTE = 7.4, VOTE_GAP = 0.32
+const T_EJECT = T_VOTE + VOTES.length * VOTE_GAP + 0.6, T_V1 = T_EJECT + 1.2, T_V2 = T_V1 + 1.0
+const T_END = T_V2 + 1.9, DURATION = T_END + 3.6
+
+const sounds = [{ t: 0.15, kind: 'pop' }]
+P.forEach((_, i) => sounds.push({ t: T_PLAYERS + i * 0.1, kind: 'type' }))
+sounds.push({ t: T_ALARM, kind: 'alarm' })
+MSGS.forEach((_, i) => sounds.push({ t: T_CHAT + i * MSG_GAP, kind: 'pop' }))
+sounds.push({ t: T_VOTE - 0.3, kind: 'whoosh' })
+VOTES.forEach((_, i) => sounds.push({ t: T_VOTE + i * VOTE_GAP, kind: 'tick' }))
+sounds.push({ t: T_EJECT, kind: 'whoosh' }, { t: T_V1, kind: 'buzz' }, { t: T_V2, kind: 'near' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+
+// Estrelas fixas.
+const rnd = seeded(11)
+for (let i = 0; i < 70; i++) { const s = document.createElement('i'); s.style.left = rnd() * 1080 + 'px'; s.style.top = rnd() * 1920 + 'px'; s.style.opacity = 0.2 + rnd() * 0.5; $('stars').appendChild(s) }
+
+const players = P.map((p, i) => {
+  const d = document.createElement('div'); d.className = 'player'
+  d.innerHTML = astro(p.color) + `<div class="name">${p.name}</div><div class="votes"></div>`
+  $('players').appendChild(d)
+  return d
+})
+const voteEls = VOTES.map((v) => {
+  const d = document.createElement('div'); d.className = 'vote'; d.style.background = P[v.from].color
+  players[v.to].querySelector('.votes').appendChild(d)
+  return d
+})
+const msgEls = MSGS.map((m) => {
+  const d = document.createElement('div'); d.className = 'msg'
+  d.innerHTML = `<div class="dot" style="background:${P[m.who].color}"></div><div><b>${P[m.who].name}</b><span>${m.text}</span></div>`
+  $('chat').appendChild(d)
+  return d
+})
+
+function render(t) {
+  intro(t)
+  $('pilltext').textContent = t >= T_VOTE - 0.3 && t < T_EJECT ? 'Votem!' : t >= T_EJECT ? 'Expulso…' : t >= T_CHAT ? 'Quem foi?' : 'O Impostor · de 4 a 10 jogadores'
+  $('pill').style.transform = `scale(${1 + 0.1 * bump(t - T_VOTE + 0.3) + 0.1 * bump(t - T_CHAT)})`
+
+  // Jogadores: entram, tremem no alarme, o Zé é expulso.
+  const ej = ease((t - T_EJECT) / 0.7)
+  players.forEach((el, i) => {
+    const c = CELL(i)
+    const k = back((t - T_PLAYERS - i * 0.1) / 0.4)
+    let x = c.x, y = c.y, s = k, rot = 0, op = clamp((t - T_PLAYERS - i * 0.1) / 0.2)
+    const shake = t > T_ALARM && t < T_ALARM + 0.8 ? Math.sin(t * 60 + i) * 6 : 0
+    if (i === ZE) {
+      x = lerp(c.x, 390, ej); y = lerp(c.y, 780, ej); s = k * lerp(1, 1.45, ej)
+      if (t > T_V1) { const f = (t - T_V1); x += f * f * 300; rot = f * 200; y -= f * 120 }
+    } else if (t > T_EJECT) op *= lerp(1, 0.0, ej)
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.opacity = op
+    el.style.transform = `translateX(${shake}px) scale(${s}) rotate(${rot}deg)`
+  })
+  voteEls.forEach((el, i) => {
+    const a = T_VOTE + i * VOTE_GAP
+    el.style.transform = `scale(${t < a ? 0 : back((t - a) / 0.25)})`
+    el.style.opacity = t > T_EJECT ? 1 - ej : 1
+  })
+
+  // Alarme.
+  const al = t - T_ALARM
+  $('alarm').style.display = al < 0 || al > 1.2 ? 'none' : 'flex'
+  $('alarm').style.transform = `translateX(${al < 0.25 ? (1 - ease(al / 0.25)) * -1100 : al > 0.95 ? ease((al - 0.95) / 0.25) * 1100 : 0}px) rotate(-3deg)`
+  $('stage').style.setProperty('--glow', al > 0 && al < 1.2 && Math.floor(al * 6) % 2 === 0 ? '#5A1A2A' : '#1D2B52')
+
+  // Conversa da reunião.
+  msgEls.forEach((el, i) => {
+    const a = T_CHAT + i * MSG_GAP
+    el.style.opacity = t < a ? 0 : ease((t - a) / 0.25) * (t > T_EJECT - 0.3 ? 1 - ease((t - T_EJECT + 0.3) / 0.3) : 1)
+    el.style.transform = `translateY(${(1 - ease((t - a) / 0.3)) * 50}px) scale(${0.9 + 0.1 * back((t - a) / 0.35)})`
+  })
+
+  // Veredicto.
+  $('v1').style.opacity = ease((t - T_V1) / 0.2)
+  $('v1').style.transform = `scale(${t < T_V1 ? 1.4 : lerp(1.4, 1, back((t - T_V1) / 0.3))})`
+  $('v2').style.opacity = ease((t - T_V2) / 0.3)
+
+  outro(t, T_END, ['logo', 'hook', 'pill', 'players', 'verdict', 'stars'])
+}
+
+window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, cover: T_CHAT + 2.6, render }
+render(0)
+</script>
+</body>
+</html>

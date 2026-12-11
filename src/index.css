@@ -5303,6 +5303,8 @@ h1, h2, h3, .game-title, .modal h2 { letter-spacing: -0.01em; }
 .mkt-preview__sub { font-size: 5cqw; line-height: 1.35; color: rgba(255, 255, 255, 0.72); }
 .mkt-preview__cta { align-self: flex-start; margin-top: 3cqw; padding: 2.5cqw 4.5cqw; border-radius: 3cqw; background: #D92D3F; font: 700 5cqw var(--font-body); }
 .mkt-preview:not(:has(.mkt-preview__pill)) .mkt-preview__title { margin-top: auto; }
+.mkt-preview--video { aspect-ratio: 9 / 16; padding: 0; background: #000; object-fit: cover; max-height: 520px; }
+.mkt-reel { padding: 2px 10px; border-radius: 999px; background: linear-gradient(90deg, #E1306C, #F77737); color: #fff; font-weight: 700; font-size: 0.8rem; }
 
 /* Editor (gaveta à direita) */
 .mkt-drawer { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: flex-end; }

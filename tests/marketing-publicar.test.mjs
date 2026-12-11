@@ -21,7 +21,7 @@ function fakeMeta(routes) {
     const u = new URL(url)
     const params = init.body ? Object.fromEntries(init.body) : Object.fromEntries(u.searchParams)
     const key = `${init.method || 'GET'} ${u.pathname.replace('/v24.0/', '')}`
-    calls.push({ key, params, url })
+    calls.push({ key, params, url, headers: init.headers || {} })
     let r = routes[key]
     if (typeof r === 'function') r = r(params)
     if (r === undefined) r = { status: 200, body: {} }
@@ -192,4 +192,59 @@ test('testar ligação: diz que permissões faltam ao token', async () => {
   assert.deepEqual(r.permissions.missing, ['pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish'])
   assert.match(r.problems.join(' '), /pages_manage_posts/)
   assert.match(r.problems.join(' '), /criar conteúdo/)
+})
+
+const REEL = { ...POST, id: 9, format: 'reel', video_path: 'posts/9-reel-a.mp4', image_path: 'posts/9-design-a.jpg' }
+REEL.image_hash = imageHash(REEL)
+const REEL_ROUTES = {
+  ...OK_ROUTES,
+  'POST PAGE/video_reels': (p) => (p.upload_phase === 'start' ? { video_id: 'V1', upload_url: 'https://rupload.test/up/V1' } : { success: true }),
+  'POST /up/V1': { success: true },
+  'GET V1': { permalink_url: '/reel/V1' },
+}
+
+test('Reel: sai como Reel no Instagram (vídeo + capa) e no Facebook (carregamento pelo URL)', async () => {
+  const meta = fakeMeta(REEL_ROUTES)
+  const d = fakeDb({ posts: [REEL], claimed: [{ target_id: 1, post_id: 9, channel: 'facebook' }, { target_id: 2, post_id: 9, channel: 'instagram' }] })
+  const r = await runPublisher(d, { env: ENV, fetchFn: meta.fetchFn })
+  assert.equal(r.results.filter((x) => x.ok).length, 2)
+  const base = 'https://x.supabase.co/storage/v1/object/public/marketing/'
+  const ig = meta.calls.find((c) => c.key === 'POST IG/media').params
+  assert.deepEqual([ig.media_type, ig.video_url, ig.cover_url, ig.share_to_feed], ['REELS', base + 'posts/9-reel-a.mp4', base + 'posts/9-design-a.jpg', 'true'])
+  const up = meta.calls.find((c) => c.key === 'POST /up/V1')
+  assert.equal(up.headers.Authorization, 'OAuth PAGE_TOKEN')
+  assert.equal(up.headers.file_url, base + 'posts/9-reel-a.mp4')
+  const fin = meta.calls.filter((c) => c.key === 'POST PAGE/video_reels').map((c) => c.params)
+  assert.deepEqual(fin.map((x) => x.upload_phase), ['start', 'finish'])
+  assert.equal(fin[1].video_state, 'PUBLISHED')
+  assert.match(fin[1].description, /tugagames\.pt\/fb\/post/)
+  assert.ok(!meta.calls.some((c) => c.key === 'POST PAGE/photos'), 'não publica como foto')
+  const links = d.calls.filter((c) => c[1] === 'marketing_finish_target').map((c) => c[2].p_permalink)
+  assert.deepEqual(links, ['https://www.facebook.com/reel/V1', 'https://www.instagram.com/p/abc/'])
+})
+
+test('Reel: vídeo ainda a processar no Instagram volta à fila sem contar como tentativa', async () => {
+  const meta = fakeMeta({ ...REEL_ROUTES, 'GET C1': { status_code: 'IN_PROGRESS' } })
+  const d = fakeDb({ posts: [REEL], claimed: [{ target_id: 2, post_id: 9, channel: 'instagram' }] })
+  const r = await runPublisher(d, { env: ENV, fetchFn: meta.fetchFn, reelWait: 1 })
+  assert.equal(r.results[0].pending, true)
+  assert.ok(d.calls.some((c) => c[1] === 'marketing_requeue_target' && c[2].p_target === 2))
+  assert.ok(!d.calls.some((c) => c[1] === 'marketing_finish_target'))
+  assert.ok(d.calls.some((c) => c[0] === 'patch' && c[3].container_id === 'C1'), 'guarda o contentor para continuar')
+  // Na volta seguinte reaproveita o contentor.
+  const meta2 = fakeMeta(REEL_ROUTES)
+  const d2 = fakeDb({ posts: [REEL], claimed: [{ target_id: 2, post_id: 9, channel: 'instagram', container_id: 'C1' }] })
+  await runPublisher(d2, { env: ENV, fetchFn: meta2.fetchFn })
+  assert.ok(!meta2.calls.some((c) => c.key === 'POST IG/media'))
+  assert.ok(meta2.calls.some((c) => c.key === 'POST IG/media_publish'))
+})
+
+test('Reel sem vídeo não sai', async () => {
+  const meta = fakeMeta(REEL_ROUTES)
+  const d = fakeDb({ posts: [{ ...REEL, video_path: null }], claimed: [{ target_id: 2, post_id: 9, channel: 'instagram' }] })
+  await runPublisher(d, { env: ENV, fetchFn: meta.fetchFn })
+  const f = d.calls.find((c) => c[1] === 'marketing_finish_target')[2]
+  assert.equal(f.p_ok, false)
+  assert.match(f.p_error, /vídeo/)
+  assert.equal(meta.calls.length, 0)
 })

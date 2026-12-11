@@ -102,6 +102,7 @@ export function validatePost(post, { now = Date.now(), forApproval = false } = {
   if (forApproval) {
     const ch = (post.channels || []).filter((c) => CHANNELS[c])
     if (!ch.length) errors.push('Escolhe pelo menos um canal.')
+    if (post.format === 'reel' && !post.video_path) errors.push('Falta o vídeo do Reel.')
   }
   return errors
 }

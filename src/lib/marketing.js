@@ -11,7 +11,7 @@ function fail(error) {
   throw new Error(msg)
 }
 
-const COLS = 'id, status, objective, caption, hashtags, template_key, template_fields, image_path, image_hash, image_source, scheduled_at, ai_generated, ai_original, rationale, reject_reason, approved_at, lock_version, created_at, updated_at, marketing_post_targets (channel, status, permalink, last_error)'
+const COLS = 'id, status, objective, caption, hashtags, template_key, template_fields, image_path, image_hash, image_source, format, video_path, scheduled_at, ai_generated, ai_original, rationale, reject_reason, approved_at, lock_version, created_at, updated_at, marketing_post_targets (channel, status, permalink, last_error)'
 
 export async function listPosts() {
   const { data, error } = await supabase.from('marketing_posts').select(COLS).order('scheduled_at')

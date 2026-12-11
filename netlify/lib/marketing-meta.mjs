@@ -22,11 +22,13 @@ export function metaEnv(env = process.env) {
 }
 
 export class MetaError extends Error {
-  constructor(message, { code = null, status = null, transient = false } = {}) {
+  constructor(message, { code = null, status = null, transient = false, pending = false } = {}) {
     super(message)
     this.code = code
     this.status = status
     this.transient = transient
+    // pending: a Meta ainda está a processar o vídeo; não é uma falha.
+    this.pending = pending
   }
 }
 
@@ -126,6 +128,66 @@ export async function publishInstagram(call, env, { imageUrl, caption, container
     permalink = p.permalink || null
   } catch { /* já saiu */ }
   return { external_id: m.id, permalink }
+}
+
+// Instagram Reel: o mesmo caminho da imagem, mas o vídeo demora mais a ser
+// processado. Se ainda não estiver pronto, o contentor fica guardado e a
+// próxima volta (5 minutos depois) continua de onde parou.
+export async function publishInstagramReel(call, env, { videoUrl, coverUrl = null, caption, containerId = null, onContainer = async () => {}, wait = 2500, tries = 4 }) {
+  if (!containerId) {
+    const c = await call('POST', `${env.igId}/media`, { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: 'true', ...(coverUrl ? { cover_url: coverUrl } : {}) })
+    containerId = c.id
+    await onContainer(containerId)
+  }
+  for (let i = 0; ; i++) {
+    const s = await call('GET', containerId, { fields: 'status_code,status' })
+    if (s.status_code === 'FINISHED' || s.status_code === 'PUBLISHED') break
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') {
+      await onContainer(null)
+      throw new MetaError(`O Instagram recusou o vídeo (${s.status || s.status_code}).`)
+    }
+    if (i >= tries - 1) throw new MetaError('O Instagram ainda está a processar o vídeo; continua na próxima volta.', { pending: true })
+    await sleep(wait)
+  }
+  const m = await call('POST', `${env.igId}/media_publish`, { creation_id: containerId })
+  let permalink = null
+  try {
+    const p = await call('GET', m.id, { fields: 'permalink' })
+    permalink = p.permalink || null
+  } catch { /* já saiu */ }
+  return { external_id: m.id, permalink }
+}
+
+// Facebook Reel da Página: começa o carregamento, a Meta vai buscar o vídeo ao
+// URL público (rupload), e termina com o texto. O Facebook processa e publica
+// sozinho a seguir.
+export async function publishFacebookReel(call, env, { videoUrl, caption, fetchFn = fetch }) {
+  const page = await call('GET', env.pageId, { fields: 'access_token' })
+  if (!page.access_token) throw new MetaError('O utilizador do sistema não tem acesso à Página: dá-lhe controlo total da Página "Tuga Games PT".')
+  const token = page.access_token
+  const start = await call('POST', `${env.pageId}/video_reels`, { upload_phase: 'start', access_token: token })
+  const videoId = start.video_id
+  if (!videoId) throw new MetaError('O Facebook não abriu o carregamento do Reel.', { transient: true })
+  let up
+  try {
+    up = await fetchFn(start.upload_url || `https://rupload.facebook.com/video-upload/${env.version}/${videoId}`, {
+      method: 'POST', headers: { Authorization: `OAuth ${token}`, file_url: videoUrl },
+    })
+  } catch (e) {
+    throw new MetaError(`Sem ligação à Meta: ${e.message}`, { status: 0, transient: true })
+  }
+  const upData = await up.json().catch(() => ({}))
+  if (!up.ok || upData.success === false) {
+    const err = upData.debug_info ? { message: upData.debug_info.message, code: upData.debug_info.type } : upData.error
+    throw new MetaError(`O Facebook não conseguiu ir buscar o vídeo: ${err?.message || `erro ${up.status}`}`, { status: up.status, transient: up.status >= 500 })
+  }
+  await call('POST', `${env.pageId}/video_reels`, { upload_phase: 'finish', video_id: videoId, video_state: 'PUBLISHED', description: caption, access_token: token })
+  let permalink = `https://www.facebook.com/reel/${videoId}`
+  try {
+    const p = await call('GET', videoId, { fields: 'permalink_url', access_token: token })
+    if (p.permalink_url) permalink = p.permalink_url.startsWith('http') ? p.permalink_url : `https://www.facebook.com${p.permalink_url}`
+  } catch { /* ainda a processar; fica o link do Reel */ }
+  return { external_id: videoId, permalink }
 }
 
 // Para o botão "Testar ligação" do painel: confirma token, Página e Instagram

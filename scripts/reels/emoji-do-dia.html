@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Reel — Emoji do Dia</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reel-kit.css">
+<style>
+  #stage { --glow: #3A2A12; --bg: #16120B; }
+  #pill span { background: #3B2C10; color: #FFD98A; }
+  #card { position: absolute; left: 90px; top: 640px; width: 900px; height: 760px; border-radius: 48px; background: #251D10;
+    border: 4px solid #4A3818; display: flex; flex-direction: column; align-items: center; padding-top: 56px; }
+  #count { font-size: 36px; font-weight: 700; color: #C9A961; letter-spacing: .08em; }
+  #cat { margin-top: 10px; font-size: 32px; font-weight: 600; color: #8C7A55; }
+  #emojis { display: flex; gap: 26px; height: 230px; align-items: center; margin-top: 40px; }
+  #emojis span { font-size: 190px; line-height: 1; display: inline-block; }
+  #answer { margin-top: 60px; width: 760px; height: 150px; border-radius: 30px; border: 4px dashed #5A4520; display: flex;
+    align-items: center; justify-content: center; font-size: 72px; color: #fff; }
+  #bar { position: absolute; left: 140px; top: 1450px; width: 800px; height: 22px; border-radius: 99px; background: #2E2414; overflow: hidden; }
+  #bar i { display: block; height: 100%; background: #F5B83D; border-radius: 99px; }
+  #score { top: 1530px; gap: 18px; }
+  .dot { width: 54px; height: 54px; border-radius: 50%; background: #2E2414; border: 4px solid #4A3818; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="logo"><img data-logo alt="tugagames.pt"></div>
+  <div class="abs" id="hook">Consegues adivinhar estes 3 filmes?</div>
+  <div class="abs" id="pill"><span id="pilltext">Emoji do Dia · 5 enigmas por dia</span></div>
+  <div id="card">
+    <div id="count">ENIGMA 1/3</div>
+    <div id="cat">Filme</div>
+    <div id="emojis"></div>
+    <div id="answer" class="display">?</div>
+  </div>
+  <div id="bar"><i id="fill"></i></div>
+  <div class="abs" id="score"><div class="dot" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div></div>
+  <div class="abs" id="end">
+    <img data-logo id="endlogo" alt="tugagames.pt">
+    <h2>5 novos todos os dias.</h2>
+    <p>Os mesmos para toda a gente.<br>Grátis, sem instalar nada.</p>
+    <span id="cta">Joga em tugagames.pt</span>
+  </div>
+</div>
+<script src="reel-kit.js"></script>
+<script>
+const PUZ = [
+  { e: ['🚢', '🧊', '💔'], a: 'Titanic' },
+  { e: ['🦁', '👑', '🌅'], a: 'O Rei Leão' },
+  { e: ['👽', '📞', '🏠'], a: null }, // o último fica para os comentários
+]
+const T0 = 1.0, LEN = 4.0, POP = 0.25, T_TIMER = 1.1, TIMER = 2.0
+const starts = PUZ.map((_, i) => T0 + i * LEN)
+const T_ASK = starts[2] + T_TIMER + TIMER
+const T_END = T_ASK + 2.0, DURATION = T_END + 3.6
+
+const sounds = [{ t: 0.15, kind: 'pop' }]
+starts.forEach((s, i) => {
+  sounds.push({ t: s, kind: 'whoosh' })
+  PUZ[i].e.forEach((_, k) => sounds.push({ t: s + 0.3 + k * POP, kind: 'pop' }))
+  for (let k = 0; k < TIMER; k += 0.5) sounds.push({ t: s + T_TIMER + k, kind: 'tick' })
+  sounds.push({ t: s + T_TIMER + TIMER, kind: PUZ[i].a ? 'good' : 'ding' })
+})
+sounds.push({ t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+
+function render(t) {
+  intro(t)
+  const i = Math.max(0, starts.findLastIndex((s) => t >= s))
+  const s = starts[i], p = PUZ[i], lt = t - s
+  const revealed = lt >= T_TIMER + TIMER
+  $('count').textContent = `ENIGMA ${i + 1}/3`
+  $('emojis').innerHTML = p.e.map((e) => `<span class="emoji">${e}</span>`).join('')
+  ;[...$('emojis').children].forEach((el, k) => {
+    const a = 0.3 + k * POP
+    el.style.transform = `scale(${lt < a ? 0 : back((lt - a) / 0.3)}) rotate(${(1 - ease((lt - a) / 0.3)) * -20}deg)`
+  })
+  // Resposta: "?" a pulsar, depois aparece.
+  const ans = $('answer')
+  if (revealed && p.a) { ans.textContent = p.a; ans.style.background = '#16A34A'; ans.style.borderColor = '#16A34A'; ans.style.borderStyle = 'solid'; ans.style.fontSize = '72px' }
+  else if (revealed) { ans.textContent = 'Sabes? Comenta 👇'; ans.style.background = '#D92D3F'; ans.style.borderColor = '#D92D3F'; ans.style.borderStyle = 'solid'; ans.style.fontSize = '64px' }
+  else { ans.textContent = '?'; ans.style.background = 'transparent'; ans.style.borderColor = '#5A4520'; ans.style.borderStyle = 'dashed'; ans.style.fontSize = '72px' }
+  ans.style.transform = revealed ? `scale(${back((lt - T_TIMER - TIMER) / 0.35)})` : `scale(${1 + 0.05 * Math.sin(lt * 8) * (lt > T_TIMER ? 1 : 0)})`
+
+  // Cartão entra e sai.
+  const inK = ease(lt / 0.3), outK = i < 2 ? ease((lt - LEN + 0.3) / 0.3) : 0
+  $('card').style.opacity = ease((t - T0) / 0.3)
+  $('card').style.transform = `translateX(${(1 - inK) * 300 - outK * 1100}px) rotate(${(1 - inK) * 4 - outK * 6}deg)`
+
+  // Barra do tempo e pontos.
+  const tb = clamp((lt - T_TIMER) / TIMER)
+  $('fill').style.width = (revealed ? 0 : 100 * (1 - tb)) + '%'
+  $('fill').style.background = tb > 0.7 ? '#EF4444' : '#F5B83D'
+  $('bar').style.opacity = ease((t - T0) / 0.3)
+  $('score').style.opacity = ease((t - T0) / 0.3)
+  PUZ.forEach((q, k) => {
+    const d = $('d' + k), done = t >= starts[k] + T_TIMER + TIMER
+    d.textContent = done ? (q.a ? '✓' : '?') : ''
+    d.style.background = done ? (q.a ? '#16A34A' : '#D92D3F') : (k === i ? '#4A3818' : '#2E2414')
+    d.style.borderColor = done ? 'transparent' : '#4A3818'
+    d.style.transform = `scale(${1 + 0.3 * bump(t - starts[k] - T_TIMER - TIMER)})`
+  })
+  $('pilltext').textContent = i === 2 && revealed ? 'Este fica contigo…' : `Emoji do Dia · 5 enigmas por dia`
+
+  outro(t, T_END, ['logo', 'hook', 'pill', 'card', 'bar', 'score'])
+}
+
+window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, cover: starts[1] + 1.4, render }
+render(0)
+</script>
+</body>
+</html>
