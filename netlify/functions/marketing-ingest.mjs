@@ -14,6 +14,7 @@
 //   { action: 'reel', id, video_base64 }       -> põe o vídeo (MP4 até 4 MB) e o post passa a Reel;
 //                                                 a capa vai com 'imagem' (pedidos separados, pelo limite de 6 MB)
 //   { action: 'posts' }                        -> os próximos posts, com has_design / has_video
+//   { action: 'rascunho', posts: [...] }       -> posts soltos em rascunho (fora da proposta do mês)
 import { timingSafeEqual } from 'node:crypto'
 import { db, supabaseEnv } from '../lib/marketing-db.mjs'
 import { buildSlots, specialDates, nextMonth, monthKey, MONTHS } from '../lib/marketing-plan.mjs'
@@ -61,6 +62,32 @@ export function decodeVideo(b64) {
   if (bytes.length > MAX_VIDEO) throw Object.assign(new Error('Vídeo com mais de 4,2 MB: grava com menos qualidade (crf mais alto).'), { status: 400 })
   if (bytes.subarray(4, 8).toString('latin1') !== 'ftyp') throw Object.assign(new Error('O vídeo tem de ser MP4.'), { status: 400 })
   return bytes
+}
+
+// Um post da sessão -> linha de marketing_posts (rascunho) + avisos de validação.
+function postRow(p, i, at, now) {
+  if (!TEMPLATE_KEYS.includes(p.template_key)) throw Object.assign(new Error(`Post ${i + 1}: template desconhecido (${p.template_key}).`), { status: 400 })
+  if (!OBJECTIVES[p.objective]) throw Object.assign(new Error(`Post ${i + 1}: objetivo desconhecido (${p.objective}).`), { status: 400 })
+  if (p.image_base64) decodeImage(p.image_base64)
+  const t = MARKETING_TEMPLATES[p.template_key]
+  const fields = {
+    headline: String(p.headline || '').trim(),
+    subtitle: String(p.subtitle || '').trim(),
+    pill: String(p.pill || '').trim(),
+    variant: t.variants.includes(p.variant) ? p.variant : t.variants[0],
+    alt_text: String(p.alt_text || '').trim(),
+    ...(p.design_url ? { design_url: String(p.design_url) } : {}),
+    ...(p.template_key === 'campeoes' && p.period ? { period: p.period === 'week' ? 'week' : 'month' } : {}),
+  }
+  const hashtags = [...new Set((p.hashtags || []).map((h) => `#${String(h).replace(/^#+/, '').trim().toLowerCase()}`))]
+  const row = {
+    status: 'draft', objective: p.objective, caption: String(p.caption || '').trim(), hashtags,
+    template_key: p.template_key, template_fields: fields, scheduled_at: at.toISOString(),
+    ai_generated: true, rationale: String(p.rationale || '').trim().slice(0, 1000) || null,
+    ...(p.format === 'reel' ? { format: 'reel' } : {}),
+  }
+  row.ai_original = { caption: row.caption, hashtags, template_key: row.template_key, template_fields: fields, objective: row.objective }
+  return { row, errs: validatePost(row, { now }) }
 }
 
 async function storeDesign(d, post, image, designUrl) {
@@ -114,28 +141,9 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       for (const [i, p] of posts.entries()) {
         const at = new Date(p.scheduled_at)
         if (Number.isNaN(at.getTime()) || at.toISOString() < from || at.toISOString() >= to) return { error: `Post ${i + 1}: a data tem de ser em ${MONTHS[month - 1]} de ${year}.`, status: 400 }
-        if (!TEMPLATE_KEYS.includes(p.template_key)) return { error: `Post ${i + 1}: template desconhecido (${p.template_key}).`, status: 400 }
-        if (!OBJECTIVES[p.objective]) return { error: `Post ${i + 1}: objetivo desconhecido (${p.objective}).`, status: 400 }
-        if (p.image_base64) decodeImage(p.image_base64)
-        const t = MARKETING_TEMPLATES[p.template_key]
-        const fields = {
-          headline: String(p.headline || '').trim(),
-          subtitle: String(p.subtitle || '').trim(),
-          pill: String(p.pill || '').trim(),
-          variant: t.variants.includes(p.variant) ? p.variant : t.variants[0],
-          alt_text: String(p.alt_text || '').trim(),
-          ...(p.design_url ? { design_url: String(p.design_url) } : {}),
-          ...(p.template_key === 'campeoes' && p.period ? { period: p.period === 'week' ? 'week' : 'month' } : {}),
-        }
-        const hashtags = [...new Set((p.hashtags || []).map((h) => `#${String(h).replace(/^#+/, '').trim().toLowerCase()}`))]
-        const row = {
-          status: 'draft', objective: p.objective, caption: String(p.caption || '').trim(), hashtags,
-          template_key: p.template_key, template_fields: fields, scheduled_at: at.toISOString(),
-          ai_generated: true, rationale: String(p.rationale || '').trim().slice(0, 1000) || null,
-          ...(p.format === 'reel' ? { format: 'reel' } : {}),
-        }
-        row.ai_original = { caption: row.caption, hashtags, template_key: row.template_key, template_fields: fields, objective: row.objective }
-        const errs = validatePost(row, { now })
+        let built
+        try { built = postRow(p, i, at, now) } catch (e) { return { error: e.message, status: e.status || 400 } }
+        const { row, errs } = built
         if (errs.length) problems.push({ post: i + 1, errors: errs })
         rows.push(row)
       }
@@ -180,6 +188,28 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       const path = await storeDesign(d, post, body.image_base64, body.design_url)
       await d.audit('design_image', post.id, { path }, 'ai')
       return { image_path: path }
+    }
+
+    case 'rascunho': {
+      // Posts soltos (fora da proposta do mês), por exemplo Reels: entram em
+      // rascunho, sem lote. A data tem de ser no futuro (até 120 dias).
+      const posts = Array.isArray(body.posts) ? body.posts : []
+      if (!posts.length || posts.length > 10) return { error: 'Manda de 1 a 10 posts.', status: 400 }
+      const rows = []
+      const problems = []
+      for (const [i, p] of posts.entries()) {
+        const at = new Date(p.scheduled_at)
+        if (Number.isNaN(at.getTime()) || at.getTime() <= now || at.getTime() > now + 120 * 86400000) return { error: `Post ${i + 1}: a data tem de ser no futuro (até 120 dias).`, status: 400 }
+        let built
+        try { built = postRow(p, i, at, now) } catch (e) { return { error: e.message, status: e.status || 400 } }
+        const { row, errs } = built
+        if (errs.length) problems.push({ post: i + 1, errors: errs })
+        rows.push(row)
+      }
+      const inserted = await d.insert('marketing_posts', rows)
+      await d.insert('marketing_revisions', inserted.map((p) => ({ post_id: p.id, changes: { criado: 'post solto do Claude' } })))
+      await d.audit('ai_drafts', inserted[0].id, { posts: inserted.map((p) => p.id), problems: problems.length }, 'ai')
+      return { posts: inserted.map((p) => p.id), problems }
     }
 
     case 'reel': {

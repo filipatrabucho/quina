@@ -52,6 +52,7 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
    - Revê antes de gravar: `node scripts/reels/render-reel.cjs scripts/reels/<reel>.html /tmp/rev --logo <logo.png> --stills 1,4,8,12` e abre as imagens.
    - Grava: `node scripts/reels/render-reel.cjs scripts/reels/<reel>.html reel.mp4 --logo <logo.png> --cover capa.jpg`. O MP4 tem de ter até 4,2 MB.
    - Na proposta, o post leva `"format":"reel"` (o texto, os títulos e as hashtags são como nos outros). Depois manda o vídeo com `{"action":"reel","id":<id>,"video_base64":"…"}` e a capa com `{"action":"imagem","id":<id>,"image_base64":"…"}`, em pedidos separados.
+   - Fora da sessão mensal (o mês já tem proposta), um Reel solto entra com `{"action":"rascunho","posts":[{…, "format":"reel"}]}` (mesmos campos da proposta, data no futuro) e segue o mesmo caminho do vídeo e da capa.
    - No passo 7, um Reel tem de ter `has_video: true` e `has_design: true`. Sem vídeo, o painel não deixa aprovar.
 9. **Fecha** com um resumo curto: quantos posts e Reels, avisos, e o link do canvas.
 

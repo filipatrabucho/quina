@@ -206,3 +206,17 @@ test('reel: não se aprova sem o vídeo', () => {
   assert.ok(validatePost(post, { now: NOW, forApproval: true }).includes('Falta o vídeo do Reel.'))
   assert.ok(!validatePost({ ...post, video_path: 'posts/1-reel.mp4' }, { now: NOW, forApproval: true }).includes('Falta o vídeo do Reel.'))
 })
+
+test('rascunho: posts soltos entram em rascunho, sem lote; data tem de ser no futuro', async () => {
+  const d = fakeDb()
+  const post = { scheduled_at: '2027-02-17T19:30:00Z', template_key: 'impostor', objective: 'apresentar', format: 'reel', caption: 'Quem é? 👉 tugagames.pt', hashtags: ['tugagames', '#Jogos', 'impostor'], headline: 'Quem é o impostor?' }
+  const r = await handle(d, { action: 'rascunho', posts: [post] }, { now: NOW })
+  assert.deepEqual(r.posts, [100])
+  const row = d.calls.find((c) => c[0] === 'insert' && c[1] === 'marketing_posts')[2][0]
+  assert.equal(row.status, 'draft')
+  assert.equal(row.format, 'reel')
+  assert.equal(row.batch_id, undefined)
+  assert.deepEqual(row.hashtags, ['#tugagames', '#jogos', '#impostor'])
+  assert.equal((await handle(d, { action: 'rascunho', posts: [{ ...post, scheduled_at: '2027-02-01T10:00:00Z' }] }, { now: NOW })).status, 400)
+  assert.equal((await handle(d, { action: 'rascunho', posts: [{ ...post, template_key: 'x' }] }, { now: NOW })).status, 400)
+})
