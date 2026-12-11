@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Reel — Palavra do Dia</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #17132B; }
+  * { box-sizing: border-box; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, sans-serif; color: #EDEFF3;
+    background: radial-gradient(900px 700px at 50% 38%, #2A2150 0%, #17132B 70%); }
+  .abs { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+  #logo { top: 150px; }
+  #logo img { width: 340px; height: 50px; }
+  #hook { top: 250px; padding: 0 80px; text-align: center; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800;
+    font-size: 96px; line-height: 0.98; letter-spacing: -0.035em; color: #fff; }
+  #pill { top: 500px; }
+  #pill span { display: inline-flex; align-items: center; height: 60px; padding: 0 26px; border-radius: 999px; background: #2E2650;
+    color: #D2C6FF; font-size: 30px; font-weight: 600; }
+  #grid { top: 610px; }
+  .rows { display: flex; flex-direction: column; gap: 14px; }
+  .row { display: flex; gap: 14px; }
+  .tile { width: 130px; height: 130px; border-radius: 18px; border: 3px solid #3A3456; display: flex; align-items: center;
+    justify-content: center; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 72px; color: #fff; }
+  #end { top: 0; bottom: 0; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 0 90px; text-align: center; }
+  #end h2 { margin: 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 150px; line-height: 0.95; letter-spacing: -0.04em; color: #fff; }
+  #end p { margin: 0; font-size: 40px; line-height: 1.35; color: #CFC6E8; }
+  #cta { display: inline-flex; align-items: center; height: 120px; padding: 0 56px; border-radius: 28px; background: #D92D3F;
+    color: #fff; font-size: 50px; font-weight: 700; }
+  #endlogo { width: 408px; height: 60px; }
+  .confetti { position: absolute; width: 22px; height: 12px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="logo"><img data-logo alt="tugagames.pt"></div>
+  <div class="abs" id="hook">Consegues adivinhar a palavra de hoje?</div>
+  <div class="abs" id="pill"><span id="pilltext">Palavra do Dia · 6 tentativas</span></div>
+  <div class="abs" id="grid"><div class="rows" id="rows"></div></div>
+  <div id="confetti"></div>
+  <div class="abs" id="end">
+    <img data-logo id="endlogo" alt="tugagames.pt">
+    <h2>A tua vez.</h2>
+    <p>Uma palavra nova todos os dias.<br>Grátis, sem instalar nada.</p>
+    <span id="cta">Joga em tugagames.pt</span>
+  </div>
+</div>
+<script>
+// Palavra de exemplo (não é a do dia, para não estragar o jogo a ninguém).
+const TARGET = 'MALTA'
+const GUESSES = ['PRAIA', 'SALTO', 'MALTA']
+const COLORS = { good: '#22C55E', near: '#EAB308', miss: '#3A3456' }
+const PILLS = ['1.ª tentativa…', 'Quase!', 'Acertou em 3!']
+
+function score(guess) {
+  const res = Array(5).fill('miss')
+  const left = {}
+  for (let i = 0; i < 5; i++) if (guess[i] === TARGET[i]) res[i] = 'good'; else left[TARGET[i]] = (left[TARGET[i]] || 0) + 1
+  for (let i = 0; i < 5; i++) if (res[i] !== 'good' && left[guess[i]]) { res[i] = 'near'; left[guess[i]]-- }
+  return res
+}
+
+// Linha do tempo (segundos).
+const T_GRID = 1.0, TYPE = 0.11, PAUSE = 0.2, FLIP = 0.2, FLIP_LEN = 0.32, ROW_GAP = 0.35
+const rowsT = []
+let t = T_GRID + 0.5
+for (const g of GUESSES) {
+  const typeAt = [...g].map((_, i) => t + i * TYPE)
+  const flipAt = [...g].map((_, i) => t + 5 * TYPE + PAUSE + i * FLIP)
+  rowsT.push({ word: g, marks: score(g), typeAt, flipAt })
+  t = flipAt[4] + FLIP_LEN + ROW_GAP
+}
+const T_WIN = rowsT[2].flipAt[4] + FLIP_LEN
+const T_END = T_WIN + 1.9
+const DURATION = T_END + 3.6
+
+const sounds = [{ t: 0.15, kind: 'pop' }, { t: T_GRID, kind: 'whoosh' }]
+rowsT.forEach((r) => {
+  r.typeAt.forEach((x) => sounds.push({ t: x, kind: 'type' }))
+  r.flipAt.forEach((x, i) => sounds.push({ t: x + FLIP_LEN / 2, kind: r.marks[i] }))
+})
+sounds.push({ t: T_WIN, kind: 'win' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+
+// Monta a grelha.
+const rowsEl = document.getElementById('rows')
+const tiles = []
+for (let r = 0; r < 6; r++) {
+  const row = document.createElement('div'); row.className = 'row'
+  const line = []
+  for (let c = 0; c < 5; c++) { const d = document.createElement('div'); d.className = 'tile'; row.appendChild(d); line.push(d) }
+  rowsEl.appendChild(row); tiles.push(line)
+}
+// Confetes com posições fixas (o vídeo sai sempre igual).
+let seed = 7
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+const conf = []
+const confEl = document.getElementById('confetti')
+const palette = ['#22C55E', '#EAB308', '#FF7A85', '#7AA7FF', '#F28BC8', '#B79CFF']
+for (let i = 0; i < 70; i++) {
+  const d = document.createElement('div'); d.className = 'confetti'; d.style.background = palette[i % palette.length]
+  confEl.appendChild(d)
+  conf.push({ el: d, x: 540 + (rnd() - 0.5) * 200, y: 1000, vx: (rnd() - 0.5) * 1400, vy: -900 - rnd() * 900, rot: rnd() * 360, vr: (rnd() - 0.5) * 900 })
+}
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3)
+const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+const $ = (id) => document.getElementById(id)
+
+function render(t) {
+  // Entrada: logo, gancho, etiqueta.
+  $('logo').style.opacity = ease(t / 0.4)
+  $('hook').style.opacity = ease((t - 0.1) / 0.35)
+  $('hook').style.transform = `scale(${0.85 + 0.15 * back((t - 0.1) / 0.45)})`
+  const rowNow = rowsT.findIndex((r) => t < r.flipAt[4] + FLIP_LEN)
+  const pillIdx = t >= T_WIN ? 2 : rowNow <= 0 ? 0 : 1
+  $('pilltext').textContent = t < rowsT[0].typeAt[0] ? 'Palavra do Dia · 6 tentativas' : PILLS[pillIdx]
+  $('pilltext').style.background = t >= T_WIN ? '#14532D' : '#2E2650'
+  $('pilltext').style.color = t >= T_WIN ? '#86EFAC' : '#D2C6FF'
+  $('pill').style.opacity = ease((t - 0.5) / 0.3)
+  $('pill').style.transform = `scale(${t >= T_WIN ? 1 + 0.12 * Math.sin(clamp((t - T_WIN) / 0.35) * Math.PI) : 1})`
+
+  // Grelha.
+  $('grid').style.opacity = ease((t - T_GRID) / 0.3)
+  $('grid').style.transform = `translateY(${(1 - ease((t - T_GRID) / 0.4)) * 80}px)`
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) {
+    const el = tiles[r][c]
+    const info = rowsT[r]
+    let letter = '', bg = 'transparent', border = '#3A3456', sy = 1, sc = 1, ty = 0
+    if (info && t >= info.typeAt[c]) {
+      letter = info.word[c]; border = '#6B6390'
+      sc = 1 + 0.12 * Math.sin(clamp((t - info.typeAt[c]) / 0.12) * Math.PI)
+      const p = (t - info.flipAt[c]) / FLIP_LEN
+      if (p >= 0) {
+        sy = Math.abs(Math.cos(Math.PI * clamp(p)))
+        if (p >= 0.5) { bg = COLORS[info.marks[c]]; border = bg }
+      }
+      if (r === 2 && t >= T_WIN) ty = -40 * Math.sin(clamp((t - T_WIN - c * 0.08) / 0.35) * Math.PI)
+    }
+    el.textContent = letter
+    el.style.background = bg
+    el.style.borderColor = border
+    el.style.transform = `translateY(${ty}px) scale(${sc}) scaleY(${sy})`
+  }
+
+  // Confetes na vitória.
+  const ct = t - T_WIN
+  conf.forEach((p) => {
+    if (ct < 0 || ct > 2.4) { p.el.style.display = 'none'; return }
+    p.el.style.display = 'block'
+    const x = p.x + p.vx * ct, y = p.y + p.vy * ct + 1400 * ct * ct
+    p.el.style.transform = `translate(${x}px, ${y}px) rotate(${p.rot + p.vr * ct}deg)`
+    p.el.style.opacity = clamp(2.4 - ct)
+  })
+
+  // Saída para o cartão final.
+  const out = ease((t - T_END + 0.35) / 0.35)
+  ;['logo', 'hook', 'pill', 'grid'].forEach((id) => { if (t > T_END - 0.35) $(id).style.opacity = 1 - out })
+  if (t > T_END - 0.35) $('grid').style.transform = `translateY(${-out * 120}px) scale(${1 - 0.1 * out})`
+  const e = (t - T_END)
+  $('end').style.opacity = ease(e / 0.35)
+  $('end').style.transform = `translateY(${(1 - ease(e / 0.45)) * 60}px)`
+  $('end').style.display = e < 0 ? 'none' : 'flex'
+  $('cta').style.transform = `scale(${e > 0.6 ? 1 + 0.04 * Math.sin((e - 0.6) * 6) : back(e / 0.6)})`
+}
+
+window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, render }
+render(0)
+</script>
+</body>
+</html>
