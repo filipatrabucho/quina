@@ -39,6 +39,7 @@
     <img data-logo id="endlogo" alt="tugagames.pt">
     <h2>Agora desenhas tu.</h2>
     <p>Junta a malta na chamada<br>e partilha o ecrã. Grátis.</p>
+    <p class="share">📩 Manda a quem desenha pior que tu</p>
     <span id="cta">Joga em tugagames.pt</span>
   </div>
 </div>
@@ -64,15 +65,16 @@ const GUESSES = [
 // Os palpites chegam um a seguir ao outro, à medida que as falas acabam.
 GUESSES[0].at = Math.max(3.0, vdur('gancho', 2.2) + 0.5)
 for (let i = 1; i < GUESSES.length; i++) GUESSES[i].at = GUESSES[i - 1].at + Math.max(1.4, vdur(GUESSES[i - 1].id, 1.0) + 0.45)
-const T_WIN = GUESSES[3].at, T_DRAW = 1.0, T_DRAW_END = T_WIN - 0.4, T_END = T_WIN + 2.6, DURATION = T_END + 3.6
+const T_WIN = GUESSES[3].at, T_DRAW = 1.0, T_DRAW_END = T_WIN - 0.4, T_END = T_WIN + 2.6, DURATION = T_END + Math.max(2.8, vdur('fim', 2.2) + 0.6)
 
 const voice = [
   { id: 'gancho', who: 'narrador', at: 0.15, max: 2.4, text: 'Adivinhas o que está a ser desenhado?' },
   ...GUESSES.map((g) => ({ id: g.id, who: g.id, at: g.at, max: 1.3, text: g.say })),
   { id: 'mvp', who: 'narrador', at: T_WIN + 1.0, max: 1.4, text: 'O Pedro é um génio.' },
-  { id: 'fim', who: 'narrador', at: T_END + 0.5, max: 3.0, text: 'Agora desenhas tu! Em tuga games ponto pê tê.' },
+  { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, rita: { gender: 'F', n: 0 }, duarte: { gender: 'M', n: 1 }, joana: { gender: 'F', n: 1 }, pedro: { gender: 'M', n: 2 } }
+const subs = makeSubs(voice.filter((l) => l.id !== 'fim'))
 const memes = makeMemes([
   { type: 'sticker', text: 'NEM PERTO 💀', from: GUESSES[1].at + 0.2, to: GUESSES[2].at - 0.1, top: 1180, left: 560, rot: 6 },
   { type: 'react', text: '🤨', from: GUESSES[1].at + 0.1, to: GUESSES[2].at - 0.1, top: 640, left: 120, size: 170 },
@@ -108,8 +110,8 @@ sounds.push({ t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
 
 function render(t) {
   intro(t)
-  $('canvas').style.opacity = ease((t - 0.7) / 0.3)
-  $('canvas').style.transform = `scale(${0.92 + 0.08 * back((t - 0.7) / 0.4)})`
+  $('canvas').style.opacity = ease(t / 0.2)
+  $('canvas').style.transform = `scale(${0.92 + 0.08 * back(t / 0.35)})`
   // Traços desenhados aos poucos e o lápis a seguir a ponta.
   let tip = null
   paths.forEach((p) => {
@@ -133,6 +135,7 @@ function render(t) {
   $('pilltext').textContent = t >= T_WIN ? 'O Pedro acertou!' : 'Desenha e Adivinha · com amigos'
   confetti(t - T_WIN)
 
+  subs(t)
   memes(t)
   camera(t, hits)
   outro(t, T_END, ['logo', 'hook', 'pill', 'canvas', 'chat'])

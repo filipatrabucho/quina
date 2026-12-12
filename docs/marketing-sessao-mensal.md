@@ -49,6 +49,12 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
 7. **Confirma:** pede `{"action":"posts"}` e vê que todos os posts do mês têm `has_design: true`. Os que estiverem a `false` sairiam com a imagem provisória: repete-lhes o passo 6.
 8. **Reels (1 a 2 por semana).** Os Reels chegam mais longe do que as imagens. Em vez de um post de imagem, numa vaga à quarta ou ao domingo:
    - Faz a animação em `scripts/reels/` (vê `impostor.html`, `emoji-do-dia.html`, `desenha.html`, `sueca.html`, `palavra-do-dia.html` e o `reel-kit.js`). Tem de ter: gancho nos primeiros 2 segundos, 12 a 18 segundos no total e o cartão final com "Joga em tugagames.pt". Os sons são sintetizados, sem músicas de terceiros.
+   - Regras para chegar a mais gente (o Instagram diz que pesa sobretudo o tempo de visualização, os gostos e os envios por mensagem):
+     - Gancho no 1.º frame: a pergunta já está no ecrã e a cena começa logo, sem logo no início (parece anúncio). A marca fica para o fim.
+     - Legendas de todas as falas (`makeSubs`): muita gente vê sem som.
+     - 12 a 20 segundos; um momento novo a cada 2 ou 3 segundos (meme, zoom, som); cartão final curto.
+     - Nada importante nos 270 px de cima nem nos 340 px de baixo, nem colado à direita (botões da app). O `camera()` já encolhe a cena para a zona segura; os memes ficam entre 600 e 1580 px.
+     - Pedir o envio, não só o gosto: no cartão final, "📩 Manda a quem…", e no texto do post uma pergunta para comentários.
    - Revê antes de gravar: `node scripts/reels/render-reel.cjs scripts/reels/<reel>.html /tmp/rev --logo <logo.png> --stills 1,4,8,12` e abre as imagens.
    - Cada Reel tem falas em pt-PT (`window.reel.voice`, com o elenco em `cast`), música original (`music.theme`: `saltitante` ou `sorrateira`) e memes (`makeMemes`, `camera`, efeitos `boom`, `trombone`, `scratch`, `airhorn`, `bonk`). Nada de músicas virais nem de imagens de memes de terceiros: têm direitos de autor.
    - Grava: `node scripts/reels/render-reel.cjs scripts/reels/<reel>.html reel.mp4 --logo <logo.png> --cover capa.jpg --tts piper --modelo-voz pt_PT-tugão-medium.onnx` (voz Piper grátis, descarregada de huggingface.co/rhasspy/piper-voices; `pip install piper-tts`). Com a chave do Google no proxy, `--tts google` dá vozes mais naturais. O MP4 tem de ter até 4,2 MB.

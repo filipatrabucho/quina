@@ -29,12 +29,14 @@ function makeConfetti(n = 70, origin = [540, 1000], seed = 7) {
   })
 }
 
-// Entrada do logo, gancho e etiqueta.
+// Entrada: o gancho já está no ecrã no 1.º frame (é o que se vê ao deslizar);
+// o logo de cima fica escondido (um logo logo no início parece anúncio e faz
+// passar à frente); a marca aparece no fim.
 function intro(t) {
-  $('logo').style.opacity = ease(t / 0.4)
-  $('hook').style.opacity = ease((t - 0.1) / 0.35)
-  $('hook').style.transform = `scale(${0.85 + 0.15 * back((t - 0.1) / 0.45)})`
-  $('pill').style.opacity = ease((t - 0.5) / 0.3)
+  $('logo').style.display = 'none'
+  $('hook').style.opacity = 1
+  $('hook').style.transform = `scale(${1 + 0.06 * bump(t, 0.35)})`
+  $('pill').style.opacity = ease((t - 0.3) / 0.25)
 }
 
 // Sai a cena (ids) e entra o cartão final em tEnd.
@@ -95,7 +97,33 @@ function camera(t, hits) {
     const sh = (h.shake ?? 14) * a * Math.max(0, 1 - k / 0.6)
     dx += Math.sin(k * 71) * sh; dy += Math.cos(k * 53) * sh
   }
+  // Por baixo de tudo, a cena encolhe para 86 % à volta de (540, 760): fica
+  // dentro da zona segura dos Reels (longe do texto e dos botões do Instagram).
   const st = document.getElementById('stage')
-  st.style.transformOrigin = `${ox}px ${oy}px`
-  st.style.transform = `translate(${dx}px, ${dy}px) scale(${z * (dx || dy ? 1.03 : 1)})`
+  const zz = z * (dx || dy ? 1.03 : 1)
+  st.style.transformOrigin = '0 0'
+  st.style.transform = `translate(540px, 760px) scale(${SAFE}) translate(-540px, -760px) translate(${dx}px, ${dy}px) translate(${ox}px, ${oy}px) scale(${zz}) translate(${-ox}px, ${-oy}px)`
+  if (!document.body.dataset.bg) {
+    document.body.dataset.bg = '1'
+    document.body.style.background = getComputedStyle(st).getPropertyValue('--bg').trim() || '#17132B'
+  }
+}
+const SAFE = 0.86
+
+// Legendas das falas (muita gente vê sem som), logo abaixo do gancho, onde o
+// olhar já está. Enquanto há legenda, a etiqueta (pill) esconde-se.
+function makeSubs(lines) {
+  let ov = document.getElementById('overlay')
+  if (!ov) { ov = document.createElement('div'); ov.id = 'overlay'; document.body.appendChild(ov) }
+  const el = document.createElement('div'); el.className = 'sub'; ov.appendChild(el)
+  const shown = lines.filter((l) => l.sub !== false)
+  return (t) => {
+    const l = shown.find((x) => t >= x.at && t < x.at + vdur(x.id, 1.2) + 0.3)
+    const pill = document.getElementById('pill')
+    if (!l) { el.style.display = 'none'; return }
+    if (pill) pill.style.opacity = 0
+    el.style.display = 'block'
+    el.textContent = l.text
+    el.style.transform = `translateX(-50%) scale(${0.85 + 0.15 * back((t - l.at) / 0.18)})`
+  }
 }

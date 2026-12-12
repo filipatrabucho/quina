@@ -43,6 +43,7 @@
     <img data-logo id="endlogo" alt="tugagames.pt">
     <h2>A tua vez.</h2>
     <p>Uma palavra nova todos os dias.<br>Grátis, sem instalar nada.</p>
+    <p class="share">📩 Manda a quem se acha bom nisto</p>
     <span id="cta">Joga em tugagames.pt</span>
   </div>
 </div>
@@ -63,7 +64,7 @@ function score(guess) {
 }
 
 // Linha do tempo (segundos).
-const T_GRID = 1.0, TYPE = 0.11, PAUSE = 0.2, FLIP = 0.2, FLIP_LEN = 0.32, ROW_GAP = 0.35
+const T_GRID = 0.1, TYPE = 0.11, PAUSE = 0.2, FLIP = 0.2, FLIP_LEN = 0.32, ROW_GAP = 0.35
 const rowsT = []
 let t = Math.max(T_GRID + 0.5, vdur('gancho', 2.0) + 0.35)
 for (const g of GUESSES) {
@@ -74,7 +75,7 @@ for (const g of GUESSES) {
 }
 const T_WIN = rowsT[2].flipAt[4] + FLIP_LEN
 const T_END = T_WIN + Math.max(1.9, vdur('ganhei', 1.0) + 1.3)
-const DURATION = T_END + 3.6
+const DURATION = T_END + Math.max(2.8, vdur('fim', 2.2) + 0.6)
 
 const voice = [
   { id: 'gancho', who: 'narrador', at: 0.15, max: 2.2, text: 'Consegues adivinhar a palavra de hoje?' },
@@ -82,13 +83,14 @@ const voice = [
   { id: 'r2', who: 'ana', at: rowsT[1].typeAt[0], max: 1.8, text: 'Salto? Quase, quase!' },
   { id: 'r3', who: 'ana', at: rowsT[2].typeAt[0], max: 1.6, text: 'Malta?' },
   { id: 'ganhei', who: 'ana', at: T_WIN + 0.1, max: 1.3, text: 'Acertei! Sou um génio!' },
-  { id: 'fim', who: 'narrador', at: T_END + 0.5, max: 3.0, text: 'Uma palavra nova todos os dias, em tuga games ponto pê tê!' },
+  { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 } }
+const subs = makeSubs(voice.filter((l) => l.id !== 'fim'))
 const memes = makeMemes([
-  { type: 'meme', text: 'o meu cérebro às 8 da manhã:', from: rowsT[0].flipAt[4] + FLIP_LEN, to: rowsT[1].typeAt[0] + 0.3, top: 1500, size: 80 },
-  { type: 'react', text: '🥴', from: rowsT[0].flipAt[4] + FLIP_LEN + 0.15, to: rowsT[1].typeAt[0] + 0.3, top: 1640, left: 450, size: 170 },
-  { type: 'meme', text: 'génio 🧠', from: T_WIN + 0.2, to: T_END - 0.05, top: 1500, size: 150 },
+  { type: 'meme', text: 'o meu cérebro às 8 da manhã:', from: rowsT[0].flipAt[4] + FLIP_LEN, to: rowsT[1].typeAt[0] + 0.3, top: 1400, size: 72 },
+  { type: 'react', text: '🥴', from: rowsT[0].flipAt[4] + FLIP_LEN + 0.15, to: rowsT[1].typeAt[0] + 0.3, top: 1150, left: 40, size: 150 },
+  { type: 'meme', text: 'génio 🧠', from: T_WIN + 0.2, to: T_END - 0.05, top: 1400, size: 140 },
 ])
 const hits = [{ at: T_WIN, len: 1.0, z: 1.2, x: 540, y: 1050 }]
 
@@ -123,9 +125,9 @@ for (let i = 0; i < 70; i++) {
 
 function render(t) {
   // Entrada: logo, gancho, etiqueta.
-  $('logo').style.opacity = ease(t / 0.4)
-  $('hook').style.opacity = ease((t - 0.1) / 0.35)
-  $('hook').style.transform = `scale(${0.85 + 0.15 * back((t - 0.1) / 0.45)})`
+  $('logo').style.display = 'none'
+  $('hook').style.opacity = 1
+  $('hook').style.transform = `scale(${1 + 0.06 * bump(t, 0.35)})`
   const rowNow = rowsT.findIndex((r) => t < r.flipAt[4] + FLIP_LEN)
   const pillIdx = t >= T_WIN ? 2 : rowNow <= 0 ? 0 : 1
   $('pilltext').textContent = t < rowsT[0].typeAt[0] ? 'Palavra do Dia · 6 tentativas' : PILLS[pillIdx]
@@ -167,6 +169,7 @@ function render(t) {
     p.el.style.opacity = clamp(2.4 - ct)
   })
 
+  subs(t)
   memes(t)
   camera(t, hits)
   // Saída para o cartão final.

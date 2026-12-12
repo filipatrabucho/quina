@@ -41,6 +41,7 @@
     <img data-logo id="endlogo" alt="tugagames.pt">
     <h2>Junta a malta para uma sueca.</h2>
     <p>Com amigos ou contra bots.<br>Grátis, no telemóvel ou no PC.</p>
+    <p class="share">📩 Manda ao teu parceiro de sueca</p>
     <span id="cta">Joga em tugagames.pt</span>
   </div>
 </div>
@@ -61,7 +62,7 @@ for (let i = 1; i < 3; i++) PLAYS[i].at = PLAYS[i - 1].at + Math.max(1.0, vdur(S
 const T_SAY = PLAYS[2].at + Math.max(0.8, vdur('eles2', 1.0) + 0.45)
 PLAYS[3].at = T_SAY + Math.max(1.0, vdur('tu1', 0.9) + 0.4)
 const T_TAKE = PLAYS[3].at + Math.max(1.3, vdur('tu2', 1.0) + 0.6), T_COUNT = T_TAKE + 0.3, T_WIN = T_COUNT + 1.2
-const T_END = T_WIN + Math.max(2.2, vdur('avo', 1.6) + 1.2), DURATION = T_END + 3.6
+const T_END = T_WIN + Math.max(2.2, vdur('avo', 1.6) + 1.2), DURATION = T_END + Math.max(2.8, vdur('fim', 2.2) + 0.6)
 
 const voice = [
   { id: 'gancho', who: 'narrador', at: 0.15, max: 1.6, text: 'A última vaza decide tudo.' },
@@ -72,13 +73,14 @@ const voice = [
   { id: 'tu2', who: 'narrador', at: PLAYS[3].at + 0.25, max: 1.4, text: 'Corto com o dois!' },
   { id: 'ganhamos', who: 'parceiro', at: T_WIN, max: 1.0, text: 'Ganhámos!' },
   { id: 'avo', who: 'eles2', at: T_WIN + 1.1, max: 1.8, text: 'Isto não pode ser…' },
-  { id: 'fim', who: 'narrador', at: T_END + 0.5, max: 3.0, text: 'Junta a malta para uma sueca, em tuga games ponto pê tê!' },
+  { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, eles1: { gender: 'M', n: 1 }, parceiro: { gender: 'M', n: 2 }, eles2: { gender: 'F', n: 0 } }
+const subs = makeSubs(voice.filter((l) => l.id !== 'fim'))
 const memes = makeMemes([
-  { type: 'meme', text: 'a cara deles:', from: PLAYS[3].at + 0.5, to: T_TAKE, top: 1700, size: 96 },
-  { type: 'react', text: '💀', from: PLAYS[3].at + 0.7, to: T_TAKE, top: 1080, left: 860, size: 150 },
-  { type: 'sticker', text: 'O AVÔ FICAVA ORGULHOSO 👴', from: T_WIN + 0.5, to: T_END - 0.05, top: 1740, rot: -4 },
+  { type: 'meme', text: 'a cara deles:', from: PLAYS[3].at + 0.5, to: T_TAKE, top: 1450, size: 90 },
+  { type: 'react', text: '💀', from: PLAYS[3].at + 0.7, to: T_TAKE, top: 1000, left: 760, size: 150 },
+  { type: 'sticker', text: 'O AVÔ FICAVA ORGULHOSO 👴', from: T_WIN + 0.5, to: T_END - 0.05, top: 1470, rot: -4 },
 ])
 const hits = [{ at: PLAYS[3].at + 0.25, len: 1.0, z: 1.3, x: 540, y: 1430 }, { at: T_WIN, len: 0.8, z: 1.12, x: 540, y: 1150 }]
 
@@ -101,9 +103,9 @@ sounds.push({ t: T_WIN, kind: 'win' }, { t: T_WIN + 0.15, kind: 'airhorn' }, { t
 
 function render(t) {
   intro(t)
-  $('scores').style.opacity = ease((t - 0.6) / 0.3)
-  $('table').style.opacity = ease((t - 0.8) / 0.3)
-  $('table').style.transform = `scale(${0.94 + 0.06 * back((t - 0.8) / 0.4)})`
+  $('scores').style.opacity = ease(t / 0.2)
+  $('table').style.opacity = ease(t / 0.2)
+  $('table').style.transform = `scale(${0.94 + 0.06 * back(t / 0.35)})`
 
   const take = ease((t - T_TAKE) / 0.4)
   cards.forEach((c, i) => {
@@ -135,6 +137,7 @@ function render(t) {
   $('win').style.transform = `scale(${back((t - T_WIN) / 0.35)}) rotate(-4deg)`
   confetti(t - T_WIN)
 
+  subs(t)
   memes(t)
   camera(t, hits)
   outro(t, T_END, ['logo', 'hook', 'pill', 'scores', 'table', 'win'])
