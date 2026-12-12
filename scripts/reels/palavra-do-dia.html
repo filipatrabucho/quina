@@ -87,6 +87,8 @@ const voice = [
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 } }
 const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
+const progress = makeProgress(T_END)
+window.__jumps = voice.filter((l) => l.id !== 'fim').map((l) => l.at)
 const memes = makeMemes([
   { type: 'meme', text: 'o meu cérebro às 8 da manhã:', from: rowsT[0].flipAt[4] + FLIP_LEN, to: rowsT[1].typeAt[0] + 0.3, top: 1400, size: 72 },
   { type: 'react', text: '🥴', from: rowsT[0].flipAt[4] + FLIP_LEN + 0.15, to: rowsT[1].typeAt[0] + 0.3, top: 1150, left: 40, size: 150 },
@@ -169,6 +171,7 @@ function render(t) {
     p.el.style.opacity = clamp(2.4 - ct)
   })
 
+  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
@@ -183,7 +186,7 @@ function render(t) {
   $('cta').style.transform = `scale(${e > 0.6 ? 1 + 0.04 * Math.sin((e - 0.6) * 6) : back(e / 0.6)})`
 }
 
-window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: rowsT[1].flipAt[4] + 0.4, render }
+window.reel = withPauses({ duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: rowsT[1].flipAt[4] + 0.4, render }, [{ at: rowsT[2].typeAt[0] - 0.05, text: 'Já sabes a palavra?' }])
 render(0)
 </script>
 </body>

@@ -75,6 +75,8 @@ const voice = [
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, rita: { gender: 'F', n: 0 }, duarte: { gender: 'M', n: 1 }, joana: { gender: 'F', n: 1 }, pedro: { gender: 'M', n: 2 } }
 const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
+const progress = makeProgress(T_END)
+window.__jumps = voice.filter((l) => l.id !== 'fim').map((l) => l.at)
 const memes = makeMemes([
   { type: 'sticker', text: 'NEM PERTO 💀', from: GUESSES[1].at + 0.2, to: GUESSES[2].at - 0.1, top: 1180, left: 560, rot: 6 },
   { type: 'react', text: '🤨', from: GUESSES[1].at + 0.1, to: GUESSES[2].at - 0.1, top: 640, left: 120, size: 170 },
@@ -135,13 +137,14 @@ function render(t) {
   $('pilltext').textContent = t >= T_WIN ? 'O Pedro acertou!' : 'Desenha e Adivinha · com amigos'
   confetti(t - T_WIN)
 
+  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
   outro(t, T_END, ['logo', 'hook', 'pill', 'canvas', 'chat'])
 }
 
-window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: GUESSES[2].at + 0.4, render }
+window.reel = withPauses({ duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: GUESSES[2].at + 0.4, render }, [{ at: GUESSES[3].at - 0.05, text: 'Já sabes o que é?' }])
 render(0)
 </script>
 </body>

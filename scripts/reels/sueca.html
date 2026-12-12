@@ -77,6 +77,8 @@ const voice = [
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, eles1: { gender: 'M', n: 1 }, parceiro: { gender: 'M', n: 2 }, eles2: { gender: 'F', n: 0 } }
 const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
+const progress = makeProgress(T_END)
+window.__jumps = voice.filter((l) => l.id !== 'fim').map((l) => l.at)
 const memes = makeMemes([
   { type: 'meme', text: 'a cara deles:', from: PLAYS[3].at + 0.5, to: T_TAKE, top: 1450, size: 90 },
   { type: 'react', text: '💀', from: PLAYS[3].at + 0.7, to: T_TAKE, top: 1000, left: 760, size: 150 },
@@ -137,13 +139,14 @@ function render(t) {
   $('win').style.transform = `scale(${back((t - T_WIN) / 0.35)}) rotate(-4deg)`
   confetti(t - T_WIN)
 
+  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
   outro(t, T_END, ['logo', 'hook', 'pill', 'scores', 'table', 'win'])
 }
 
-window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: PLAYS[3].at + 0.6, render }
+window.reel = withPauses({ duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: PLAYS[3].at + 0.6, render }, [{ at: PLAYS[3].at - 0.05, text: 'O que jogavas tu?' }])
 render(0)
 </script>
 </body>

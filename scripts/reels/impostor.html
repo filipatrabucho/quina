@@ -85,6 +85,8 @@ const voice = [
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 }, tiago: { gender: 'M', n: 1 }, ze: { gender: 'M', n: 2, pitch: 2 } }
 const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
+const progress = makeProgress(T_END)
+window.__jumps = voice.filter((l) => l.id !== 'fim').map((l) => l.at)
 const memes = makeMemes([
   { type: 'sticker', text: 'SUS 👀', from: MSG_AT[1] + 0.3, to: MSG_AT[2], top: 1225, left: 620, rot: -8 },
   { type: 'react', text: '💦', from: MSG_AT[2] + 0.2, to: T_VOTE, top: 930, left: 600, size: 120 },
@@ -167,13 +169,14 @@ function render(t) {
   $('v1').style.transform = `scale(${t < T_V1 ? 1.4 : lerp(1.4, 1, back((t - T_V1) / 0.3))})`
   $('v2').style.opacity = ease((t - T_V2) / 0.3)
 
+  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
   outro(t, T_END, ['logo', 'hook', 'pill', 'players', 'verdict', 'stars'])
 }
 
-window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'sorrateira' }, cover: MSG_AT[1] + 1.0, render }
+window.reel = withPauses({ duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'sorrateira' }, cover: MSG_AT[1] + 1.0, render }, [{ at: T_EJECT - 0.05, text: 'O Zé é o impostor?' }])
 render(0)
 </script>
 </body>

@@ -195,7 +195,8 @@ function writeWav(samples) {
 
 // Mistura: música (baixa quando alguém fala), efeitos e vozes.
 //   sounds: [{ t, kind, len? }]
-//   music:  { theme, from?, to? } ou null (só o ritmo antigo)
+//   music:  { theme, from?, to?, quiet?: [[de, até], …] } ou null (só o ritmo antigo);
+//           em quiet a música quase some (o silêncio antes da revelação)
 //   voices: [{ t, wav }] (wav = ficheiro 44,1 kHz mono 16 bits)
 function mix({ duration, sounds = [], music = null, voices = [] }) {
   const m = mixer(duration)
@@ -206,6 +207,12 @@ function mix({ duration, sounds = [], music = null, voices = [] }) {
   }
   for (const s of sounds) playFx(m, s)
   const duck = new Float32Array(m.n).fill(1)
+  for (const [a, b] of music?.quiet || []) {
+    for (let i = Math.max(0, Math.floor(a * RATE)); i < Math.min(m.n, b * RATE); i++) {
+      const k = Math.min(1, (i - a * RATE) / (0.08 * RATE), (b * RATE - i) / (0.05 * RATE))
+      duck[i] = Math.min(duck[i], 1 - 0.9 * Math.max(0, k))
+    }
+  }
   for (const v of voices) {
     const pcm = readWav(v.wav)
     const s0 = Math.floor(v.t * RATE)

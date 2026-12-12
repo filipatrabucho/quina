@@ -62,6 +62,7 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
    - Fora da sessão mensal (o mês já tem proposta), um Reel solto entra com `{"action":"rascunho","posts":[{…, "format":"reel"}]}` (mesmos campos da proposta, data no futuro) e segue o mesmo caminho do vídeo e da capa.
    - Para rever o texto de um post que ainda não saiu: `{"action":"texto","id":…,"caption":"…","hashtags":[…]}`. Se estava aprovado, volta a rascunho e o admin tem de o aprovar outra vez. A ação `posts` devolve a legenda e as hashtags de cada post.
    - Legendas (skill `social`): a primeira linha (~125 caracteres) é o gancho e não conta o final do vídeo; acaba numa pergunta a sério ou num "manda a…"; 3 a 5 hashtags; nada de travessões, "Concordas?" ou emojis como marcadores.
+   - Montagem dos Reels (skill `video`, reel-kit.js): legendas em blocos curtos com palavras-chave a amarelo (`hl` em cada fala); corte com aproximação a cada fala (`window.__jumps`); barra de progresso no topo (`makeProgress`); e uma pausa "⏸️ PAUSA + pergunta + 3-2-1" antes da revelação (`withPauses(reel, [{ at, text }])`, num momento sem fala), com a música quase em silêncio.
    - No passo 7, um Reel tem de ter `has_video: true` e `has_design: true`. Sem vídeo, o painel não deixa aprovar.
 9. **Fecha** com um resumo curto: quantos posts e Reels, avisos, e o link do canvas.
 

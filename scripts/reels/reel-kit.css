@@ -34,3 +34,14 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
   -webkit-text-stroke: 12px #000; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0,0,0,.45); }
 .sub b { color: #FFD23F; font-weight: 900; }
 #end .share { font-size: 42px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); padding: 18px 30px; border-radius: 22px; }
+/* Barra de progresso e pausa (reel-kit.js: makeProgress, withPauses). */
+.progress { position: absolute; left: 70px; right: 70px; top: 276px; height: 12px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; display: none; }
+.progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: #FFD23F; }
+.pause { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  background: rgba(8,8,16,.62); padding: 0 70px 260px; text-align: center; }
+.pause-top { font-family: Anton, Impact, sans-serif; font-size: 150px; color: #FFD23F; -webkit-text-stroke: 12px #000; paint-order: stroke fill; line-height: 1; }
+.pause-q { font-family: Anton, Impact, sans-serif; text-transform: uppercase; font-size: 96px; line-height: 1.02; color: #fff; -webkit-text-stroke: 10px #000; paint-order: stroke fill; }
+.pause-n { width: 220px; height: 220px; border-radius: 50%; background: #D92D3F; color: #fff; font-family: Anton, Impact, sans-serif; font-size: 150px;
+  line-height: 220px; box-shadow: 0 12px 0 rgba(0,0,0,.4); }
+.pause-n:empty { visibility: hidden; }
+.pause-top .emoji { -webkit-text-stroke: 0; }

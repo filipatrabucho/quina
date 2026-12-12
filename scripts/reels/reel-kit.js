@@ -87,7 +87,14 @@ function makeMemes(list) {
 
 // Câmara: zoom "momento dramático" com tremor. hits: [{ at, len, z, x, y, shake? }]
 // (x, y = ponto onde faz zoom, em píxeis do ecrã).
-function camera(t, hits) {
+// Montagem: a cada fala nova, um corte seco com aproximação (alterna 100 % e
+// 107 %), como nos vídeos dos criadores. jumps = tempos de início das falas.
+function jumpZoom(t, jumps) {
+  let k = -1
+  for (let i = 0; i < jumps.length; i++) if (t >= jumps[i]) k = i
+  return k < 0 ? 1 : (k % 2 === 0 ? 1.07 : 1)
+}
+function camera(t, hits, jumps = window.__jumps || []) {
   let z = 1, dx = 0, dy = 0, ox = 540, oy = 960
   for (const h of hits) {
     const k = t - h.at
@@ -100,7 +107,7 @@ function camera(t, hits) {
   // Por baixo de tudo, a cena encolhe para 86 % à volta de (540, 760): fica
   // dentro da zona segura dos Reels (longe do texto e dos botões do Instagram).
   const st = document.getElementById('stage')
-  const zz = z * (dx || dy ? 1.03 : 1)
+  const zz = z * (dx || dy ? 1.03 : 1) * jumpZoom(t, jumps)
   st.style.transformOrigin = '0 0'
   st.style.transform = `translate(540px, 760px) scale(${SAFE}) translate(-540px, -760px) translate(${dx}px, ${dy}px) translate(${ox}px, ${oy}px) scale(${zz}) translate(${-ox}px, ${-oy}px)`
   if (!document.body.dataset.bg) {
@@ -161,5 +168,72 @@ function makeSubs(lines) {
     if (key !== last) { el.innerHTML = l.chunks[idx].html; last = key }
     el.style.display = 'block'
     el.style.transform = `translateX(-50%) scale(${0.8 + 0.2 * back((t - start) / 0.14)})`
+  }
+}
+
+// Barra de progresso fina por cima da zona das legendas do Instagram: mostra
+// que o vídeo é curto e segura até ao fim.
+function makeProgress(tEnd) {
+  let ov = document.getElementById('overlay')
+  if (!ov) { ov = document.createElement('div'); ov.id = 'overlay'; document.body.appendChild(ov) }
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.innerHTML = '<i></i>'; ov.appendChild(bar)
+  return (t) => {
+    bar.style.display = t < tEnd ? 'block' : 'none'
+    bar.firstChild.style.width = `${Math.min(100, (t / tEnd) * 100)}%`
+  }
+}
+
+// Pausa antes da revelação: a cena congela, aparece "PAUSA" com a pergunta e
+// uma contagem 3-2-1 (tic a cada número), a música quase some e volta com um
+// whoosh. Puxa comentários ("eu sabia!") e faz ver outra vez.
+// pauses = [{ at, text }] em tempo da cena, num momento em que ninguém fala.
+const PAUSE_LEN = 2.4
+function withPauses(reel, pauses) {
+  pauses = [...pauses].sort((a, b) => a.at - b.at)
+  const real = (x) => x + pauses.filter((p) => p.at <= x).length * PAUSE_LEN
+  const starts = pauses.map((p, i) => p.at + i * PAUSE_LEN)
+  const scene = (tr) => {
+    let off = 0
+    for (const s of starts) {
+      if (tr < s) break
+      if (tr < s + PAUSE_LEN) return { ts: s - off, k: tr - s }
+      off += PAUSE_LEN
+    }
+    return { ts: tr - off, k: -1 }
+  }
+  let ov = document.getElementById('overlay')
+  if (!ov) { ov = document.createElement('div'); ov.id = 'overlay'; document.body.appendChild(ov) }
+  const el = document.createElement('div'); el.className = 'pause'
+  el.innerHTML = '<div class="pause-top"><span class="emoji">⏸️</span> PAUSA</div><div class="pause-q"></div><div class="pause-n"></div>'
+  ov.appendChild(el)
+  const sounds = reel.sounds.map((x) => ({ ...x, t: real(x.t) }))
+  starts.forEach((s) => {
+    sounds.push({ t: s, kind: 'scratch' })
+    for (let i = 0; i < 3; i++) sounds.push({ t: s + 0.35 + i * 0.6, kind: 'tick' })
+    sounds.push({ t: s + PAUSE_LEN - 0.25, kind: 'whoosh' })
+  })
+  const music = reel.music ? { ...reel.music, quiet: starts.map((s) => [s, s + PAUSE_LEN]) } : reel.music
+  return {
+    ...reel,
+    duration: Math.round((reel.duration + pauses.length * PAUSE_LEN) * 10) / 10,
+    cover: reel.cover == null ? reel.cover : real(reel.cover),
+    sounds,
+    music,
+    voice: reel.voice.map((v) => ({ ...v, at: real(v.at) })),
+    render(tr) {
+      const { ts, k } = scene(tr)
+      reel.render(ts)
+      if (k < 0) { el.style.display = 'none'; return }
+      const i = starts.findIndex((s) => tr >= s && tr < s + PAUSE_LEN)
+      el.style.display = 'flex'
+      el.style.opacity = Math.min(ease(k / 0.15), 1 - ease((k - PAUSE_LEN + 0.2) / 0.2))
+      el.querySelector('.pause-q').textContent = pauses[i].text
+      const n = 3 - Math.min(2, Math.floor(Math.max(0, k - 0.35) / 0.6))
+      const nn = el.querySelector('.pause-n')
+      nn.textContent = k < 0.35 ? '' : String(n)
+      const kk = (k - 0.35) % 0.6
+      nn.style.transform = `scale(${0.6 + 0.4 * back(kk / 0.2)})`
+      el.querySelector('.pause-top').style.transform = `scale(${0.7 + 0.3 * back(k / 0.25)}) rotate(-3deg)`
+    },
   }
 }
