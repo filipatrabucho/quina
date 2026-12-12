@@ -62,17 +62,43 @@ const MSGS = [
 ]
 
 // Linha do tempo.
-const T_PLAYERS = 1.0, T_ALARM = 2.4, T_CHAT = 3.6, MSG_GAP = 1.15, T_VOTE = 7.4, VOTE_GAP = 0.32
-const T_EJECT = T_VOTE + VOTES.length * VOTE_GAP + 0.6, T_V1 = T_EJECT + 1.2, T_V2 = T_V1 + 1.0
-const T_END = T_V2 + 1.9, DURATION = T_END + 3.6
+// Os tempos esticam conforme a duração das falas (window.__voice).
+const T_PLAYERS = 1.0, T_ALARM = 2.4, T_CHAT = 3.6, VOTE_GAP = 0.32
+const MSG_AT = [T_CHAT]
+MSG_AT.push(MSG_AT[0] + Math.max(1.2, vdur('ana', 1.1) + 0.3))
+MSG_AT.push(MSG_AT[1] + Math.max(1.2, vdur('tiago', 1.8) + 0.3))
+const T_VOTE = MSG_AT[2] + Math.max(1.3, vdur('ze', 1.6) + 0.4)
+const T_EJECT = T_VOTE + VOTES.length * VOTE_GAP + 0.6, T_V1 = T_EJECT + 1.2
+const T_V2 = T_V1 + Math.max(1.6, vdur('veredicto', 1.8) + 0.3)
+const T_END = T_V2 + 2.9, DURATION = T_END + 3.6
+
+const voice = [
+  { id: 'gancho', who: 'narrador', at: 0.2, max: 2.0, text: 'Quem é o impostor?' },
+  { id: 'alarme', who: 'narrador', at: T_ALARM + 0.05, max: 1.15, text: 'Reunião de emergência!' },
+  { id: 'ana', who: 'ana', at: MSG_AT[0], max: 1.4, text: 'Eu estava na cozinha.' },
+  { id: 'tiago', who: 'tiago', at: MSG_AT[1], max: 2.2, text: 'Eu vi o Zé a sair das comunicações!' },
+  { id: 'ze', who: 'ze', at: MSG_AT[2], max: 2.0, text: 'Eu?! Eu estava a fazer tarefas, pá!' },
+  { id: 'fora', who: 'tiago', at: T_VOTE, max: 1.4, text: 'Fora com o Zé!' },
+  { id: 'veredicto', who: 'narrador', at: T_V1, max: 2.2, text: 'Pois… o Zé não era o impostor.' },
+  { id: 'fim', who: 'narrador', at: T_END + 0.5, max: 2.9, text: 'Descobres tu? Joga já em tuga games ponto pê tê!' },
+]
+const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 }, tiago: { gender: 'M', n: 1 }, ze: { gender: 'M', n: 2, pitch: 2 } }
+const memes = makeMemes([
+  { type: 'sticker', text: 'SUS 👀', from: MSG_AT[1] + 0.3, to: MSG_AT[2], top: 1225, left: 620, rot: -8 },
+  { type: 'react', text: '💦', from: MSG_AT[2] + 0.2, to: T_VOTE, top: 930, left: 600, size: 120 },
+  { type: 'meme', text: 'nós depois de votar no Zé:', from: T_V2, to: T_END - 0.05, top: 600, size: 92 },
+  { type: 'react', text: '🤡', from: T_V2 + 0.25, to: T_END - 0.05, top: 800, left: 350, size: 380 },
+])
+const hits = [{ at: T_EJECT + 0.7, len: 1.1, z: 1.4, x: 540, y: 920 }]
 
 const sounds = [{ t: 0.15, kind: 'pop' }]
 P.forEach((_, i) => sounds.push({ t: T_PLAYERS + i * 0.1, kind: 'type' }))
 sounds.push({ t: T_ALARM, kind: 'alarm' })
-MSGS.forEach((_, i) => sounds.push({ t: T_CHAT + i * MSG_GAP, kind: 'pop' }))
+MSGS.forEach((_, i) => sounds.push({ t: MSG_AT[i], kind: 'pop' }))
 sounds.push({ t: T_VOTE - 0.3, kind: 'whoosh' })
 VOTES.forEach((_, i) => sounds.push({ t: T_VOTE + i * VOTE_GAP, kind: 'tick' }))
-sounds.push({ t: T_EJECT, kind: 'whoosh' }, { t: T_V1, kind: 'buzz' }, { t: T_V2, kind: 'near' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+sounds.push({ t: T_EJECT, kind: 'whoosh' }, { t: T_EJECT + 0.7, kind: 'boom' }, { t: T_V1 - 0.05, kind: 'scratch' }, { t: T_V2, kind: 'trombone' },
+  { t: MSG_AT[1] + 0.3, kind: 'pop' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
 
 // Estrelas fixas.
 const rnd = seeded(11)
@@ -129,7 +155,7 @@ function render(t) {
 
   // Conversa da reunião.
   msgEls.forEach((el, i) => {
-    const a = T_CHAT + i * MSG_GAP
+    const a = MSG_AT[i]
     el.style.opacity = t < a ? 0 : ease((t - a) / 0.25) * (t > T_EJECT - 0.3 ? 1 - ease((t - T_EJECT + 0.3) / 0.3) : 1)
     el.style.transform = `translateY(${(1 - ease((t - a) / 0.3)) * 50}px) scale(${0.9 + 0.1 * back((t - a) / 0.35)})`
   })
@@ -139,10 +165,12 @@ function render(t) {
   $('v1').style.transform = `scale(${t < T_V1 ? 1.4 : lerp(1.4, 1, back((t - T_V1) / 0.3))})`
   $('v2').style.opacity = ease((t - T_V2) / 0.3)
 
+  memes(t)
+  camera(t, hits)
   outro(t, T_END, ['logo', 'hook', 'pill', 'players', 'verdict', 'stars'])
 }
 
-window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, cover: T_CHAT + 2.6, render }
+window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'sorrateira' }, cover: MSG_AT[1] + 1.0, render }
 render(0)
 </script>
 </body>

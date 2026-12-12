@@ -48,3 +48,54 @@ function outro(t, tEnd, ids) {
   $('cta').style.transform = `scale(${e > 0.6 ? 1 + 0.04 * Math.sin((e - 0.6) * 6) : back(e / 0.6)})`
   return out
 }
+
+// Duração de uma fala (o render-reel mete as verdadeiras em window.__voice).
+const vdur = (id, est = 1.2) => (window.__voice && window.__voice[id]) || est
+
+// ---------- Memes ----------
+// list: [{ type: 'meme' | 'sticker' | 'react', text, from, to, top, left?, size?, rot? }]
+// 'meme' = legenda grande estilo meme; 'sticker' = etiqueta branca inclinada;
+// 'react' = emoji gigante de reação.
+function makeMemes(list) {
+  let ov = document.getElementById('overlay')
+  if (!ov) { ov = document.createElement('div'); ov.id = 'overlay'; document.body.appendChild(ov) }
+  const wrapEmoji = (s) => s.replace(/(\p{Extended_Pictographic}(\u200d\p{Extended_Pictographic}|\ufe0f)*)/gu, '<span class="emoji">$1</span>')
+  const els = list.map((m) => {
+    const d = document.createElement('div'); d.className = m.type || 'meme'
+    d.innerHTML = m.type === 'react' ? `<span class="emoji">${m.text}</span>` : wrapEmoji(m.text)
+    d.style.top = (m.top ?? 640) + 'px'
+    if (m.left != null) { d.style.left = m.left + 'px'; if (m.type === 'meme') d.style.right = 'auto' }
+    if (m.type !== 'react' && m.type !== 'sticker') d.style.fontSize = (m.size || 104) + 'px'
+    if (m.type === 'react' && m.size) d.style.fontSize = m.size + 'px'
+    if (m.type === 'sticker' && m.left == null) { d.style.left = '50%' }
+    ov.appendChild(d)
+    return d
+  })
+  return (t) => list.forEach((m, i) => {
+    const el = els[i], k = t - m.from
+    if (k < 0 || t > m.to) { el.style.display = 'none'; return }
+    el.style.display = 'block'
+    const out = ease((t - m.to + 0.15) / 0.15)
+    const rot = (m.rot ?? (m.type === 'sticker' ? -6 : 0)) + (m.type === 'react' ? Math.sin(k * 9) * 8 : 0)
+    const center = m.type === 'sticker' && m.left == null ? 'translateX(-50%) ' : ''
+    el.style.opacity = 1 - out
+    el.style.transform = `${center}rotate(${rot}deg) scale(${back(k / 0.22) * (1 - 0.3 * out)})`
+  })
+}
+
+// Câmara: zoom "momento dramático" com tremor. hits: [{ at, len, z, x, y, shake? }]
+// (x, y = ponto onde faz zoom, em píxeis do ecrã).
+function camera(t, hits) {
+  let z = 1, dx = 0, dy = 0, ox = 540, oy = 960
+  for (const h of hits) {
+    const k = t - h.at
+    if (k < 0 || k > h.len) continue
+    const a = ease(k / 0.1) * (1 - ease((k - h.len + 0.3) / 0.3))
+    if (1 + (h.z - 1) * a > z) { z = 1 + (h.z - 1) * a; ox = h.x ?? 540; oy = h.y ?? 960 }
+    const sh = (h.shake ?? 14) * a * Math.max(0, 1 - k / 0.6)
+    dx += Math.sin(k * 71) * sh; dy += Math.cos(k * 53) * sh
+  }
+  const st = document.getElementById('stage')
+  st.style.transformOrigin = `${ox}px ${oy}px`
+  st.style.transform = `translate(${dx}px, ${dy}px) scale(${z * (dx || dy ? 1.03 : 1)})`
+}

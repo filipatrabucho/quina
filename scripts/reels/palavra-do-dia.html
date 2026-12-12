@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Reel — Palavra do Dia</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reel-kit.css">
 <style>
   html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #17132B; }
   * { box-sizing: border-box; }
@@ -45,6 +46,7 @@
     <span id="cta">Joga em tugagames.pt</span>
   </div>
 </div>
+<script src="reel-kit.js"></script>
 <script>
 // Palavra de exemplo (não é a do dia, para não estragar o jogo a ninguém).
 const TARGET = 'MALTA'
@@ -63,7 +65,7 @@ function score(guess) {
 // Linha do tempo (segundos).
 const T_GRID = 1.0, TYPE = 0.11, PAUSE = 0.2, FLIP = 0.2, FLIP_LEN = 0.32, ROW_GAP = 0.35
 const rowsT = []
-let t = T_GRID + 0.5
+let t = Math.max(T_GRID + 0.5, vdur('gancho', 2.0) + 0.35)
 for (const g of GUESSES) {
   const typeAt = [...g].map((_, i) => t + i * TYPE)
   const flipAt = [...g].map((_, i) => t + 5 * TYPE + PAUSE + i * FLIP)
@@ -71,15 +73,31 @@ for (const g of GUESSES) {
   t = flipAt[4] + FLIP_LEN + ROW_GAP
 }
 const T_WIN = rowsT[2].flipAt[4] + FLIP_LEN
-const T_END = T_WIN + 1.9
+const T_END = T_WIN + Math.max(1.9, vdur('ganhei', 1.0) + 1.3)
 const DURATION = T_END + 3.6
+
+const voice = [
+  { id: 'gancho', who: 'narrador', at: 0.15, max: 2.2, text: 'Consegues adivinhar a palavra de hoje?' },
+  { id: 'r1', who: 'ana', at: rowsT[0].typeAt[0], max: 1.8, text: 'Praia? Hum… nada.' },
+  { id: 'r2', who: 'ana', at: rowsT[1].typeAt[0], max: 1.8, text: 'Salto? Quase, quase!' },
+  { id: 'r3', who: 'ana', at: rowsT[2].typeAt[0], max: 1.6, text: 'Malta?' },
+  { id: 'ganhei', who: 'ana', at: T_WIN + 0.1, max: 1.3, text: 'Acertei! Sou um génio!' },
+  { id: 'fim', who: 'narrador', at: T_END + 0.5, max: 3.0, text: 'Uma palavra nova todos os dias, em tuga games ponto pê tê!' },
+]
+const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 } }
+const memes = makeMemes([
+  { type: 'meme', text: 'o meu cérebro às 8 da manhã:', from: rowsT[0].flipAt[4] + FLIP_LEN, to: rowsT[1].typeAt[0] + 0.3, top: 1500, size: 80 },
+  { type: 'react', text: '🥴', from: rowsT[0].flipAt[4] + FLIP_LEN + 0.15, to: rowsT[1].typeAt[0] + 0.3, top: 1640, left: 450, size: 170 },
+  { type: 'meme', text: 'génio 🧠', from: T_WIN + 0.2, to: T_END - 0.05, top: 1500, size: 150 },
+])
+const hits = [{ at: T_WIN, len: 1.0, z: 1.2, x: 540, y: 1050 }]
 
 const sounds = [{ t: 0.15, kind: 'pop' }, { t: T_GRID, kind: 'whoosh' }]
 rowsT.forEach((r) => {
   r.typeAt.forEach((x) => sounds.push({ t: x, kind: 'type' }))
   r.flipAt.forEach((x, i) => sounds.push({ t: x + FLIP_LEN / 2, kind: r.marks[i] }))
 })
-sounds.push({ t: T_WIN, kind: 'win' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+sounds.push({ t: T_WIN, kind: 'win' }, { t: T_WIN + 0.2, kind: 'airhorn' }, { t: rowsT[0].flipAt[4] + FLIP_LEN, kind: 'bonk' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
 
 // Monta a grelha.
 const rowsEl = document.getElementById('rows')
@@ -102,10 +120,6 @@ for (let i = 0; i < 70; i++) {
   conf.push({ el: d, x: 540 + (rnd() - 0.5) * 200, y: 1000, vx: (rnd() - 0.5) * 1400, vy: -900 - rnd() * 900, rot: rnd() * 360, vr: (rnd() - 0.5) * 900 })
 }
 
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
-const ease = (x) => 1 - Math.pow(1 - clamp(x), 3)
-const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
-const $ = (id) => document.getElementById(id)
 
 function render(t) {
   // Entrada: logo, gancho, etiqueta.
@@ -153,6 +167,8 @@ function render(t) {
     p.el.style.opacity = clamp(2.4 - ct)
   })
 
+  memes(t)
+  camera(t, hits)
   // Saída para o cartão final.
   const out = ease((t - T_END + 0.35) / 0.35)
   ;['logo', 'hook', 'pill', 'grid'].forEach((id) => { if (t > T_END - 0.35) $(id).style.opacity = 1 - out })
@@ -164,7 +180,7 @@ function render(t) {
   $('cta').style.transform = `scale(${e > 0.6 ? 1 + 0.04 * Math.sin((e - 0.6) * 6) : back(e / 0.6)})`
 }
 
-window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, render }
+window.reel = { duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: rowsT[1].flipAt[4] + 0.4, render }
 render(0)
 </script>
 </body>

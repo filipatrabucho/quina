@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
 /* Peças comuns dos Reels (1080x1920). */
 html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #17132B; }
 * { box-sizing: border-box; }
@@ -20,3 +21,11 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 #endlogo { width: 408px; height: 60px; }
 .confetti { position: absolute; left: 0; top: 0; width: 22px; height: 12px; border-radius: 3px; display: none; }
 .emoji { font-family: 'Noto Color Emoji', sans-serif; }
+/* Memes: por cima de tudo e fora do zoom da câmara. */
+#overlay { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; overflow: hidden; }
+.meme { position: absolute; left: 40px; right: 40px; text-align: center; font-family: Anton, Impact, sans-serif; text-transform: uppercase; color: #fff;
+  -webkit-text-stroke: 10px #000; paint-order: stroke fill; line-height: 1.02; letter-spacing: .01em; display: none; }
+.meme .emoji { -webkit-text-stroke: 0; }
+.sticker { position: absolute; display: none; padding: 16px 30px; border-radius: 22px; background: #fff; color: #111; font-family: Inter, sans-serif;
+  font-weight: 800; font-size: 54px; box-shadow: 0 14px 0 rgba(0,0,0,.35); white-space: nowrap; }
+.react { position: absolute; display: none; font-size: 220px; line-height: 1; }
