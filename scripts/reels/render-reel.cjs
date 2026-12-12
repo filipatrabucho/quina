@@ -29,7 +29,8 @@ if (!page_ || !out) { console.error('uso: render-reel.cjs <pagina.html> <saida.m
 
 const { mix } = require('./reel-audio.cjs')
 const { synthLines } = require('./reel-voice.cjs')
-const tts = opt('--tts') || 'google' // google | espeak | nenhum
+const tts = opt('--tts') || 'google' // google | piper | espeak | nenhum
+const voiceModel = opt('--modelo-voz')
 
 ;(async () => {
   const browser = await chromium.launch()
@@ -48,7 +49,7 @@ const tts = opt('--tts') || 'google' // google | espeak | nenhum
   const lines0 = await page.evaluate(() => window.reel.voice || [])
   if (lines0.length && tts !== 'nenhum') {
     const cast = await page.evaluate(() => window.reel.cast || {})
-    voiced = synthLines(lines0, cast, { cacheDir: path.join(os.tmpdir(), 'reel-vozes'), engine: tts })
+    voiced = synthLines(lines0, cast, { cacheDir: path.join(os.tmpdir(), 'reel-vozes'), engine: tts, model: voiceModel && path.resolve(voiceModel) })
     const durs = Object.fromEntries(Object.entries(voiced).map(([k, v]) => [k, v.dur]))
     await page.addInitScript((d) => { window.__voice = d }, durs)
     await open()
