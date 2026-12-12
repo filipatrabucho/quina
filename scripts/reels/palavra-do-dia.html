@@ -171,10 +171,10 @@ function render(t) {
     p.el.style.opacity = clamp(2.4 - ct)
   })
 
-  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
+  progress(t)
   // Saída para o cartão final.
   const out = ease((t - T_END + 0.35) / 0.35)
   ;['logo', 'hook', 'pill', 'grid'].forEach((id) => { if (t > T_END - 0.35) $(id).style.opacity = 1 - out })

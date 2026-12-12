@@ -126,10 +126,10 @@ function render(t) {
   })
   $('pilltext').textContent = i === 2 && revealed ? 'Este fica contigo…' : `Emoji do Dia · 5 enigmas por dia`
 
-  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
+  progress(t)
   outro(t, T_END, ['logo', 'hook', 'pill', 'card', 'bar', 'score'])
 }
 

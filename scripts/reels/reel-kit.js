@@ -108,6 +108,7 @@ function camera(t, hits, jumps = window.__jumps || []) {
   // dentro da zona segura dos Reels (longe do texto e dos botões do Instagram).
   const st = document.getElementById('stage')
   const zz = z * (dx || dy ? 1.03 : 1) * jumpZoom(t, jumps)
+  window.__zoom = z  // a barra de progresso esconde-se nos zooms fortes
   st.style.transformOrigin = '0 0'
   st.style.transform = `translate(540px, 760px) scale(${SAFE}) translate(-540px, -760px) translate(${dx}px, ${dy}px) translate(${ox}px, ${oy}px) scale(${zz}) translate(${-ox}px, ${-oy}px)`
   if (!document.body.dataset.bg) {
@@ -173,12 +174,15 @@ function makeSubs(lines) {
 
 // Barra de progresso fina por cima da zona das legendas do Instagram: mostra
 // que o vídeo é curto e segura até ao fim.
+// Chamar depois de camera(t), para saber o zoom deste frame.
 function makeProgress(tEnd) {
   let ov = document.getElementById('overlay')
   if (!ov) { ov = document.createElement('div'); ov.id = 'overlay'; document.body.appendChild(ov) }
   const bar = document.createElement('div'); bar.className = 'progress'; bar.innerHTML = '<i></i>'; ov.appendChild(bar)
   return (t) => {
     bar.style.display = t < tEnd ? 'block' : 'none'
+    // Nos zooms fortes da câmara o título sobe até à barra: ela some por instantes.
+    bar.style.opacity = clamp((1.04 - (window.__zoom || 1)) / 0.03)
     bar.firstChild.style.width = `${Math.min(100, (t / tEnd) * 100)}%`
   }
 }

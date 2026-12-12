@@ -35,7 +35,7 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 .sub b { color: #FFD23F; font-weight: 900; }
 #end .share { font-size: 42px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); padding: 18px 30px; border-radius: 22px; }
 /* Barra de progresso e pausa (reel-kit.js: makeProgress, withPauses). */
-.progress { position: absolute; left: 70px; right: 70px; top: 276px; height: 12px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; display: none; }
+.progress { position: absolute; left: 70px; right: 70px; top: 240px; height: 12px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; display: none; }
 .progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: #FFD23F; }
 .pause { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
   background: rgba(8,8,16,.62); padding: 0 70px 260px; text-align: center; }

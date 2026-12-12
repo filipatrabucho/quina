@@ -137,10 +137,10 @@ function render(t) {
   $('pilltext').textContent = t >= T_WIN ? 'O Pedro acertou!' : 'Desenha e Adivinha · com amigos'
   confetti(t - T_WIN)
 
-  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
+  progress(t)
   outro(t, T_END, ['logo', 'hook', 'pill', 'canvas', 'chat'])
 }
 

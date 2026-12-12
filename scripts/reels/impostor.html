@@ -169,10 +169,10 @@ function render(t) {
   $('v1').style.transform = `scale(${t < T_V1 ? 1.4 : lerp(1.4, 1, back((t - T_V1) / 0.3))})`
   $('v2').style.opacity = ease((t - T_V2) / 0.3)
 
-  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
+  progress(t)
   outro(t, T_END, ['logo', 'hook', 'pill', 'players', 'verdict', 'stars'])
 }
 

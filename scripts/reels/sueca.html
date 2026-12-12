@@ -139,10 +139,10 @@ function render(t) {
   $('win').style.transform = `scale(${back((t - T_WIN) / 0.35)}) rotate(-4deg)`
   confetti(t - T_WIN)
 
-  progress(t)
   subs(t)
   memes(t)
   camera(t, hits)
+  progress(t)
   outro(t, T_END, ['logo', 'hook', 'pill', 'scores', 'table', 'win'])
 }
 
