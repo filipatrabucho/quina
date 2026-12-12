@@ -111,19 +111,55 @@ function camera(t, hits) {
 const SAFE = 0.86
 
 // Legendas das falas (muita gente vê sem som), logo abaixo do gancho, onde o
-// olhar já está. Enquanto há legenda, a etiqueta (pill) esconde-se.
+// olhar já está. Como nas legendas dos criadores: blocos de 2 a 4 palavras que
+// vão mudando ao ritmo da fala, letra grossa com contorno preto e as palavras
+// de `hl` a amarelo. Enquanto há legenda, a etiqueta (pill) esconde-se.
+const WEAK = new Set('a o e é as os um uma de do da dos das em no na nos nas ao à com por que se me eu tu'.split(' '))
+const norm = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+function subChunks(text) {
+  const words = text.split(/\s+/).filter(Boolean)
+  const out = []
+  let cur = []
+  for (const w of words) {
+    cur.push(w)
+    // Não acaba um bloco numa palavra pequena ("a", "de", "o"…): lê-se mal.
+    const weak = WEAK.has(norm(w))
+    if ((cur.length >= 3 && !weak) || cur.length >= 5 || /[.!?…]$/.test(w) || (/,$/.test(w) && cur.length >= 2)) { out.push(cur); cur = [] }
+  }
+  if (cur.length) out.push(cur)
+  // Uma palavra sozinha no fim junta-se ao bloco anterior, se ele não acabou a frase.
+  const a = out[out.length - 2], b = out[out.length - 1]
+  if (a && b.length === 1 && a.length < 4 && !/[.!?…,]$/.test(a[a.length - 1])) { a.push(...b); out.pop() }
+  return out
+}
+const esc = (w) => w.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
 function makeSubs(lines) {
   let ov = document.getElementById('overlay')
   if (!ov) { ov = document.createElement('div'); ov.id = 'overlay'; document.body.appendChild(ov) }
   const el = document.createElement('div'); el.className = 'sub'; ov.appendChild(el)
-  const shown = lines.filter((l) => l.sub !== false)
+  const shown = lines.filter((l) => l.sub !== false).map((l) => {
+    const hl = new Set((l.hl || []).map(norm))
+    return { ...l, chunks: subChunks(l.text).map((ws) => ({ html: ws.map((w) => hl.has(norm(w)) ? `<b>${esc(w)}</b>` : esc(w)).join(' '), len: ws.join(' ').length })) }
+  })
+  let last = ''
   return (t) => {
     const l = shown.find((x) => t >= x.at && t < x.at + vdur(x.id, 1.2) + 0.3)
     const pill = document.getElementById('pill')
-    if (!l) { el.style.display = 'none'; return }
+    if (!l) { el.style.display = 'none'; last = ''; return }
     if (pill) pill.style.opacity = 0
+    // Cada bloco fica no ecrã o tempo proporcional ao seu tamanho na fala.
+    const total = l.chunks.reduce((a, c) => a + c.len, 0)
+    const dur = vdur(l.id, 1.2)
+    let acc = 0, idx = l.chunks.length - 1, start = l.at
+    for (let i = 0; i < l.chunks.length; i++) {
+      const end = l.at + dur * (acc + l.chunks[i].len) / total
+      if (t < end) { idx = i; start = l.at + dur * acc / total; break }
+      acc += l.chunks[i].len
+    }
+    if (idx === l.chunks.length - 1) start = l.at + dur * (total - l.chunks[idx].len) / total
+    const key = l.id + ':' + idx
+    if (key !== last) { el.innerHTML = l.chunks[idx].html; last = key }
     el.style.display = 'block'
-    el.textContent = l.text
-    el.style.transform = `translateX(-50%) scale(${0.85 + 0.15 * back((t - l.at) / 0.18)})`
+    el.style.transform = `translateX(-50%) scale(${0.8 + 0.2 * back((t - start) / 0.14)})`
   }
 }

@@ -66,13 +66,13 @@ const T_END = T_WIN + Math.max(2.2, vdur('avo', 1.6) + 1.2), DURATION = T_END + 
 
 const voice = [
   { id: 'gancho', who: 'narrador', at: 0.15, max: 1.6, text: 'A última vaza decide tudo.' },
-  { id: 'eles1', who: 'eles1', at: PLAYS[0].at + 0.25, max: 1.0, text: 'Ás de copas.' },
-  { id: 'parceiro', who: 'parceiro', at: PLAYS[1].at + 0.25, max: 0.9, text: 'Rei!' },
-  { id: 'eles2', who: 'eles2', at: PLAYS[2].at + 0.25, max: 1.3, text: 'Dama. Esta já é nossa!' },
-  { id: 'tu1', who: 'narrador', at: T_SAY, max: 1.3, text: 'Só me resta trunfo…' },
-  { id: 'tu2', who: 'narrador', at: PLAYS[3].at + 0.25, max: 1.4, text: 'Corto com o dois!' },
-  { id: 'ganhamos', who: 'parceiro', at: T_WIN, max: 1.0, text: 'Ganhámos!' },
-  { id: 'avo', who: 'eles2', at: T_WIN + 1.1, max: 1.8, text: 'Isto não pode ser…' },
+  { id: 'eles1', who: 'eles1', at: PLAYS[0].at + 0.25, max: 1.0, hl: ['Ás'], text: 'Ás de copas.' },
+  { id: 'parceiro', who: 'parceiro', at: PLAYS[1].at + 0.25, max: 0.9, hl: ['Rei'], text: 'Rei!' },
+  { id: 'eles2', who: 'eles2', at: PLAYS[2].at + 0.25, max: 1.3, hl: ['Dama', 'nossa'], text: 'Dama. Esta já é nossa!' },
+  { id: 'tu1', who: 'narrador', at: T_SAY, max: 1.3, hl: ['trunfo'], text: 'Só me resta trunfo…' },
+  { id: 'tu2', who: 'narrador', at: PLAYS[3].at + 0.25, max: 1.4, hl: ['dois'], text: 'Corto com o dois!' },
+  { id: 'ganhamos', who: 'parceiro', at: T_WIN, max: 1.0, hl: ['Ganhámos'], text: 'Ganhámos!' },
+  { id: 'avo', who: 'eles2', at: T_WIN + 1.1, max: 1.8, hl: ['não'], text: 'Isto não pode ser…' },
   { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, eles1: { gender: 'M', n: 1 }, parceiro: { gender: 'M', n: 2 }, eles2: { gender: 'F', n: 0 } }

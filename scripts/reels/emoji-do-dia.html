@@ -60,10 +60,10 @@ const T_END = T_ASK + Math.max(2.0, vdur('r3', 1.8) + 0.5), DURATION = T_END + M
 
 const voice = [
   { id: 'gancho', who: 'narrador', at: 0.15, max: 2.0, text: 'Consegues adivinhar estes três filmes?' },
-  { id: 'r1', who: 'ana', at: starts[0] + T_TIMER + TIMER, max: 1.0, text: 'Titanic, claro!' },
-  { id: 'r2', who: 'ana', at: starts[1] + T_TIMER + TIMER, max: 1.3, text: 'O Rei Leão! Ai, que eu choro.' },
-  { id: 'p3', who: 'narrador', at: starts[2] + 0.3, max: 1.0, text: 'E este?' },
-  { id: 'r3', who: 'narrador', at: T_ASK, max: 2.0, text: 'Sabes? Responde nos comentários!' },
+  { id: 'r1', who: 'ana', at: starts[0] + T_TIMER + TIMER, max: 1.0, hl: ['Titanic'], text: 'Titanic, claro!' },
+  { id: 'r2', who: 'ana', at: starts[1] + T_TIMER + TIMER, max: 1.3, hl: ['Rei', 'Leão'], text: 'O Rei Leão! Ai, que eu choro.' },
+  { id: 'p3', who: 'narrador', at: starts[2] + 0.3, max: 1.0, hl: ['este'], text: 'E este?' },
+  { id: 'r3', who: 'narrador', at: T_ASK, max: 2.0, hl: ['comentários'], text: 'Sabes? Responde nos comentários!' },
   { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 } }

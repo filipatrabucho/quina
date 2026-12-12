@@ -75,12 +75,12 @@ const T_END = T_V2 + 2.9, DURATION = T_END + Math.max(2.8, vdur('fim', 2.2) + 0.
 
 const voice = [
   { id: 'gancho', who: 'narrador', at: 0.2, max: 2.0, text: 'Quem é o impostor?' },
-  { id: 'alarme', who: 'narrador', at: T_ALARM + 0.05, max: 1.15, text: 'Reunião de emergência!' },
-  { id: 'ana', who: 'ana', at: MSG_AT[0], max: 1.4, text: 'Eu estava na cozinha.' },
-  { id: 'tiago', who: 'tiago', at: MSG_AT[1], max: 2.2, text: 'Eu vi o Zé a sair das comunicações!' },
-  { id: 'ze', who: 'ze', at: MSG_AT[2], max: 2.0, text: 'Eu?! Eu estava a fazer tarefas, pá!' },
-  { id: 'fora', who: 'tiago', at: T_VOTE, max: 1.4, text: 'Fora com o Zé!' },
-  { id: 'veredicto', who: 'narrador', at: T_V1, max: 2.2, text: 'Pois… o Zé não era o impostor.' },
+  { id: 'alarme', who: 'narrador', at: T_ALARM + 0.05, max: 1.15, hl: ['emergência!'], text: 'Reunião de emergência!' },
+  { id: 'ana', who: 'ana', at: MSG_AT[0], max: 1.4, hl: ['cozinha'], text: 'Eu estava na cozinha.' },
+  { id: 'tiago', who: 'tiago', at: MSG_AT[1], max: 2.2, hl: ['Zé', 'comunicações'], text: 'Eu vi o Zé a sair das comunicações!' },
+  { id: 'ze', who: 'ze', at: MSG_AT[2], max: 2.0, hl: ['tarefas'], text: 'Eu?! Eu estava a fazer tarefas, pá!' },
+  { id: 'fora', who: 'tiago', at: T_VOTE, max: 1.4, hl: ['Zé'], text: 'Fora com o Zé!' },
+  { id: 'veredicto', who: 'narrador', at: T_V1, max: 2.2, hl: ['não', 'impostor'], text: 'Pois… o Zé não era o impostor.' },
   { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Descobres tu? Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 }, tiago: { gender: 'M', n: 1 }, ze: { gender: 'M', n: 2, pitch: 2 } }
