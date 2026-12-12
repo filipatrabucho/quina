@@ -226,7 +226,7 @@ test('texto: revê a legenda; um post aprovado volta a rascunho e os destinos s�
   const d = fakeDb({ marketing_posts: [base] })
   d.patch = async (table, filter, body) => { d.calls.push(['patch', table, filter, body]); return [{ id: 9 }] }
   const r = await handle(d, { action: 'texto', id: 9, caption: 'Depois. tugagames.pt' }, { now: NOW })
-  assert.deepEqual(r, { id: 9, status: 'draft', changed: true })
+  assert.deepEqual(r, { id: 9, post_status: 'draft', changed: true })
   const [post, targets] = d.calls.filter((c) => c[0] === 'patch')
   assert.equal(post[2], 'id=eq.9&lock_version=eq.3')
   assert.equal(post[3].caption, 'Depois. tugagames.pt')
@@ -242,7 +242,7 @@ test('texto: revê a legenda; um post aprovado volta a rascunho e os destinos s�
 test('texto: sem mudanças não escreve; valida; recusa publicados e conflitos', async () => {
   const base = { id: 9, status: 'draft', lock_version: 1, caption: 'Igual. tugagames.pt', hashtags: ['#a', '#b', '#c'], template_key: 'impostor', template_fields: { headline: 'X' }, scheduled_at: '2027-02-17T19:30:00Z' }
   const d = fakeDb({ marketing_posts: [base] })
-  assert.deepEqual(await handle(d, { action: 'texto', id: 9, caption: 'Igual. tugagames.pt' }, { now: NOW }), { id: 9, status: 'draft', changed: false })
+  assert.deepEqual(await handle(d, { action: 'texto', id: 9, caption: 'Igual. tugagames.pt' }, { now: NOW }), { id: 9, post_status: 'draft', changed: false })
   assert.match((await handle(d, { action: 'texto', id: 9, hashtags: ['a'] }, { now: NOW })).error, /hashtags/)
   assert.equal((await handle(d, { action: 'texto', id: 9, caption: 'Novo. tugagames.pt' }, { now: NOW })).status, 409, 'patch sem linhas = alguém mexeu')
   assert.ok(!d.calls.some((c) => c[0] === 'insert'))

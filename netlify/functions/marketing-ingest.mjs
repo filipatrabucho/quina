@@ -227,7 +227,7 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       if (body.hashtags != null) next.hashtags = [...new Set((Array.isArray(body.hashtags) ? body.hashtags : []).map((h) => `#${String(h).replace(/^#+/, '').trim().toLowerCase()}`))]
       const diff = {}
       for (const k of Object.keys(next)) if (JSON.stringify(next[k]) !== JSON.stringify(post[k])) diff[k] = { antes: post[k], depois: next[k] }
-      if (!Object.keys(diff).length) return { id: post.id, status: post.status, changed: false }
+      if (!Object.keys(diff).length) return { id: post.id, post_status: post.status, changed: false }
       const errs = validatePost({ ...post, ...next }, { now })
       if (errs.length) return { error: errs.join(' '), status: 400 }
       const patch = { ...next, lock_version: post.lock_version + 1, updated_at: new Date(now).toISOString() }
@@ -241,7 +241,7 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       if (post.status !== 'draft') await d.patch('marketing_post_targets', `post_id=eq.${post.id}&status=in.(pending,scheduled)`, { status: 'cancelled' })
       await d.insert('marketing_revisions', [{ post_id: post.id, changes: diff }])
       await d.audit('ai_text', post.id, { fields: Object.keys(diff) }, 'ai')
-      return { id: post.id, status: patch.status || post.status, changed: true }
+      return { id: post.id, post_status: patch.status || post.status, changed: true }
     }
 
     case 'reel': {
