@@ -60,6 +60,8 @@ curl -sS -X POST https://tugagames.pt/.netlify/functions/marketing-ingest \
    - Grava: `node scripts/reels/render-reel.cjs scripts/reels/<reel>.html reel.mp4 --logo <logo.png> --cover capa.jpg --tts piper --modelo-voz pt_PT-tugão-medium.onnx` (voz Piper grátis, descarregada de huggingface.co/rhasspy/piper-voices; `pip install piper-tts`). Com a chave do Google no proxy, `--tts google` dá vozes mais naturais. O MP4 tem de ter até 4,2 MB.
    - Na proposta, o post leva `"format":"reel"` (o texto, os títulos e as hashtags são como nos outros). Depois manda o vídeo com `{"action":"reel","id":<id>,"video_base64":"…"}` e a capa com `{"action":"imagem","id":<id>,"image_base64":"…"}`, em pedidos separados.
    - Fora da sessão mensal (o mês já tem proposta), um Reel solto entra com `{"action":"rascunho","posts":[{…, "format":"reel"}]}` (mesmos campos da proposta, data no futuro) e segue o mesmo caminho do vídeo e da capa.
+   - Para rever o texto de um post que ainda não saiu: `{"action":"texto","id":…,"caption":"…","hashtags":[…]}`. Se estava aprovado, volta a rascunho e o admin tem de o aprovar outra vez. A ação `posts` devolve a legenda e as hashtags de cada post.
+   - Legendas (skill `social`): a primeira linha (~125 caracteres) é o gancho e não conta o final do vídeo; acaba numa pergunta a sério ou num "manda a…"; 3 a 5 hashtags; nada de travessões, "Concordas?" ou emojis como marcadores.
    - No passo 7, um Reel tem de ter `has_video: true` e `has_design: true`. Sem vídeo, o painel não deixa aprovar.
 9. **Fecha** com um resumo curto: quantos posts e Reels, avisos, e o link do canvas.
 

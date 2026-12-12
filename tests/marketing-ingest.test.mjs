@@ -184,7 +184,7 @@ test('imagem provisória: JPEG 1080×1080, sem emojis no texto', async () => {
 test('posts: lista os próximos posts com o id e se já têm design', async () => {
   const d = fakeDb({ marketing_posts: [{ id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', template_fields: { variant: 'FB-Discord', headline: 'x' }, image_source: 'template' }] })
   const r = await handle(d, { action: 'posts' }, { now: NOW })
-  assert.deepEqual(r.posts[0], { id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', variant: 'FB-Discord', headline: 'x', design_url: null, has_design: false, format: 'image', has_video: false })
+  assert.deepEqual(r.posts[0], { id: 3, status: 'approved', scheduled_at: '2027-02-16T18:30:00Z', template_key: 'discord', variant: 'FB-Discord', headline: 'x', design_url: null, has_design: false, format: 'image', has_video: false, caption: '', hashtags: [] })
   assert.match(d.calls[0][1], /status=in\.\(draft,approved,scheduled\)/)
 })
 
@@ -219,4 +219,33 @@ test('rascunho: posts soltos entram em rascunho, sem lote; data tem de ser no fu
   assert.deepEqual(row.hashtags, ['#tugagames', '#jogos', '#impostor'])
   assert.equal((await handle(d, { action: 'rascunho', posts: [{ ...post, scheduled_at: '2027-02-01T10:00:00Z' }] }, { now: NOW })).status, 400)
   assert.equal((await handle(d, { action: 'rascunho', posts: [{ ...post, template_key: 'x' }] }, { now: NOW })).status, 400)
+})
+
+test('texto: revê a legenda; um post aprovado volta a rascunho e os destinos são cancelados', async () => {
+  const base = { id: 9, status: 'approved', lock_version: 3, caption: 'Antes. tugagames.pt', hashtags: ['#tugagames', '#impostor', '#jogos'], template_key: 'impostor', template_fields: { headline: 'Quem é?' }, scheduled_at: '2027-02-17T19:30:00Z' }
+  const d = fakeDb({ marketing_posts: [base] })
+  d.patch = async (table, filter, body) => { d.calls.push(['patch', table, filter, body]); return [{ id: 9 }] }
+  const r = await handle(d, { action: 'texto', id: 9, caption: 'Depois. tugagames.pt' }, { now: NOW })
+  assert.deepEqual(r, { id: 9, status: 'draft', changed: true })
+  const [post, targets] = d.calls.filter((c) => c[0] === 'patch')
+  assert.equal(post[2], 'id=eq.9&lock_version=eq.3')
+  assert.equal(post[3].caption, 'Depois. tugagames.pt')
+  assert.equal(post[3].status, 'draft')
+  assert.equal(post[3].approved_by, null)
+  assert.equal(post[3].lock_version, 4)
+  assert.equal(targets[1], 'marketing_post_targets')
+  assert.deepEqual(targets[3], { status: 'cancelled' })
+  const rev = d.calls.find((c) => c[0] === 'insert' && c[1] === 'marketing_revisions')[2][0]
+  assert.deepEqual(Object.keys(rev.changes).sort(), ['caption', 'status'])
+})
+
+test('texto: sem mudanças não escreve; valida; recusa publicados e conflitos', async () => {
+  const base = { id: 9, status: 'draft', lock_version: 1, caption: 'Igual. tugagames.pt', hashtags: ['#a', '#b', '#c'], template_key: 'impostor', template_fields: { headline: 'X' }, scheduled_at: '2027-02-17T19:30:00Z' }
+  const d = fakeDb({ marketing_posts: [base] })
+  assert.deepEqual(await handle(d, { action: 'texto', id: 9, caption: 'Igual. tugagames.pt' }, { now: NOW }), { id: 9, status: 'draft', changed: false })
+  assert.match((await handle(d, { action: 'texto', id: 9, hashtags: ['a'] }, { now: NOW })).error, /hashtags/)
+  assert.equal((await handle(d, { action: 'texto', id: 9, caption: 'Novo. tugagames.pt' }, { now: NOW })).status, 409, 'patch sem linhas = alguém mexeu')
+  assert.ok(!d.calls.some((c) => c[0] === 'insert'))
+  const pub = fakeDb({ marketing_posts: [{ ...base, status: 'published' }] })
+  assert.equal((await handle(pub, { action: 'texto', id: 9, caption: 'x' }, { now: NOW })).status, 400)
 })

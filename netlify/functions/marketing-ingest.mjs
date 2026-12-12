@@ -15,6 +15,8 @@
 //                                                 a capa vai com 'imagem' (pedidos separados, pelo limite de 6 MB)
 //   { action: 'posts' }                        -> os próximos posts, com has_design / has_video
 //   { action: 'rascunho', posts: [...] }       -> posts soltos em rascunho (fora da proposta do mês)
+//   { action: 'texto', id, caption?, hashtags? } -> revê o texto; um post aprovado volta a rascunho
+//                                                 (o admin aprova outra vez no painel)
 import { timingSafeEqual } from 'node:crypto'
 import { db, supabaseEnv } from '../lib/marketing-db.mjs'
 import { buildSlots, specialDates, nextMonth, monthKey, MONTHS } from '../lib/marketing-plan.mjs'
@@ -174,8 +176,8 @@ export async function handle(d, body, { now = Date.now() } = {}) {
     case 'posts': {
       // Os posts que ainda vão sair, para a sessão saber o id de cada um e se
       // já tem o design do Claude Design.
-      const rows = await d.get(`marketing_posts?select=id,status,scheduled_at,template_key,template_fields,image_source,format,video_path&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&order=scheduled_at&limit=120`)
-      return { posts: rows.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, template_key: p.template_key, variant: p.template_fields?.variant || null, headline: p.template_fields?.headline || '', design_url: p.template_fields?.design_url || null, has_design: p.image_source === 'design', format: p.format || 'image', has_video: !!p.video_path })) }
+      const rows = await d.get(`marketing_posts?select=id,status,scheduled_at,template_key,template_fields,image_source,format,video_path,caption,hashtags&deleted_at=is.null&status=in.(draft,approved,scheduled)&scheduled_at=gte.${new Date(now).toISOString()}&order=scheduled_at&limit=120`)
+      return { posts: rows.map((p) => ({ id: p.id, status: p.status, scheduled_at: p.scheduled_at, template_key: p.template_key, variant: p.template_fields?.variant || null, headline: p.template_fields?.headline || '', design_url: p.template_fields?.design_url || null, has_design: p.image_source === 'design', format: p.format || 'image', has_video: !!p.video_path, caption: p.caption ?? '', hashtags: p.hashtags || [] })) }
     }
 
     case 'imagem': {
@@ -210,6 +212,36 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       await d.insert('marketing_revisions', inserted.map((p) => ({ post_id: p.id, changes: { criado: 'post solto do Claude' } })))
       await d.audit('ai_drafts', inserted[0].id, { posts: inserted.map((p) => p.id), problems: problems.length }, 'ai')
       return { posts: inserted.map((p) => p.id), problems }
+    }
+
+    case 'texto': {
+      // Rever a legenda e as hashtags de um post que ainda não saiu. Como no
+      // painel (marketing_post_update): se já estava aprovado, volta a rascunho
+      // e os destinos por publicar são cancelados. Nada sai sem nova aprovação.
+      const rows = await d.get(`marketing_posts?select=*&id=eq.${Number(body.id)}&deleted_at=is.null`)
+      const post = rows[0]
+      if (!post) return { error: 'Post não encontrado.', status: 404 }
+      if (!['draft', 'approved', 'scheduled'].includes(post.status)) return { error: `Este post já não pode ser editado (${post.status}).`, status: 400 }
+      const next = {}
+      if (body.caption != null) next.caption = String(body.caption).trim()
+      if (body.hashtags != null) next.hashtags = [...new Set((Array.isArray(body.hashtags) ? body.hashtags : []).map((h) => `#${String(h).replace(/^#+/, '').trim().toLowerCase()}`))]
+      const diff = {}
+      for (const k of Object.keys(next)) if (JSON.stringify(next[k]) !== JSON.stringify(post[k])) diff[k] = { antes: post[k], depois: next[k] }
+      if (!Object.keys(diff).length) return { id: post.id, status: post.status, changed: false }
+      const errs = validatePost({ ...post, ...next }, { now })
+      if (errs.length) return { error: errs.join(' '), status: 400 }
+      const patch = { ...next, lock_version: post.lock_version + 1, updated_at: new Date(now).toISOString() }
+      if (post.status !== 'draft') {
+        Object.assign(patch, { status: 'draft', approved_by: null, approved_at: null })
+        diff.status = { antes: post.status, depois: 'draft' }
+      }
+      // lock_version no filtro: se alguém mexeu no post entretanto, não escreve por cima.
+      const done = await d.patch('marketing_posts', `id=eq.${post.id}&lock_version=eq.${post.lock_version}`, patch)
+      if (!done.length) return { error: 'O post mudou entretanto; tenta outra vez.', status: 409 }
+      if (post.status !== 'draft') await d.patch('marketing_post_targets', `post_id=eq.${post.id}&status=in.(pending,scheduled)`, { status: 'cancelled' })
+      await d.insert('marketing_revisions', [{ post_id: post.id, changes: diff }])
+      await d.audit('ai_text', post.id, { fields: Object.keys(diff) }, 'ai')
+      return { id: post.id, status: patch.status || post.status, changed: true }
     }
 
     case 'reel': {
