@@ -74,7 +74,7 @@ const voice = [
   { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, rita: { gender: 'F', n: 0 }, duarte: { gender: 'M', n: 1 }, joana: { gender: 'F', n: 1 }, pedro: { gender: 'M', n: 2 } }
-const subs = makeSubs(voice.filter((l) => l.id !== 'fim'))
+const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
 const memes = makeMemes([
   { type: 'sticker', text: 'NEM PERTO 💀', from: GUESSES[1].at + 0.2, to: GUESSES[2].at - 0.1, top: 1180, left: 560, rot: 6 },
   { type: 'react', text: '🤨', from: GUESSES[1].at + 0.1, to: GUESSES[2].at - 0.1, top: 640, left: 120, size: 170 },

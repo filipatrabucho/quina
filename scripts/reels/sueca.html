@@ -76,7 +76,7 @@ const voice = [
   { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, eles1: { gender: 'M', n: 1 }, parceiro: { gender: 'M', n: 2 }, eles2: { gender: 'F', n: 0 } }
-const subs = makeSubs(voice.filter((l) => l.id !== 'fim'))
+const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
 const memes = makeMemes([
   { type: 'meme', text: 'a cara deles:', from: PLAYS[3].at + 0.5, to: T_TAKE, top: 1450, size: 90 },
   { type: 'react', text: '💀', from: PLAYS[3].at + 0.7, to: T_TAKE, top: 1000, left: 760, size: 150 },

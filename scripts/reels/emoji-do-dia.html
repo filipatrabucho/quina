@@ -67,7 +67,7 @@ const voice = [
   { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
 ]
 const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 } }
-const subs = makeSubs(voice.filter((l) => l.id !== 'fim'))
+const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
 const memes = makeMemes([
   { type: 'sticker', text: 'FÁCIL DEMAIS 😎', from: starts[0] + T_TIMER + TIMER + 0.15, to: starts[1] - 0.2, top: 1210, left: 560, rot: -7 },
   { type: 'meme', text: 'quem não chorou aqui? 😭', from: starts[1] + T_TIMER + TIMER + 0.1, to: starts[2] - 0.2, top: 1440, size: 80 },
