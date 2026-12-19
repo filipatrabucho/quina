@@ -108,6 +108,20 @@ export function GameAbout({ game }) {
           {g?.tips?.length > 0 && <ul>{g.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
         </>
       )}
+      {x.sections?.map((sec) => (
+        <div key={sec.h} className="game-about__section">
+          <h3>{sec.h}</h3>
+          {sec.p?.map((t) => <p key={t}>{t}</p>)}
+          {sec.ul && <ul>{sec.ul.map((t) => <li key={t}>{t}</li>)}</ul>}
+          {sec.dl && (
+            <dl className="game-about__terms">
+              {sec.dl.map(([term, def]) => (
+                <div key={term}><dt>{term}</dt><dd>{def}</dd></div>
+              ))}
+            </dl>
+          )}
+        </div>
+      ))}
       {x.trivia?.length > 0 && (
         <>
           <h3>Sabias que…</h3>

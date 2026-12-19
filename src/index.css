@@ -5398,3 +5398,9 @@ html.is-game-fs .follow-pop { display: none !important; }
 .home-malta__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .home-malta__text span { font-size: 0.85rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-malta__go { flex: none; padding: 6px 12px; border-radius: 999px; background: #22C55E; color: #06210F; font-weight: 700; font-size: 0.85rem; }
+
+/* Glossário nas páginas dos jogos (GameAbout). */
+.game-about__terms { margin: 0; display: grid; gap: 10px; }
+.game-about__terms div { display: grid; gap: 2px; }
+.game-about__terms dt { font-weight: 700; }
+.game-about__terms dd { margin: 0; opacity: 0.88; }

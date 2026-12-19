@@ -315,6 +315,9 @@ export const GUIDES = {
       ['Preciso de conta para jogar Bisca?', 'Não para jogar contra os bots. Para jogar online com amigos, ganhar medalhas e aparecer no top precisas de uma conta grátis.'],
       ['Qual é a diferença entre a Bisca e a Sueca?', 'Na Bisca cada um tem só 3 cartas e vai comprando do monte, e enquanto há monte não é preciso assistir. Na Sueca dão-se as 10 cartas logo e é sempre obrigatório assistir.'],
       ['Posso jogar a dois?', 'Sim: um contra um, contra um bot ou contra um amigo. Também dá para 2 contra 2.'],
+      ['Quem fica com a carta de trunfo virada?', 'É a última carta do monte a ser comprada. Num jogo a dois, fica com ela quem perde a última vaza em que ainda há monte.'],
+      ['Até quando posso trocar o 2 de trunfo?', 'Enquanto o monte tiver pelo menos duas cartas. Depois disso, a carta virada já não pode ser trocada.'],
+      ['O que acontece se a mão acabar 60 a 60?', 'É empate: ninguém ganha jogos e passa-se à mão seguinte.'],
     ],
   },
   sueca: {
@@ -338,6 +341,9 @@ export const GUIDES = {
       ['Posso jogar Sueca com só 2 ou 3 amigos?', 'Sim. Os lugares que faltarem ficam com bots, e com 2 pessoas podem escolher jogar na mesma equipa ou um contra o outro.'],
       ['O que é a renúncia?', 'É não assistir ao naipe quando se tem cartas dele. Aqui não acontece: o jogo só te deixa jogar cartas permitidas.'],
       ['O que é um capote e uma bandeira?', 'Capote é fazer 91 ou mais pontos numa mão (vale 2 jogos). Bandeira é fazer os 120 pontos todos (vale 4 jogos e ganha logo a partida).'],
+      ['Quantos trunfos há em cada mão?', 'Dez: todas as cartas do naipe da carta virada. Contá-los ajuda a saber quando o teu trunfo já é o mais alto.'],
+      ['O que acontece se a mão acabar 60 a 60?', 'É empate: nenhuma equipa ganha jogos e passa-se à mão seguinte.'],
+      ['Quem baralha a seguir?', 'O jogador a seguir a quem baralhou na mão anterior.'],
     ],
   },
   poker: {

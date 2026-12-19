@@ -152,11 +152,56 @@ export const GAME_EXTRAS = {
   bisca: {
     strategy: [
       'Enquanto há monte, não és obrigado a assistir: aproveita para jogar cartas sem pontos nas vazas que não queres ganhar. Não jogues um Ás ou um 7 de outro naipe enquanto houver muitos trunfos por sair, porque o adversário pode cortá-lo.',
-      'Ganhar uma vaza também significa comprar primeiro. Perto do fim do monte, quando a carta de trunfo virada é alta, pode valer a pena ganhar uma vaza sem pontos só para a ficares com ela.',
+      'Ganhar uma vaza também significa comprar primeiro, e a carta de trunfo virada é a última a sair. Num jogo a dois, quem perde a última vaza com monte fica com ela: se a virada for um Ás ou um 7, pode valer a pena perder essa vaza de propósito.',
     ],
     trivia: [
       'Em muitas zonas do país chama-se "bisca" (ou "manilha") ao 7, a segunda carta mais forte do jogo, que vale 10 pontos.',
       'A Bisca é parente da Briscola italiana e de outros jogos de vazas com trunfo jogados no sul da Europa há séculos.',
+    ],
+    sections: [
+      {
+        h: 'Como corre uma mão de Bisca',
+        p: [
+          'Cada jogador recebe 3 cartas e o resto do baralho fica no monte, com uma carta virada por baixo: é o trunfo. A dois, ficam 34 cartas no monte e a mão tem 20 vazas; a quatro, ficam 28 e a mão tem 10 vazas.',
+          'Começa o jogador a seguir a quem baralhou. Depois de cada vaza, quem a ganhou compra a primeira carta do monte e os outros compram a seguir, por isso todos voltam a ter 3 cartas. Quando o monte acaba, joga-se o resto das cartas da mão, agora com a obrigação de assistir.',
+        ],
+      },
+      {
+        h: 'As duas fases da mão',
+        p: [
+          'Enquanto há monte, a Bisca é um jogo de paciência. Não és obrigado a assistir, por isso o adversário pode sempre cortar a tua carta com trunfo ou largar uma carta sem valor. Sair com um Ás de um naipe que não é trunfo é arriscado: se o outro tiver um trunfo baixo, leva-te 11 pontos de graça. Nesta fase, joga cartas sem pontos nas vazas que não te interessam e guarda os trunfos para apanhar Ases e Setes.',
+          'Quando o monte acaba, o jogo muda: passa a ser obrigatório assistir, e é aqui que se ganham muitas mãos. Num jogo a dois, quem foi decorando as cartas que saíram sabe exatamente as 3 cartas que o adversário tem na mão. Com essa informação, dá para escolher a ordem certa das últimas vazas e não deixar pontos para trás.',
+        ],
+      },
+      {
+        h: 'Palavras que se ouvem à mesa',
+        dl: [
+          ['Monte', 'As cartas que sobram depois de dar 3 a cada um. Compra-se uma carta do monte depois de cada vaza.'],
+          ['Trunfo', 'O naipe da carta virada por baixo do monte. Qualquer trunfo ganha a qualquer carta de outro naipe.'],
+          ['Vaza', 'As cartas jogadas numa volta. Fica para quem jogou a carta mais forte.'],
+          ['Assistir', 'Jogar uma carta do naipe que saiu. Na Bisca só é obrigatório depois de o monte acabar.'],
+          ['Cortar', 'Ganhar uma vaza de outro naipe com um trunfo.'],
+          ['Trocar o 2', 'Quem tem o 2 de trunfo pode trocá-lo pela carta de trunfo virada, enquanto o monte tiver pelo menos duas cartas.'],
+          ['Bisca ou manilha', 'O nome que em muitas zonas se dá ao 7, a segunda carta mais forte de cada naipe.'],
+          ['Capote e bandeira', 'Capote é fazer 91 ou mais pontos numa mão (2 jogos). Bandeira é fazer os 120 (4 jogos).'],
+        ],
+      },
+      {
+        h: 'Erros comuns de quem está a começar',
+        ul: [
+          'Gastar um trunfo para ganhar uma vaza sem pontos. Um trunfo vale mais quando apanha um Ás ou um 7.',
+          'Sair com Ases e Setes enquanto há monte, quando o adversário ainda pode cortar.',
+          'Esquecer de trocar o 2 de trunfo quando a carta virada é alta. Só dá enquanto o monte tiver pelo menos duas cartas.',
+          'Não contar os trunfos que já saíram. São 10 em cada mão: se já viste 8, os outros 2 estão contigo, com o adversário ou no monte.',
+          'Deixar a última fase ao acaso. Quando o monte acaba, pensa antes de cada carta: é aí que a mão se decide.',
+        ],
+      },
+      {
+        h: 'Jogar Bisca online no Tuga Games',
+        p: [
+          'Aqui jogas a Bisca de 3 contra um bot ou contra um amigo, ou 2 contra 2 numa mesa online. Os lugares vazios ficam com bots, e não precisas de conta para jogar contra eles. O jogo só deixa jogar cartas permitidas, por isso não há enganos ao assistir, e mostra a carta virada e quantas cartas restam no monte. Se a mão acabar 60 a 60, é empate e ninguém ganha jogos.',
+        ],
+      },
     ],
   },
   sueca: {
@@ -167,6 +212,52 @@ export const GAME_EXTRAS = {
     trivia: [
       'Na Sueca o baralho de 40 cartas é distribuído por inteiro, 10 a cada jogador, por isso é possível saber exatamente que cartas faltam sair.',
       'Os pontos somam sempre 120: cada naipe vale 30 (Ás 11, 7 10, Rei 4, Valete 3 e Dama 2).',
+    ],
+    sections: [
+      {
+        h: 'Como corre uma mão de Sueca',
+        p: [
+          'Quem baralha dá 10 cartas a cada jogador, a começar pelo seguinte, e a sua última carta fica virada para cima: o naipe dessa carta é o trunfo da mão. Começa o jogador a seguir a quem baralhou, e cada um joga uma carta à vez. Quem ganha a vaza leva as quatro cartas e sai na vaza seguinte.',
+          'Uma mão tem sempre 10 vazas. No fim, cada equipa soma os pontos das cartas que apanhou. Na mão seguinte baralha o jogador a seguir, e assim até uma equipa chegar aos 4 jogos.',
+        ],
+      },
+      {
+        h: 'Contar pontos sem te enganares',
+        p: [
+          'Cada naipe vale 30 pontos: Ás 11, 7 10, Rei 4, Valete 3 e Dama 2. As outras cartas não valem nada. Em cada naipe, o Ás e o 7 juntos valem 21, e os quatro pares de Ás e 7 valem 84 dos 120 pontos da mão.',
+          'Por isso, para saber depressa se ganhaste, conta primeiro os Ases e os Setes. Três Ases e três Setes já dão 63 pontos: a mão está ganha, faça o resto o que fizer. E se a outra equipa não apanhou nenhum Ás nem nenhum 7, tem no máximo 36 pontos.',
+        ],
+      },
+      {
+        h: 'Palavras que se ouvem à mesa',
+        dl: [
+          ['Vaza', 'As quatro cartas jogadas numa volta. Fica para quem jogou a carta mais forte.'],
+          ['Trunfo', 'O naipe da carta virada. Qualquer trunfo ganha a qualquer carta de outro naipe. Há 10 trunfos em cada mão.'],
+          ['Assistir', 'Jogar uma carta do naipe que saiu. Na Sueca é sempre obrigatório quando se tem.'],
+          ['Cortar', 'Jogar trunfo numa vaza de outro naipe, porque não se tem esse naipe.'],
+          ['Baldar', 'Largar uma carta de outro naipe, sem ser trunfo, quando não se tem o naipe que saiu.'],
+          ['Carregar', 'Jogar uma carta com muitos pontos, como o Ás ou o 7, numa vaza que a tua equipa vai ganhar.'],
+          ['Puxar trunfo', 'Sair com trunfo para obrigar os adversários a gastarem os deles.'],
+          ['Renúncia', 'Não assistir quando se tem cartas do naipe que saiu. Numa mesa a sério é uma falta grave.'],
+          ['Capote e bandeira', 'Capote é fazer 91 ou mais pontos numa mão (2 jogos). Bandeira é fazer os 120 (4 jogos).'],
+        ],
+      },
+      {
+        h: 'Erros comuns de quem está a começar',
+        ul: [
+          'Guardar os Ases para o fim. Quanto mais a mão avança, maior é a hipótese de alguém já não ter esse naipe e cortar. Nas primeiras vazas, quase todos ainda têm cartas de cada naipe e o Ás está mais seguro.',
+          'Cortar com um trunfo alto quando um baixo chegava. Se és o último a jogar e ninguém cortou, o trunfo mais baixo ganha a vaza na mesma.',
+          'Largar pontos numa vaza que é dos adversários. Se tens de assistir e a vaza está perdida, joga a carta mais baixa desse naipe.',
+          'Esquecer o que o parceiro já mostrou. Se ele cortou uma vaza de copas, não tem copas: sair a copas pode dar-lhe outra vaza.',
+          'Não contar os trunfos. São 10 em cada mão. Se já saíram 7 e tens 3, os trunfos que restam são todos teus.',
+        ],
+      },
+      {
+        h: 'Jogar Sueca online no Tuga Games',
+        p: [
+          'Aqui jogas Sueca contra bots, sem precisar de conta, ou crias uma mesa e mandas o link aos amigos: os lugares que faltarem ficam com bots, por isso dá para jogar com 2 ou 3 pessoas. O jogo só deixa jogar cartas permitidas, por isso não há renúncias, e mostra sempre o trunfo da mão. Se a mão acabar 60 a 60, é empate e ninguém ganha jogos.',
+        ],
+      },
     ],
   },
   poker: {
