@@ -80,10 +80,7 @@ function TopPlayers({ game }) {
 }
 
 // Top 3 do jogo, centrado por baixo do jogo.
-// Jogos sem vencedores (o Ranking às Cegas é gosto pessoal): sem top.
-const NO_TOP = ['cegas']
 export function GameTop({ game }) {
-  if (NO_TOP.includes(game.key)) return null
   return (
     <section className="game-topbox" aria-label={`Top 3 em ${game.title}`} data-testid="game-topbox">
       <h2>🏆 Top 3 em {game.title}</h2>

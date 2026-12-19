@@ -36,7 +36,6 @@ const EXTRA = {
 
 // Títulos com o que as pessoas escrevem no Google (sem o nome do site, que vem a seguir).
 const GAME_SEO = {
-  cegas: ['Ranking às Cegas: o desafio diário das redes sociais', 'Todos os dias um tema português e 5 coisas que aparecem uma a uma: põe-nas do 1.º ao 5.º sem saber o que vem a seguir. Grátis, sem conta, e partilha o teu ranking com os amigos.'],
   emojidia: ['Emoji do Dia: desafio diário de adivinhar filmes pelos emojis', 'Todos os dias, 5 filmes, séries e jogos escondidos em emojis, os mesmos para toda a gente. Joga grátis, sem conta, e partilha o teu resultado com os amigos.'],
   bisca: ['Bisca online grátis: jogo de cartas português', 'Joga Bisca online grátis em português: 3 cartas, trunfo virado e troca do 2. Um contra um ou 2 contra 2, contra bots (sem conta) ou com amigos.'],
   spider: ['Spider Solitário online grátis (1, 2 ou 4 naipes)', 'Joga Spider Solitário online grátis em português: 1, 2 ou 4 naipes, desfazer ilimitado e o jogo fica guardado. No computador ou no telemóvel, sem instalar nada.'],

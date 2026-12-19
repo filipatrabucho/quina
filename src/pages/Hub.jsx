@@ -105,7 +105,7 @@ function DailyChallenges({ games }) {
     setDone(todayResult())
     dailyPlayers('emojidia').then(setPlayers)
   }, [])
-  const others = ['cegas', 'palavras', 'fiada'].map((k) => games.find((g) => g.key === k)).filter(Boolean)
+  const others = ['palavras', 'fiada'].map((k) => games.find((g) => g.key === k)).filter(Boolean)
   return (
     <section className="aside-card" aria-label="Desafios de hoje">
       <div className="aside-card__head">
@@ -125,7 +125,7 @@ function DailyChallenges({ games }) {
           <GameIcon game={g.key} size={40} />
           <span className="daily-row__text">
             <b>{g.title}</b>
-            <small>{g.key === 'palavras' ? '6 tentativas' : g.key === 'cegas' ? 'O desafio das redes' : 'Desafio do dia'}</small>
+            <small>{g.key === 'palavras' ? '6 tentativas' : 'Desafio do dia'}</small>
           </span>
           <span className="daily-row__cta">Jogar</span>
         </Link>

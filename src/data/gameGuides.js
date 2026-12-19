@@ -146,22 +146,6 @@ export const GUIDES = {
     tips: ['Guarda os coringas para o fim.', 'Fica atento a quem tem só uma carta e usa as cartas especiais nesse jogador.'],
     faq: [['Posso jogar sozinho?', 'Sim, contra 1 a 3 bots.']],
   },
-  cegas: {
-    intro:
-      'O Ranking às Cegas é o desafio "blind ranking" que anda pelo TikTok e pelo Instagram, agora em versão diária e portuguesa. Todos os dias há um tema (petiscos, doces, cidades, jogos de cartas…) e 5 coisas que aparecem uma de cada vez. Tens de pôr cada uma num lugar, do 1.º ao 5.º, sem saber o que vem a seguir. É o mesmo tema para toda a gente, por isso dá para comparar com os amigos.',
-    rules: [
-      'Aparece uma coisa de cada vez. Escolhe o lugar dela, do 1.º (a melhor) ao 5.º (a pior).',
-      'Não sabes o que vem a seguir, e um lugar ocupado não se pode trocar.',
-      'Quando os 5 lugares estiverem cheios, vês o teu ranking e podes partilhá-lo.',
-      'Não há respostas certas: o que conta é o teu gosto. A graça está em comparar com os outros.',
-      'O tema muda à meia-noite (hora de Portugal).',
-    ],
-    tips: ['Não gastes o 1.º lugar logo na primeira coisa: pode vir uma melhor.', 'Guarda o 5.º para algo de que não gostes mesmo.', 'Partilha no grupo e vê quem tem o pior gosto 😄.'],
-    faq: [
-      ['Preciso de conta?', 'Não. Joga grátis, sem conta.'],
-      ['Há uma resposta certa?', 'Não. Cada um ordena como quer; o desafio é decidir sem saber o que vem a seguir.'],
-    ],
-  },
   emojidia: {
     intro:
       'O Emoji do Dia é um desafio diário, como o Wordle: todos os dias há 5 filmes, séries, jogos ou personagens escondidos em emojis, e são os mesmos para toda a gente. Joga grátis, sem conta, compara o resultado com os teus amigos e volta amanhã para um desafio novo.',
