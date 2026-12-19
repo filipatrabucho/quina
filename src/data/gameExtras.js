@@ -120,6 +120,45 @@ export const GAME_EXTRAS = {
     trivia: [
       'Os jogos de desenhar para os outros adivinharem tornaram-se um clássico de tabuleiro nos anos 80 e passaram depois para a televisão e para a internet.',
     ],
+    sections: [
+      {
+        h: 'Como corre uma partida',
+        p: [
+          'Numa sala jogam de 2 a 10 pessoas. Em cada ronda todos desenham uma vez, e a partida tem 2 ou 3 rondas, à escolha de quem cria a sala. Quem desenha tem 15 segundos para escolher uma de três palavras, uma fácil, uma média e uma difícil, e depois 60, 80 ou 100 segundos para desenhar. Há mais de 250 palavras portuguesas no jogo, do dia a dia, da comida, dos desportos e de expressões como "hora de ponta".',
+          'Enquanto um desenha, os outros escrevem palpites na conversa. Os acentos e as maiúsculas não contam, e se o palpite estiver quase certo o jogo avisa só quem o escreveu. A meio do tempo aparece uma letra de ajuda, e outra perto do fim. A vez acaba quando todos acertam ou quando o tempo acaba.',
+        ],
+      },
+      {
+        h: 'Como se ganham pontos',
+        p: [
+          'Quem acerta ganha entre 50 e 300 pontos: quanto mais tempo faltar, mais pontos. O primeiro a acertar ganha mais 50. Quem desenha ganha 40 pontos por cada pessoa que acerta, por isso um desenho claro vale mais do que um desenho bonito. No fim das rondas ganha quem tiver mais pontos.',
+        ],
+      },
+      {
+        h: 'Dicas para desenhar melhor',
+        ul: [
+          'Desenha primeiro a forma geral e o sítio onde as coisas estão. Uma onda e um sol dizem "praia" em dois segundos.',
+          'Para palavras compostas, desenha cada parte. Para "hora de ponta", um relógio e uma fila de carros.',
+          'Escolhe a palavra fácil quando a sala é grande: mais gente a acertar dá-te mais pontos do que uma palavra difícil que ninguém adivinha.',
+          'Usa setas e círculos para apontar o que interessa. Letras e números é que não valem.',
+          'Se ninguém está a acertar, recomeça com outra ideia em vez de acrescentar pormenores ao mesmo desenho.',
+        ],
+      },
+      {
+        h: 'Dicas para adivinhar',
+        ul: [
+          'Escreve logo o que vês, mesmo que pareça óbvio. Acertar no início vale até 300 pontos; perto do fim, só 50.',
+          'Lê os palpites dos outros: um "quase" que o jogo te deu a ti não aparece aos outros, mas os palpites errados deles ajudam-te a eliminar ideias.',
+          'Quando aparecer a letra de ajuda, conta o número de letras e pensa em palavras com esse tamanho.',
+        ],
+      },
+      {
+        h: 'Jogar com amigos no Discord',
+        p: [
+          'O Desenha e Adivinha foi pensado para jogar numa chamada. Quem cria a sala manda o link no chat e cada um entra no seu telemóvel ou computador, onde desenha com o dedo ou com o rato. Sem conta, há o modo Num só ecrã: uma pessoa partilha o ecrã na chamada, desenha, e os outros dizem os palpites em voz alta. Na chamada só há uma regra de ouro: quem desenha não pode dar pistas a falar.',
+        ],
+      },
+    ],
   },
   bombapalavras: {
     strategy: [
@@ -138,6 +177,52 @@ export const GAME_EXTRAS = {
     trivia: [
       'Os jogos de dedução social nasceram em 1986, com o jogo "Máfia", criado por Dimitry Davidoff na Universidade de Moscovo. Mais tarde ficou conhecido também como "Lobisomem".',
     ],
+    sections: [
+      {
+        h: 'O mapa da nave',
+        p: [
+          'A nave tem nove salas: Cozinha, Refeitório, Comunicações, Enfermaria, Escritório, Armazém, Máquinas, Ponte de comando e Laboratório. O botão de emergência fica no Refeitório, onde todos começam. Há 12 sítios com tarefas, e cada tripulante recebe 5, por isso ninguém tem exatamente as mesmas.',
+          'Os impostores podem usar as condutas de ar, que ligam três salas de cada vez: Cozinha, Enfermaria e Máquinas; Comunicações, Armazém e Laboratório; e Refeitório, Escritório e Ponte de comando. Se alguém aparece numa destas salas sem ter passado pelo corredor, é suspeito.',
+        ],
+      },
+      {
+        h: 'Como correr uma boa reunião',
+        ul: [
+          'Primeiro quem reportou: onde estava o corpo e quem estava perto.',
+          'Depois cada um diz onde estava e quem viu. Factos curtos, sem acusar ainda.',
+          'Procurem contradições: duas pessoas que dizem ter estado juntas mas não se viram, ou alguém numa sala ligada por conduta ao sítio do corpo.',
+          'Só então se fala em suspeitos. Na dúvida, saltem o voto: expulsar um inocente deixa a tripulação mais pequena e ajuda o impostor.',
+        ],
+      },
+      {
+        h: 'Palavras do jogo',
+        dl: [
+          ['Tripulante', 'Quem faz tarefas e tenta descobrir os impostores. É a maioria.'],
+          ['Impostor', 'Finge fazer tarefas e elimina tripulantes. Há 1, ou 2 a partir de 8 jogadores.'],
+          ['Reportar', 'Avisar que se encontrou um corpo. Abre logo uma reunião.'],
+          ['Reunião de emergência', 'Cada jogador pode carregar uma vez no botão do Refeitório para chamar todos.'],
+          ['Saltar o voto', 'Não votar em ninguém. Em caso de empate, ninguém é expulso.'],
+          ['Conduta', 'Passagem secreta que só os impostores podem usar.'],
+          ['Fantasma', 'Quem foi eliminado. Os tripulantes fantasmas ainda podem fazer tarefas.'],
+        ],
+      },
+      {
+        h: 'Erros comuns',
+        ul: [
+          'Como tripulante, andar sempre sozinho. Ver pouco à volta é o ponto fraco da tripulação.',
+          'Votar no primeiro que é acusado. Quem acusa depressa também pode ser o impostor.',
+          'Esquecer as tarefas. Se a barra encher, a tripulação ganha sem precisar de descobrir ninguém.',
+          'Como impostor, eliminar logo a seguir ao tempo de espera acabar, sempre no mesmo sítio. Os padrões dão nas vistas.',
+          'Como impostor, ficar calado nas reuniões. Quem não diz onde estava torna-se suspeito.',
+        ],
+      },
+      {
+        h: 'Jogar com amigos',
+        p: [
+          'O Impostor joga-se de 4 a 10, e se faltarem pessoas a sala completa-se com bots. O ideal é jogar numa chamada de Discord ou de WhatsApp: falam na chamada durante as reuniões e votam no jogo. Quem cria a sala escolhe o tempo de espera entre eliminações, de 10 a 30 segundos, e o tempo das reuniões, de 30 a 90 segundos. Para experimentar sozinho, joga contra bots, sem conta.',
+        ],
+      },
+    ],
   },
   domino: {
     strategy: [
@@ -147,6 +232,56 @@ export const GAME_EXTRAS = {
     trivia: [
       'O dominó tem origem na China e chegou à Europa no século XVIII, através de Itália.',
       'Um jogo de duplo seis tem 28 pedras: todas as combinações possíveis dos números de 0 a 6.',
+    ],
+    sections: [
+      {
+        h: 'Como corre uma mão de Dominó',
+        p: [
+          'O jogo tem 28 pedras, com todas as combinações dos números de 0 a 6. Cada jogador recebe 7. A dois, ficam 14 pedras no monte; a três, ficam 7; a quatro, não sobra nenhuma e joga-se em equipas de dois, com o parceiro sentado à frente.',
+          'Na primeira mão começa quem tem o duplo mais alto, e tem de o jogar. Depois, cada um encosta uma pedra a uma das pontas da corrente, com o número igual. Quem não tem pedra que sirva compra do monte até poder jogar, ou passa a vez se já não houver monte. A mão acaba quando alguém fica sem pedras ou quando ninguém consegue jogar.',
+        ],
+      },
+      {
+        h: 'As contas que ajudam a ganhar',
+        p: [
+          'Cada número aparece em 7 pedras, contando o duplo. Por isso, se já estão na mesa seis pedras com o 4, só falta uma: se a tiveres, sabes que ninguém mais pode jogar no 4. É assim que se fecha o jogo de propósito.',
+          'As 28 pedras somam 168 pintas. Quem faz dominó soma as pintas que ficaram nas mãos dos adversários. No jogo fechado ganha o lado com menos pintas na mão, e soma as dos outros; se houver empate, ninguém marca. Por isso as pedras pesadas, como o 6-6 ou o 6-5, são um risco: se o jogo fechar, contam contra ti.',
+        ],
+      },
+      {
+        h: 'Palavras que se ouvem à mesa',
+        dl: [
+          ['Pedra', 'Cada peça do dominó, com dois números de 0 a 6.'],
+          ['Duplo', 'Uma pedra com o mesmo número dos dois lados, como o 3-3.'],
+          ['Pontas', 'Os dois extremos da corrente, onde se pode encostar a pedra seguinte.'],
+          ['Monte', 'As pedras que sobram depois de dar 7 a cada um, quando se joga a dois ou a três.'],
+          ['Passar', 'Ficar sem jogar porque nenhuma pedra serve e já não há monte.'],
+          ['Dominó', 'Ficar sem pedras na mão. Quem o faz ganha a mão.'],
+          ['Jogo fechado', 'Quando ninguém consegue jogar. Ganha quem tiver menos pintas na mão.'],
+        ],
+      },
+      {
+        h: 'Jogar a quatro, em equipas',
+        p: [
+          'A quatro não há monte, por isso cada passe diz muito: quem passa não tem nenhum dos números das pontas. Repara também no que o teu parceiro joga. Se ele abriu um número, é provável que tenha mais pedras desse número, e vale a pena deixá-lo nas pontas em vez de o fechares. Quando um adversário está quase a ficar sem pedras, tenta deixar nas pontas números que ele já mostrou não ter.',
+        ],
+      },
+      {
+        h: 'Erros comuns de quem está a começar',
+        ul: [
+          'Ficar com as pedras pesadas até ao fim. Se o jogo fechar, são elas que fazem perder.',
+          'Jogar sempre a pedra que encaixa primeiro, sem pensar no número que fica na ponta.',
+          'Abrir um número de que não tens mais pedras, e ficar sem jogada na volta seguinte.',
+          'Não reparar em quem passou. Quem passa mostrou que não tem os números que estavam nas pontas.',
+          'Esquecer o parceiro, quando se joga a quatro: fechar o número dele é ajudar os adversários.',
+        ],
+      },
+      {
+        h: 'Jogar Dominó online no Tuga Games',
+        p: [
+          'Aqui jogas a 2, a 3 ou a 4, contra bots e sem precisar de conta, ou numa mesa com amigos, em que os lugares que faltam ficam com bots. O jogo avisa quando tens de comprar do monte ou passar a vez, e faz as contas no fim de cada mão. Ganha quem chegar primeiro aos 100 pontos.',
+        ],
+      },
     ],
   },
   bisca: {

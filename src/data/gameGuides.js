@@ -225,6 +225,9 @@ export const GUIDES = {
       ['Preciso de conta para jogar?', 'Para criar uma sala online, sim (é grátis). Sem conta podes jogar Num só ecrã, a partilhar o ecrã na chamada.'],
       ['Quantas pessoas podem jogar?', 'De 2 a 10 na mesma sala.'],
       ['Dá para jogar no telemóvel?', 'Sim, desenha-se com o dedo.'],
+      ['Quantas rondas tem uma partida?', 'Duas ou três, à escolha de quem cria a sala. Em cada ronda todos desenham uma vez.'],
+      ['Quanto tempo há para desenhar?', '60, 80 ou 100 segundos, à escolha de quem cria a sala.'],
+      ['Como se ganham pontos?', 'Quem acerta ganha entre 50 e 300 pontos, mais quanto mais cedo acertar, e o primeiro ganha mais 50. Quem desenha ganha 40 por cada pessoa que acerta.'],
     ],
   },
   bombapalavras: {
@@ -270,6 +273,9 @@ export const GUIDES = {
       ['Preciso de conta para jogar O Impostor?', 'Não para jogar contra os bots. Para criar uma sala com os teus amigos precisas de uma conta grátis.'],
       ['Quantas pessoas podem jogar?', 'De 4 a 10. Se forem menos, completa a sala com bots.'],
       ['Como falamos nas reuniões?', 'O jogo foi pensado para jogar numa chamada (Discord, WhatsApp, etc.): falam lá e votam aqui.'],
+      ['Quantos impostores há?', 'Um, ou dois a partir de 8 jogadores.'],
+      ['Quantas tarefas tem cada tripulante?', 'Cinco, espalhadas pelas salas da nave. A barra de tarefas mostra o progresso de toda a tripulação.'],
+      ['Dá para mudar o tempo de espera do impostor?', 'Sim. Quem cria a sala escolhe entre 10 e 30 segundos entre eliminações, e a duração das reuniões.'],
     ],
   },
   domino: {
@@ -292,6 +298,9 @@ export const GUIDES = {
       ['Preciso de conta para jogar Dominó?', 'Não para jogar contra os bots. Para jogar online com amigos, ganhar medalhas e aparecer no top precisas de uma conta grátis.'],
       ['Posso jogar a 4 em equipas?', 'Sim. Na mesa de 4 jogas com um parceiro contra outra equipa; os lugares que faltarem ficam com bots.'],
       ['O que é o jogo fechado?', 'É quando nenhum jogador consegue encaixar uma pedra. A mão acaba e ganha quem tiver menos pontos nas pedras que lhe ficaram.'],
+      ['Quantas pedras tem o monte?', 'A dois ficam 14 pedras no monte e a três ficam 7. A quatro não há monte: todas as pedras são dadas.'],
+      ['E se o jogo fechar empatado?', 'Se os dois lados tiverem as mesmas pintas na mão, ninguém marca pontos nessa mão.'],
+      ['Quantos pontos é preciso fazer?', 'Ganha a partida quem chegar primeiro aos 100 pontos.'],
     ],
   },
   bisca: {
