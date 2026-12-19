@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Posts de janeiro 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #222; font-family: Inter, sans-serif; }
+  .ab { position: relative; width: 1080px; height: 1080px; overflow: hidden; color: #F2F5F1; padding: 84px 84px 0; margin-bottom: 40px; }
+  .felt { background: radial-gradient(900px 760px at 50% 38%, #17583F 0%, #0C2B20 78%); }
+  .night { background: radial-gradient(900px 760px at 50% 35%, #26204A 0%, #110E22 78%); }
+  .pill { display: inline-flex; align-items: center; height: 54px; padding: 0 24px; border-radius: 999px; font-weight: 800; font-size: 26px; letter-spacing: .02em; text-transform: uppercase; }
+  .felt .pill { background: #F5C76B; color: #2A1A05; }
+  .night .pill { background: #22C55E; color: #062312; }
+  h1 { margin: 26px 0 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 84px; line-height: .98; letter-spacing: -.035em; color: #fff; }
+  h1 small { display: block; font-size: 40px; letter-spacing: -.01em; margin-top: 12px; color: #CFE3D8; font-weight: 700; }
+  .night h1 small { color: #CFC8F0; }
+  .foot { position: absolute; left: 84px; right: 84px; bottom: 56px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 28px; color: #CFE3D8; }
+  .night .foot { color: #CFC8F0; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 34px; color: #fff; letter-spacing: -.01em; }
+  .brand img { height: 40px; }
+  .brand b { color: #22C55E; }
+  .rules { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 16px; }
+  .rules li { display: flex; gap: 22px; align-items: center; font-size: 34px; line-height: 1.2; font-weight: 600; }
+  .rules li b { color: #fff; }
+  .rules .n { flex: none; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px; }
+  .felt .rules .n { background: #F5C76B; color: #2A1A05; }
+  .night .rules .n { background: #22C55E; color: #062312; }
+  .cards { display: flex; gap: 18px; }
+  .card { width: 120px; height: 168px; border-radius: 16px; background: #FBFAF6; color: #15171C; position: relative; box-shadow: 0 10px 24px rgba(0,0,0,.35); flex: none; }
+  .card.red { color: #C8102E; }
+  .card .r { position: absolute; top: 10px; left: 14px; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; }
+  .card .s { position: absolute; top: 8px; right: 12px; font-size: 32px; }
+  .card .big { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 84px; line-height: 1; }
+  .card.small { width: 104px; height: 146px; }
+  .card.small .r { font-size: 36px; } .card.small .big { font-size: 64px; bottom: 12px; } .card.small .s { font-size: 26px; }
+  .lbl { font-size: 22px; font-weight: 700; color: #CFE3D8; text-align: center; margin-top: 10px; width: 150px; margin-left: -15px; }
+  .row { display: flex; gap: 26px; align-items: flex-end; }
+  .box { background: rgba(0,0,0,.22); border: 2px solid rgba(255,255,255,.12); border-radius: 26px; padding: 24px 28px; }
+  .box h3 { margin: 0 0 16px; font-size: 26px; text-transform: uppercase; letter-spacing: .08em; color: #F5C76B; }
+  .q { margin-top: 30px; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 54px; letter-spacing: -.02em; color: #fff; }
+  .trunfo { display: inline-flex; align-items: center; gap: 14px; margin-top: 22px; font-size: 32px; font-weight: 700; background: rgba(255,255,255,.1); border-radius: 18px; padding: 12px 22px; }
+  .tiles { display: flex; gap: 10px; }
+  .tile { width: 78px; height: 78px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 44px; color: #fff; background: #3A3456; }
+  .tile.g { background: #22C55E; } .tile.y { background: #EAB308; }
+  .wl { display: grid; gap: 22px; margin-top: 44px; }
+  .wl .w { display: flex; align-items: center; gap: 30px; }
+  .wl .why { font-size: 30px; font-weight: 600; line-height: 1.2; color: #E4E0F7; }
+  .tier { display: flex; align-items: center; gap: 26px; padding: 24px 28px; border-radius: 24px; background: rgba(0,0,0,.22); border: 2px solid rgba(255,255,255,.12); }
+  .tier .pts { width: 250px; flex: none; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 46px; color: #fff; }
+  .tier .val { font-size: 34px; font-weight: 700; }
+  .tier .val span { display: block; font-size: 26px; font-weight: 600; color: #CFE3D8; }
+  .tier.top { background: #F5C76B; color: #2A1A05; border-color: #F5C76B; }
+  .tier.top .pts { color: #2A1A05; } .tier.top .val span { color: #5A3F0E; }
+</style>
+</head>
+<body>
+
+<!-- 13 · Regras da Sueca -->
+<section class="ab felt" id="p13">
+  <span class="pill">Guarda este post</span>
+  <h1>Regras da Sueca numa imagem</h1>
+  <ol class="rules">
+    <li><span class="n">1</span><span><b>4 jogadores, 2 equipas.</b> O parceiro fica à tua frente.</span></li>
+    <li><span class="n">2</span><span><b>40 cartas</b> (sem 8, 9 e 10). 10 para cada um.</span></li>
+    <li><span class="n">3</span><span>A última carta de quem baralha é o <b>trunfo</b>.</span></li>
+    <li><span class="n">4</span><span>Tens o naipe que saiu? <b>Tens de assistir.</b></span></li>
+    <li><span class="n">5</span><span>Ganha o <b>trunfo mais alto</b>, ou a carta mais alta do naipe.</span></li>
+    <li><span class="n">6</span><span><b>Mais de 60 pontos</b> ganha a mão. 4 jogos ganham a partida.</span></li>
+  </ol>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>Guia completo em tugagames.pt/guias</span></div>
+</section>
+
+<!-- 14 · Palavras para começar -->
+<section class="ab night" id="p14">
+  <span class="pill">Palavras · dica</span>
+  <h1>4 palavras para começar<small>A 1.ª tentativa serve para descobrir letras.</small></h1>
+  <div class="wl">
+    <div class="w"><div class="tiles"><div class="tile">A</div><div class="tile">R</div><div class="tile">E</div><div class="tile">I</div><div class="tile">A</div></div><div class="why">3 vogais e o R</div></div>
+    <div class="w"><div class="tiles"><div class="tile">A</div><div class="tile">U</div><div class="tile">R</div><div class="tile">E</div><div class="tile">O</div></div><div class="why">4 vogais de uma vez</div></div>
+    <div class="w"><div class="tiles"><div class="tile">P</div><div class="tile">O</div><div class="tile">E</div><div class="tile">T</div><div class="tile">A</div></div><div class="why">vogais e consoantes comuns</div></div>
+    <div class="w"><div class="tiles"><div class="tile">S</div><div class="tile">E</div><div class="tile">R</div><div class="tile">A</div><div class="tile">O</div></div><div class="why">S, R e 3 vogais</div></div>
+  </div>
+  <div style="margin-top:44px; font-family:'Bricolage Grotesque',Inter,sans-serif; font-weight:800; font-size:46px; color:#fff">Qual é a tua? 👇</div>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>Palavra nova todos os dias</span></div>
+</section>
+
+<!-- 15 · Desafio #1 -->
+<section class="ab felt" id="p15">
+  <span class="pill">Desafio de Sueca #1</span>
+  <div class="trunfo">Trunfo: <span style="color:#FF6B7F">♥</span> Copas</div>
+  <div class="box" style="margin-top:24px"><h3>Na mesa</h3><div class="cards" style="gap:26px"><div><div class="card"><span class="r">4</span><span class="s">♠</span><span class="big">♠</span></div><div class=lbl>1.º Adversário</div></div><div><div class="card"><span class="r">A</span><span class="s">♠</span><span class="big">♠</span></div><div class=lbl>2.º Parceiro</div></div><div><div class="card"><span class="r">3</span><span class="s">♠</span><span class="big">♠</span></div><div class=lbl>3.º Adversário</div></div></div></div>
+  <div class="box" style="margin-top:18px; border-color:#F5C76B"><h3>A tua mão</h3><div class="cards" style="gap:26px"><div><div class="card"><span class="r">7</span><span class="s">♠</span><span class="big">♠</span></div></div><div><div class="card"><span class="r">2</span><span class="s">♠</span><span class="big">♠</span></div></div><div><div class="card"><span class="r">K</span><span class="s">♣</span><span class="big">♣</span></div></div></div></div>
+  <div class="q" style="margin-top:22px">És o último. Que carta jogas?</div>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>Responde nos comentários</span></div>
+</section>
+
+<!-- 17 · Valor das cartas -->
+<section class="ab felt" id="p17">
+  <span class="pill">Sueca e Bisca</span>
+  <h1>Quanto vale cada carta?</h1>
+  <div class="cards" style="margin-top:48px; gap:26px">
+    <div><div class="card red"><span class="r">A</span><span class="s">♥</span><span class="big">♥</span></div><div class="lbl"><b style="font-size:40px;color:#F5C76B">11</b><br>Ás</div></div>
+    <div><div class="card"><span class="r">7</span><span class="s">♠</span><span class="big">♠</span></div><div class="lbl"><b style="font-size:40px;color:#F5C76B">10</b><br>Sete</div></div>
+    <div><div class="card red"><span class="r">K</span><span class="s">♦</span><span class="big">♦</span></div><div class="lbl"><b style="font-size:40px;color:#F5C76B">4</b><br>Rei</div></div>
+    <div><div class="card"><span class="r">J</span><span class="s">♣</span><span class="big">♣</span></div><div class="lbl"><b style="font-size:40px;color:#F5C76B">3</b><br>Valete</div></div>
+    <div><div class="card red"><span class="r">Q</span><span class="s">♥</span><span class="big">♥</span></div><div class="lbl"><b style="font-size:40px;color:#F5C76B">2</b><br>Dama</div></div>
+  </div>
+  <div class="box" style="margin-top:40px; font-size:32px; font-weight:600; line-height:1.4">
+    <h3>Da mais forte para a mais fraca</h3>
+    Ás · 7 · Rei · Valete · Dama · 6 · 5 · 4 · 3 · 2<br>
+    <span style="color:#CFE3D8">120 pontos em cada mão. O resto vale 0.</span>
+  </div>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>tugagames.pt/sueca</span></div>
+</section>
+
+<!-- 18 · Desafio #2 -->
+<section class="ab felt" id="p18">
+  <span class="pill">Desafio de Sueca #2</span>
+  <div class="trunfo">Trunfo: <span style="color:#FF6B7F">♦</span> Ouros</div>
+  <div class="box" style="margin-top:24px"><h3>Na mesa</h3><div class="cards" style="gap:26px"><div><div class="card"><span class="r">A</span><span class="s">♣</span><span class="big">♣</span></div><div class=lbl>1.º Adversário</div></div><div><div class="card"><span class="r">2</span><span class="s">♣</span><span class="big">♣</span></div><div class=lbl>2.º Parceiro</div></div><div><div class="card"><span class="r">5</span><span class="s">♣</span><span class="big">♣</span></div><div class=lbl>3.º Adversário</div></div></div></div>
+  <div class="box" style="margin-top:18px; border-color:#F5C76B"><h3>A tua mão</h3><div class="cards" style="gap:26px"><div><div class="card red"><span class="r">2</span><span class="s">♦</span><span class="big">♦</span></div></div><div><div class="card red"><span class="r">7</span><span class="s">♥</span><span class="big">♥</span></div></div><div><div class="card"><span class="r">K</span><span class="s">♠</span><span class="big">♠</span></div></div></div></div>
+  <div class="q" style="margin-top:22px">Não tens paus. O que jogas?</div>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>Responde nos comentários</span></div>
+</section>
+
+<!-- 19 · Capote e bandeira -->
+<section class="ab felt" id="p19">
+  <span class="pill">Sueca e Bisca</span>
+  <h1>Capote e bandeira: o que valem?</h1>
+  <div style="display:grid; gap:18px; margin-top:44px">
+    <div class="tier"><div class="pts">61 a 90</div><div class="val">1 jogo<span>Ganhaste a mão</span></div></div>
+    <div class="tier"><div class="pts">91 a 119</div><div class="val">2 jogos · Capote<span>Deixaste o outro lado com menos de 30</span></div></div>
+    <div class="tier top"><div class="pts">120</div><div class="val">4 jogos · Bandeira<span>Todos os pontos da mão</span></div></div>
+  </div>
+  <div style="margin-top:30px; font-size:32px; font-weight:600; color:#CFE3D8">Ganha quem chegar primeiro a 4 jogos.</div>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>tugagames.pt/sueca</span></div>
+</section>
+
+<!-- 20 · Erros no Palavras -->
+<section class="ab night" id="p20">
+  <span class="pill">Palavras · dica</span>
+  <h1>3 erros que te custam a palavra</h1>
+  <ol class="rules" style="gap:34px; margin-top:50px">
+    <li><span class="n">1</span><span><b>Pôr a amarela no mesmo sítio.</b><br>Se está amarela, ali não é.</span></li>
+    <li><span class="n">2</span><span><b>Esquecer as letras repetidas.</b><br>CASAS, TORTA, PAPEL…</span></li>
+    <li><span class="n">3</span><span><b>Ignorar as terminações.</b><br>-AR, -ER, -IR, -ADO, -OSO, -EIA</span></li>
+  </ol>
+  <div class="tiles" style="margin-top:48px"><div class="tile g">T</div><div class="tile y">O</div><div class="tile">R</div><div class="tile g">T</div><div class="tile y">A</div></div>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>tugagames.pt/palavras</span></div>
+</section>
+
+<!-- 21 · Desafio #3 -->
+<section class="ab felt" id="p21">
+  <span class="pill">Desafio de Sueca #3</span>
+  <h1>Sabes contar os pontos?</h1>
+  <div class="box" style="margin-top:34px">
+    <h3>As cartas com pontos que a tua equipa apanhou</h3>
+    <div class="cards" style="gap:12px; flex-wrap:wrap">
+      <div class="card small red"><span class="r">A</span><span class="s">♥</span><span class="big">♥</span></div>
+      <div class="card small"><span class="r">A</span><span class="s">♠</span><span class="big">♠</span></div>
+      <div class="card small red"><span class="r">A</span><span class="s">♦</span><span class="big">♦</span></div>
+      <div class="card small"><span class="r">A</span><span class="s">♣</span><span class="big">♣</span></div>
+      <div class="card small red"><span class="r">7</span><span class="s">♥</span><span class="big">♥</span></div>
+      <div class="card small"><span class="r">7</span><span class="s">♠</span><span class="big">♠</span></div>
+      <div class="card small"><span class="r">7</span><span class="s">♣</span><span class="big">♣</span></div>
+      <div class="card small red"><span class="r">K</span><span class="s">♥</span><span class="big">♥</span></div>
+      <div class="card small"><span class="r">K</span><span class="s">♠</span><span class="big">♠</span></div>
+      <div class="card small red"><span class="r">K</span><span class="s">♦</span><span class="big">♦</span></div>
+      <div class="card small"><span class="r">J</span><span class="s">♣</span><span class="big">♣</span></div>
+      <div class="card small red"><span class="r">J</span><span class="s">♦</span><span class="big">♦</span></div>
+    </div>
+  </div>
+  <div class="q">Ganharam 1, 2 ou 4 jogos?</div>
+  <div style="margin-top:14px; font-size:30px; font-weight:600; color:#CFE3D8">Ás 11 · Sete 10 · Rei 4 · Valete 3 · Dama 2</div>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>Responde nos comentários</span></div>
+</section>
+
+<!-- 24 · Regras da Bisca -->
+<section class="ab felt" id="p24">
+  <span class="pill">Guarda este post</span>
+  <h1>Regras da Bisca numa imagem</h1>
+  <ol class="rules">
+    <li><span class="n">1</span><span><b>40 cartas, 3 para cada um.</b> O resto é o monte.</span></li>
+    <li><span class="n">2</span><span>A carta virada por baixo do monte é o <b>trunfo</b>.</span></li>
+    <li><span class="n">3</span><span>Quem ganha a vaza <b>compra primeiro</b>.</span></li>
+    <li><span class="n">4</span><span>Com monte, joga o que quiseres. <b>Sem monte, assiste.</b></span></li>
+    <li><span class="n">5</span><span>O <b>2 de trunfo</b> troca pela carta virada.</span></li>
+    <li><span class="n">6</span><span>Pontos e jogos <b>iguais aos da Sueca</b>.</span></li>
+  </ol>
+  <div class="foot"><span class="brand"><img data-logo alt=""><span>tuga<b>games</b>.pt</span></span><span>Guia completo em tugagames.pt/guias</span></div>
+</section>
+
+</body>
+</html>

@@ -15,7 +15,8 @@
 //                                                 a capa vai com 'imagem' (pedidos separados, pelo limite de 6 MB)
 //   { action: 'posts' }                        -> os próximos posts, com has_design / has_video
 //   { action: 'rascunho', posts: [...] }       -> posts soltos em rascunho (fora da proposta do mês)
-//   { action: 'texto', id, caption?, hashtags? } -> revê o texto; um post aprovado volta a rascunho
+//   { action: 'texto', id, caption?, hashtags?, headline?, subtitle?, pill?, alt_text?, template_key?, objective? }
+//                                                 -> revê o post; um post aprovado volta a rascunho
 //   { action: 'estatisticas', days? }          -> números dos posts publicados (Meta) e do site (game_plays)
 //                                                 (o admin aprova outra vez no painel)
 import { timingSafeEqual } from 'node:crypto'
@@ -279,6 +280,24 @@ export async function handle(d, body, { now = Date.now(), fetchFn = fetch } = {}
       const next = {}
       if (body.caption != null) next.caption = String(body.caption).trim()
       if (body.hashtags != null) next.hashtags = [...new Set((Array.isArray(body.hashtags) ? body.hashtags : []).map((h) => `#${String(h).replace(/^#+/, '').trim().toLowerCase()}`))]
+      // Também o título, subtítulo, etiqueta e descrição da imagem (alt), o
+      // template e o objetivo: para trocar o conteúdo de um post sem o apagar.
+      if (body.template_key != null) {
+        if (!TEMPLATE_KEYS.includes(body.template_key)) return { error: `Template desconhecido (${body.template_key}).`, status: 400 }
+        next.template_key = body.template_key
+      }
+      if (body.objective != null) {
+        if (!OBJECTIVES[body.objective]) return { error: `Objetivo desconhecido (${body.objective}).`, status: 400 }
+        next.objective = body.objective
+      }
+      const fieldKeys = ['headline', 'subtitle', 'pill', 'alt_text'].filter((k) => body[k] != null)
+      if (fieldKeys.length || next.template_key) {
+        const t = MARKETING_TEMPLATES[next.template_key || post.template_key]
+        const fields = { ...(post.template_fields || {}) }
+        for (const k of fieldKeys) fields[k] = String(body[k]).trim()
+        if (!t.variants.includes(fields.variant)) fields.variant = t.variants[0]
+        next.template_fields = fields
+      }
       const diff = {}
       for (const k of Object.keys(next)) if (JSON.stringify(next[k]) !== JSON.stringify(post[k])) diff[k] = { antes: post[k], depois: next[k] }
       if (!Object.keys(diff).length) return { id: post.id, post_status: post.status, changed: false }

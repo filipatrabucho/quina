@@ -250,6 +250,20 @@ test('texto: sem mudanças não escreve; valida; recusa publicados e conflitos',
   assert.equal((await handle(pub, { action: 'texto', id: 9, caption: 'x' }, { now: NOW })).status, 400)
 })
 
+test('texto: troca também título, alt, template e objetivo (e valida-os)', async () => {
+  const base = { id: 9, status: 'draft', lock_version: 1, caption: 'C. tugagames.pt', hashtags: ['#a', '#b', '#c'], objective: 'interacao', template_key: 'impostor', template_fields: { headline: 'X', variant: 'FB-Impostor', subtitle: 'S' }, scheduled_at: '2027-02-17T19:30:00Z' }
+  const d = fakeDb({ marketing_posts: [base] })
+  d.patch = async (table, filter, body) => { d.calls.push(['patch', table, filter, body]); return [{ id: 9 }] }
+  const r = await handle(d, { action: 'texto', id: 9, headline: 'Regras da Sueca', alt_text: 'Resumo das regras', template_key: 'classicos', objective: 'publico_classico' }, { now: NOW })
+  assert.equal(r.changed, true)
+  const patch = d.calls.find((c) => c[0] === 'patch')[3]
+  assert.equal(patch.template_key, 'classicos')
+  assert.equal(patch.objective, 'publico_classico')
+  assert.deepEqual(patch.template_fields, { headline: 'Regras da Sueca', variant: 'FB-Classicos', subtitle: 'S', alt_text: 'Resumo das regras' })
+  assert.equal((await handle(d, { action: 'texto', id: 9, template_key: 'nada' }, { now: NOW })).status, 400)
+  assert.equal((await handle(d, { action: 'texto', id: 9, objective: 'nada' }, { now: NOW })).status, 400)
+})
+
 test('estatisticas: números da Meta por post publicado e do site por dia e por jogo', async () => {
   const d = fakeDb({
     marketing_post_targets: [
