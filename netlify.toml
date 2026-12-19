@@ -50,6 +50,13 @@
   status = 302
   force = true
 
+# Jogo retirado (Ranking às Cegas): quem tiver o link vai para a página inicial.
+[[redirects]]
+  from = "/ranking-as-cegas"
+  to = "/"
+  status = 301
+  force = true
+
 # SPA: qualquer outro caminho abre a app.
 [[redirects]]
   from = "/*"
