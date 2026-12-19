@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Reel — Ranking às Cegas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reel-kit.css">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #1A0E1C; }
+  * { box-sizing: border-box; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, sans-serif; color: #EDEFF3;
+    background: radial-gradient(900px 700px at 50% 40%, #4A1838 0%, #1A0E1C 72%); }
+  .abs { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+  #hook { top: 300px; padding: 0 70px; text-align: center; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800;
+    font-size: 92px; line-height: 0.98; letter-spacing: -0.035em; color: #fff; }
+  #pill { top: 520px; }
+  #pill span { display: inline-flex; align-items: center; height: 60px; padding: 0 26px; border-radius: 999px; background: #5A1E45;
+    color: #FFC2E2; font-size: 30px; font-weight: 600; }
+  #card { top: 610px; }
+  #card .c { display: flex; align-items: center; gap: 24px; height: 150px; padding: 0 44px; border-radius: 30px; background: #fff; color: #1A0E1C;
+    font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 64px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  #card .e { font-size: 84px; }
+  #slots { top: 830px; }
+  .list { display: flex; flex-direction: column; gap: 18px; }
+  .slot { position: relative; width: 860px; height: 126px; border-radius: 24px; border: 4px dashed #6E3A5E; display: flex; align-items: center;
+    gap: 22px; padding: 0 26px; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 54px; color: #fff; }
+  .slot .n { width: 78px; height: 78px; border-radius: 50%; background: #C2185B; display: flex; align-items: center; justify-content: center; font-size: 46px; flex: none; }
+  .slot .e { font-size: 64px; }
+  .sub { top: 1650px; }
+  #end { top: 0; bottom: 0; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 0 90px; text-align: center; }
+  #end h2 { margin: 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 800; font-size: 140px; line-height: 0.95; letter-spacing: -0.04em; color: #fff; }
+  #end p { margin: 0; font-size: 40px; line-height: 1.35; color: #F1C9DE; }
+  #cta { display: inline-flex; align-items: center; height: 120px; padding: 0 56px; border-radius: 28px; background: #D92D3F;
+    color: #fff; font-size: 50px; font-weight: 700; }
+  #endlogo { width: 408px; height: 60px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="hook">Ordena às cegas. Não dá para trocar!</div>
+  <div class="abs" id="pill"><span id="pilltext">Ranking às Cegas · Petiscos 🍤</span></div>
+  <div class="abs" id="card"><div class="c"><span class="e" id="cardE"></span><span id="cardT"></span></div></div>
+  <div class="abs" id="slots"><div class="list" id="list"></div></div>
+  <div class="abs" id="end">
+    <img data-logo id="endlogo" alt="tugagames.pt">
+    <h2>Concordas?</h2>
+    <p>Um tema novo todos os dias.<br>Grátis, sem instalar nada.</p>
+    <p class="share">📩 Manda ao grupo e vê quem discorda</p>
+    <span id="cta">Joga em tugagames.pt</span>
+  </div>
+</div>
+<script src="reel-kit.js"></script>
+<script>
+// Exemplo com petiscos (o tema do dia muda todos os dias).
+const ITEMS = [
+  { name: 'Caracóis', e: '🐌', slot: 3, id: 'i1', text: 'Caracóis? Ficam no três.', hl: ['Caracóis', 'três'] },
+  { name: 'Bifana', e: '🥪', slot: 1, id: 'i2', text: 'Bifana! Número um, claro.', hl: ['Bifana', 'um'] },
+  { name: 'Tremoços', e: '🫘', slot: 5, id: 'i3', text: 'Tremoços… vão para o cinco.', hl: ['Tremoços', 'cinco'] },
+  { name: 'Pastéis de bacalhau', e: '🐟', slot: 2, id: 'i4', text: 'Pastéis de bacalhau? Ai não, já gastei o um!', hl: ['Pastéis', 'bacalhau', 'gastei'] },
+  { name: 'Moelas', e: '🍲', slot: 4, id: 'i5', text: 'Moelas no quatro. Concordas?', hl: ['Moelas', 'quatro'] },
+]
+const FLY = 0.35
+let t = vdur('gancho', 2.2) + 0.4
+for (const it of ITEMS) {
+  it.at = t
+  it.place = t + Math.max(1.1, vdur(it.id, 1.4) + (it.id === 'i4' ? 0.6 : -0.1))
+  t = it.place + FLY + 0.35
+}
+const T_LAST = ITEMS[4].place + FLY
+const T_END = T_LAST + Math.max(1.9, 1.6)
+const DURATION = T_END + Math.max(2.8, vdur('fim', 2.2) + 0.6)
+
+const voice = [
+  { id: 'gancho', who: 'narrador', at: 0.15, max: 2.4, text: 'Ordena estes petiscos às cegas. Sem trocar!' },
+  ...ITEMS.map((it) => ({ id: it.id, who: 'ana', at: it.at + (it.id === 'i4' ? 0.5 : 0.1), max: it.id === 'i4' ? 2.6 : 1.9, hl: it.hl, text: it.text })),
+  { id: 'fim', who: 'narrador', at: T_END + 0.35, max: 2.2, text: 'Joga grátis em tuga games ponto pê tê!' },
+]
+const cast = { narrador: { gender: 'M', n: 0 }, ana: { gender: 'F', n: 0 } }
+const subs = makeSubs(voice.filter((l) => l.id !== 'fim' && l.id !== 'gancho'))
+const progress = makeProgress(T_END)
+window.__jumps = voice.filter((l) => l.id !== 'fim').map((l) => l.at)
+const memes = makeMemes([
+  { type: 'react', text: '😱', from: ITEMS[3].at + 0.9, to: ITEMS[3].place, top: 400, left: 850, size: 150 },
+  { type: 'meme', text: 'quando o melhor aparece depois:', from: ITEMS[3].at + 0.9, to: ITEMS[3].place + 0.2, top: 1760, size: 58 },
+  { type: 'meme', text: 'o grupo da família: 🤬', from: T_LAST + 0.2, to: T_END - 0.05, top: 1760, size: 76 },
+])
+const hits = [{ at: ITEMS[3].at + 0.9, len: 0.9, z: 1.1, x: 540, y: 600 }]
+
+const sounds = [{ t: 0.15, kind: 'pop' }, { t: 0.5, kind: 'whoosh' }]
+ITEMS.forEach((it) => { sounds.push({ t: it.at, kind: 'card' }, { t: it.place, kind: 'whoosh' }, { t: it.place + FLY, kind: 'good' }) })
+sounds.push({ t: ITEMS[3].at + 0.9, kind: 'boom' }, { t: T_LAST + 0.2, kind: 'airhorn' }, { t: T_END - 0.2, kind: 'whoosh' }, { t: T_END + 0.5, kind: 'pop' })
+
+const listEl = document.getElementById('list')
+const slotEls = []
+for (let i = 1; i <= 5; i++) {
+  const d = document.createElement('div'); d.className = 'slot'
+  d.innerHTML = `<span class="n">${i}</span><span class="e"></span><span class="t"></span>`
+  listEl.appendChild(d); slotEls.push(d)
+}
+const SLOT_Y = (s) => 830 + (s - 1) * 144 + 63  // centro do lugar
+const CARD_Y = 685
+
+function render(t) {
+  $('hook').style.transform = `scale(${1 + 0.06 * bump(t, 0.35)})`
+  $('pill').style.opacity = ease((t - 0.4) / 0.3)
+  $('slots').style.opacity = ease((t - 0.5) / 0.3)
+  $('slots').style.transform = `translateY(${(1 - ease((t - 0.5) / 0.4)) * 80}px)`
+
+  // Coisa atual: entra, espera, voa para o lugar.
+  const cur = ITEMS.findLast((it) => t >= it.at && t < it.place + FLY)
+  if (cur) {
+    $('cardE').textContent = cur.e; $('cardT').textContent = cur.name
+    const fly = ease((t - cur.place) / FLY)
+    const dy = (SLOT_Y(cur.slot) - CARD_Y) * fly
+    const s = back((t - cur.at) / 0.3) * (1 - 0.25 * fly)
+    $('card').style.opacity = 1 - clamp((t - cur.place - FLY * 0.7) / (FLY * 0.3))
+    $('card').style.transform = `translateY(${dy}px) scale(${s})`
+  } else $('card').style.opacity = 0
+
+  slotEls.forEach((el, i) => {
+    const it = ITEMS.find((x) => x.slot === i + 1)
+    const k = t - (it.place + FLY)
+    const on = k >= 0
+    el.querySelector('.e').textContent = on ? it.e : ''
+    el.querySelector('.t').textContent = on ? it.name : ''
+    el.style.borderStyle = on ? 'solid' : 'dashed'
+    el.style.borderColor = on ? '#FF6FB1' : '#6E3A5E'
+    el.style.background = on ? '#3A1430' : 'transparent'
+    el.style.transform = `scale(${on ? 1 + 0.06 * bump(k, 0.25) : 1})`
+    if (it.slot === 1 && cur && cur.id === 'i4' && t > cur.at + 0.9) el.style.borderColor = '#FF3B3B'
+  })
+
+  subs(t)
+  memes(t)
+  camera(t, hits)
+  progress(t)
+  const out = ease((t - T_END + 0.35) / 0.35)
+  ;['hook', 'pill', 'slots', 'card'].forEach((id) => { if (t > T_END - 0.35) $(id).style.opacity = 1 - out })
+  const e = (t - T_END)
+  $('end').style.opacity = ease(e / 0.35)
+  $('end').style.transform = `translateY(${(1 - ease(e / 0.45)) * 60}px)`
+  $('end').style.display = e < 0 ? 'none' : 'flex'
+  $('cta').style.transform = `scale(${e > 0.6 ? 1 + 0.04 * Math.sin((e - 0.6) * 6) : back(e / 0.6)})`
+}
+
+window.reel = withPauses({ duration: Math.round(DURATION * 10) / 10, fps: 30, sounds, voice, cast, music: { theme: 'saltitante' }, cover: ITEMS[3].at + 1.0, render }, [{ at: ITEMS[3].at + 0.4, text: 'Onde metias tu os pastéis de bacalhau?' }])
+render(0)
+</script>
+</body>
+</html>
