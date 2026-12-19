@@ -249,3 +249,46 @@ test('texto: sem mudanças não escreve; valida; recusa publicados e conflitos',
   const pub = fakeDb({ marketing_posts: [{ ...base, status: 'published' }] })
   assert.equal((await handle(pub, { action: 'texto', id: 9, caption: 'x' }, { now: NOW })).status, 400)
 })
+
+test('estatisticas: números da Meta por post publicado e do site por dia e por jogo', async () => {
+  const d = fakeDb({
+    marketing_post_targets: [
+      { id: 1, channel: 'instagram', external_id: 'IG1', permalink: 'https://instagram.com/p/x', published_at: '2027-02-14T20:00:00Z', post: { id: 41, template_key: 'impostor', format: 'reel', objective: 'jogo_destaque', caption: 'Texto', template_fields: { headline: 'Quem?' } } },
+      { id: 2, channel: 'facebook', external_id: 'P_2', permalink: null, published_at: '2027-02-14T20:00:00Z', post: { id: 40, template_key: 'discord', format: 'image', objective: 'x', caption: 'T', template_fields: {} } },
+    ],
+    game_plays: (path) => (path.includes('offset=0') ? [
+      { kind: 'abriu', game: 'impostor', mode: null, visitor: 'aaaaaa1', created_at: '2027-02-13T10:00:00Z' },
+      { kind: 'partida', game: 'impostor', mode: 'online', visitor: 'aaaaaa1', created_at: '2027-02-14T10:00:00Z' },
+      { kind: 'abriu', game: 'sueca', mode: null, visitor: 'bbbbbb2', created_at: '2027-02-14T11:00:00Z' },
+    ] : []),
+  })
+  const urls = []
+  const fetchFn = async (u) => {
+    urls.push(u)
+    const path = new URL(u).pathname
+    const body = path.endsWith('/IG1/insights') ? { data: [{ name: 'reach', values: [{ value: 120 }] }, { name: 'shares', values: [{ value: 7 }] }] }
+      : path.endsWith('/IG1') ? { like_count: 9, comments_count: 2 }
+      : path.endsWith('/P_2/insights') ? { error: { message: '(#10) Sem permissão', code: 10 } }
+      : path.endsWith('/P_2') ? { reactions: { summary: { total_count: 4 } }, comments: { summary: { total_count: 1 } }, shares: { count: 3 } }
+      : path.endsWith('/1478619288669839') ? { followers_count: 50, fan_count: 48, access_token: 'PT' }
+      : { followers_count: 30, media_count: 12 }
+    return { ok: !body.error, status: body.error ? 400 : 200, json: async () => body }
+  }
+  process.env.META_ACCESS_TOKEN = 'tok'
+  try {
+    const r = await handle(d, { action: 'estatisticas', days: 7 }, { now: NOW, fetchFn })
+    assert.deepEqual(r.social.conta.facebook, { seguidores: 50, gostos: 48 })
+    assert.equal(r.social.conta.pageToken, undefined, 'o token da Página não sai na resposta')
+    const ig = r.social.posts.find((p) => p.canal === 'instagram')
+    assert.deepEqual(ig.numeros, { likes: 9, comments: 2, reach: 120, shares: 7 })
+    const fb = r.social.posts.find((p) => p.canal === 'facebook')
+    assert.equal(fb.numeros.shares, 3)
+    assert.match(fb.erros[0], /insights/)
+    assert.ok(urls.filter((u) => u.includes('P_2')).every((u) => u.includes('access_token=PT')), 'métricas do Facebook com o token da Página')
+    assert.equal(r.site.visitantes, 2)
+    assert.equal(r.site.voltam, 1)
+    assert.deepEqual(r.site.por_jogo[0], { jogo: 'impostor', visitantes: 1, aberturas: 1, partidas: 1, online: 1 })
+    assert.equal(r.site.por_dia.length, 2)
+    assert.ok(!JSON.stringify(r).includes('"tok"'), 'o token nunca sai na resposta')
+  } finally { delete process.env.META_ACCESS_TOKEN }
+})

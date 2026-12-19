@@ -42,6 +42,7 @@ const BombaGame = lazy(() => import('./games/bombapalavras/BombaGame.jsx'))
 const SpiderGame = lazy(() => import('./games/solitario/SpiderGame.jsx'))
 const FreecellGame = lazy(() => import('./games/solitario/FreecellGame.jsx'))
 const EmojiDiaGame = lazy(() => import('./games/emojidia/EmojiDiaGame.jsx'))
+const RankingCegasGame = lazy(() => import('./games/rankingcegas/RankingCegasGame.jsx'))
 
 const page = (el) => <Suspense fallback={<p className="page-loading">A carregar…</p>}>{el}</Suspense>
 // Os jogos abrem para todos (as salas online pedem conta, ver LoginGate); os
@@ -71,6 +72,7 @@ export default function App() {
         <Route path="blackjack" element={game('blackjack', <BlackjackGame />)} />
         <Route path="poker" element={game('poker', <PokerGame />)} />
         <Route path="emoji-do-dia" element={game('emojidia', <EmojiDiaGame />)} />
+        <Route path="ranking-as-cegas" element={game('cegas', <RankingCegasGame />)} />
         <Route path="spider" element={game('spider', <SpiderGame />)} />
         <Route path="freecell" element={game('freecell', <FreecellGame />)} />
         <Route path="domino" element={game('domino', <DominoGame />)} />

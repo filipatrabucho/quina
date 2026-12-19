@@ -33,6 +33,16 @@ export const GAMES = [
     wide: true,
   },
   {
+    key: 'cegas',
+    to: '/ranking-as-cegas',
+    title: 'Ranking às Cegas',
+    short: 'Às Cegas',
+    description: 'O desafio das redes, todos os dias: 5 coisas de um tema aparecem uma a uma e tens de as pôr do 1.º ao 5.º lugar sem saber o que vem a seguir. Partilha o teu ranking.',
+    tags: ['diario', 'solo'],
+    players: '1',
+    badge: 'Novo',
+  },
+  {
     key: 'emojidia',
     to: '/emoji-do-dia',
     title: 'Emoji do Dia',

@@ -84,6 +84,15 @@ export const GAME_EXTRAS = {
       'Os jogos de cartas de combinar cor e número tornaram-se populares nos anos 70 e são hoje dos jogos de cartas mais vendidos no mundo.',
     ],
   },
+  cegas: {
+    strategy: [
+      'Pensa em cada coisa em relação ao tema todo e não só às que já viste: se a primeira é boa mas não excelente, um 2.º ou 3.º lugar deixa espaço para o que aí vem.',
+      'Com duas coisas por aparecer e só lugares extremos livres, decide pelo que tens à frente: arriscar tudo no último lugar costuma dar rankings engraçados.',
+    ],
+    trivia: [
+      'O "blind ranking" tornou-se um dos formatos de jogo mais populares nas redes sociais: alguém revela as coisas uma a uma e quem joga tem de as ordenar sem voltar atrás.',
+    ],
+  },
   emojidia: {
     strategy: [
       'Lê os emojis como uma frase: muitas vezes cada um representa uma palavra do título, pela ordem. Outras vezes resumem a história. Se não encaixar de uma forma, tenta a outra.',

@@ -16,6 +16,7 @@
 //   { action: 'posts' }                        -> os próximos posts, com has_design / has_video
 //   { action: 'rascunho', posts: [...] }       -> posts soltos em rascunho (fora da proposta do mês)
 //   { action: 'texto', id, caption?, hashtags? } -> revê o texto; um post aprovado volta a rascunho
+//   { action: 'estatisticas', days? }          -> números dos posts publicados (Meta) e do site (game_plays)
 //                                                 (o admin aprova outra vez no painel)
 import { timingSafeEqual } from 'node:crypto'
 import { db, supabaseEnv } from '../lib/marketing-db.mjs'
@@ -23,6 +24,7 @@ import { buildSlots, specialDates, nextMonth, monthKey, MONTHS } from '../lib/ma
 import { validatePost, toLisbonInput, fromLisbonInput } from '../../src/lib/marketingRules.js'
 import { MARKETING_TEMPLATES, TEMPLATE_KEYS, OBJECTIVES, CANVAS_URL } from '../../src/data/marketingTemplates.js'
 import { imageHash } from '../../src/lib/marketingImageKey.js'
+import { metaEnv, graph, postStats, accountStats } from '../lib/marketing-meta.mjs'
 
 const MAX_IMAGE = 4 * 1024 * 1024
 const MAX_VIDEO = 4.2 * 1024 * 1024
@@ -102,7 +104,59 @@ async function storeDesign(d, post, image, designUrl) {
   return path
 }
 
-export async function handle(d, body, { now = Date.now() } = {}) {
+async function socialStats(d, since, fetchFn = fetch) {
+  const targets = await d.get(`marketing_post_targets?select=id,channel,external_id,permalink,published_at,post:marketing_posts(id,template_key,format,objective,caption,template_fields)&status=eq.published&published_at=gte.${since}&order=published_at.desc&limit=60`)
+  let env
+  try { env = metaEnv() } catch (e) { return { erro: e.message, posts: targets.map((t) => statRow(t, null)) } }
+  const call = graph(env, fetchFn)
+  const conta = await accountStats(call, env)
+  const pageToken = conta.pageToken
+  delete conta.pageToken
+  const posts = await Promise.all(targets.map(async (t) => statRow(t, t.external_id ? await postStats(call, env, { ...t, format: t.post?.format || 'image' }, { pageToken }) : null)))
+  return { conta, posts }
+}
+
+const statRow = (t, st) => ({
+  post_id: t.post?.id, canal: t.channel, publicado: t.published_at, template: t.post?.template_key, formato: t.post?.format || 'image',
+  objetivo: t.post?.objective, titulo: t.post?.template_fields?.headline || '', texto: (t.post?.caption || '').slice(0, 140), link: t.permalink,
+  ...(st ? { numeros: st.numeros, ...(st.erros.length ? { erros: st.erros } : {}) } : {}),
+})
+
+// Aberturas e partidas por dia e por jogo, com visitantes únicos (o id
+// anónimo do browser). Lê às páginas de 1000 linhas, até 30 000.
+async function siteStats(d, since, now) {
+  const rows = []
+  const PAGE = 1000
+  for (let off = 0; off < 30000; off += PAGE * 5) {
+    const pages = await Promise.all([0, 1, 2, 3, 4].map((k) => d.get(`game_plays?select=kind,game,mode,visitor,created_at&created_at=gte.${since}&order=id&limit=${PAGE}&offset=${off + k * PAGE}`)))
+    for (const p of pages) rows.push(...p)
+    if (pages.some((p) => p.length < PAGE)) break
+  }
+  const lisbon = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date(iso))
+  const byDay = new Map(), byGame = new Map(), all = new Set()
+  for (const r of rows) {
+    all.add(r.visitor)
+    const day = lisbon(r.created_at)
+    const dd = byDay.get(day) || { dia: day, visitantes: new Set(), aberturas: 0, partidas: 0 }
+    dd.visitantes.add(r.visitor); r.kind === 'abriu' ? dd.aberturas++ : dd.partidas++
+    byDay.set(day, dd)
+    const g = byGame.get(r.game) || { jogo: r.game, visitantes: new Set(), aberturas: 0, partidas: 0, online: 0 }
+    g.visitantes.add(r.visitor); r.kind === 'abriu' ? g.aberturas++ : g.partidas++
+    if (r.kind === 'partida' && r.mode === 'online') g.online++
+    byGame.set(r.game, g)
+  }
+  // Quem volta: visitantes vistos em 2 ou mais dias diferentes.
+  const daysOf = new Map()
+  for (const r of rows) { const s = daysOf.get(r.visitor) || new Set(); s.add(lisbon(r.created_at)); daysOf.set(r.visitor, s) }
+  const voltam = [...daysOf.values()].filter((s) => s.size >= 2).length
+  return {
+    linhas: rows.length, truncado: rows.length >= 30000, visitantes: all.size, voltam,
+    por_dia: [...byDay.values()].sort((a, b) => a.dia.localeCompare(b.dia)).map((x) => ({ ...x, visitantes: x.visitantes.size })),
+    por_jogo: [...byGame.values()].map((x) => ({ ...x, visitantes: x.visitantes.size })).sort((a, b) => b.visitantes - a.visitantes),
+  }
+}
+
+export async function handle(d, body, { now = Date.now(), fetchFn = fetch } = {}) {
   switch (body.action) {
     case 'contexto': {
       const { year, month } = parseMonth(body.month)
@@ -242,6 +296,16 @@ export async function handle(d, body, { now = Date.now() } = {}) {
       await d.insert('marketing_revisions', [{ post_id: post.id, changes: diff }])
       await d.audit('ai_text', post.id, { fields: Object.keys(diff) }, 'ai')
       return { id: post.id, post_status: patch.status || post.status, changed: true }
+    }
+
+    case 'estatisticas': {
+      // Só leitura: para a sessão aprender com o que resultou. Os números da
+      // Meta são lidos na hora (não ficam guardados); os do site vêm do
+      // registo de aberturas e partidas (game_plays).
+      const days = Math.min(90, Math.max(1, Number(body.days) || 28))
+      const since = new Date(now - days * 86400000).toISOString()
+      const [social, site] = await Promise.all([socialStats(d, since, fetchFn), siteStats(d, since, now)])
+      return { days, since, social, site }
     }
 
     case 'reel': {

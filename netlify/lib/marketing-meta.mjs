@@ -226,3 +226,50 @@ export async function checkConnection(call, env) {
   } catch (e) { if (out.instagram) out.problems.push(`Instagram (publicar): ${e.message}`) }
   return out
 }
+
+// ---- Estatísticas (só leitura) ------------------------------------------
+// Números de um post publicado. As métricas da Meta mudam de nome entre
+// versões e algumas pedem permissões de insights (read_insights,
+// instagram_manage_insights): o que falhar vem em `erros`, o resto vem na mesma.
+const IG_METRICS = { reel: 'reach,views,likes,comments,shares,saved,total_interactions,ig_reels_avg_watch_time', image: 'reach,views,likes,comments,shares,saved,total_interactions' }
+const insightValues = (r) => Object.fromEntries((r.data || []).map((m) => [m.name, m.values?.[0]?.value ?? m.total_value?.value ?? null]))
+
+export async function postStats(call, env, target, { pageToken = null } = {}) {
+  const out = { numeros: {}, erros: [] }
+  const tryCall = async (label, fn) => { try { return await fn() } catch (e) { out.erros.push(`${label}: ${e.message}`); return null } }
+  if (target.channel === 'instagram') {
+    const m = await tryCall('media', () => call('GET', target.external_id, { fields: 'like_count,comments_count,media_product_type' }))
+    if (m) Object.assign(out.numeros, { likes: m.like_count ?? null, comments: m.comments_count ?? null })
+    const ins = await tryCall('insights', () => call('GET', `${target.external_id}/insights`, { metric: IG_METRICS[target.format === 'reel' ? 'reel' : 'image'] }))
+    if (ins) Object.assign(out.numeros, insightValues(ins))
+  } else {
+    const tok = pageToken ? { access_token: pageToken } : {}
+    if (target.format === 'reel') {
+      const v = await tryCall('video', () => call('GET', target.external_id, { fields: 'likes.summary(true).limit(0),comments.summary(true).limit(0)', ...tok }))
+      if (v) Object.assign(out.numeros, { likes: v.likes?.summary?.total_count ?? null, comments: v.comments?.summary?.total_count ?? null })
+      const ins = await tryCall('insights', () => call('GET', `${target.external_id}/video_insights`, { metric: 'blue_reels_play_count,post_impressions_unique,post_video_avg_time_watched', ...tok }))
+      if (ins) Object.assign(out.numeros, insightValues(ins))
+    } else {
+      const p = await tryCall('post', () => call('GET', target.external_id, { fields: 'reactions.summary(true).limit(0),comments.summary(true).limit(0),shares', ...tok }))
+      if (p) Object.assign(out.numeros, { reactions: p.reactions?.summary?.total_count ?? null, comments: p.comments?.summary?.total_count ?? null, shares: p.shares?.count ?? 0 })
+      const ins = await tryCall('insights', () => call('GET', `${target.external_id}/insights`, { metric: 'post_impressions_unique,post_clicks', ...tok }))
+      if (ins) Object.assign(out.numeros, insightValues(ins))
+    }
+  }
+  return out
+}
+
+// Seguidores da Página e do Instagram, e o token da Página (para as métricas do Facebook).
+export async function accountStats(call, env) {
+  const out = { erros: [] }
+  try {
+    const p = await call('GET', env.pageId, { fields: 'followers_count,fan_count,access_token' })
+    out.facebook = { seguidores: p.followers_count ?? null, gostos: p.fan_count ?? null }
+    out.pageToken = p.access_token || null
+  } catch (e) { out.erros.push(`página: ${e.message}`) }
+  try {
+    const i = await call('GET', env.igId, { fields: 'followers_count,media_count' })
+    out.instagram = { seguidores: i.followers_count ?? null, publicacoes: i.media_count ?? null }
+  } catch (e) { out.erros.push(`instagram: ${e.message}`) }
+  return out
+}

@@ -25,6 +25,7 @@ const THEMES = {
   spider: '#3B2A6B',
   freecell: '#0F6B5C',
   emojidia: '#E85D3A',
+  cegas: '#C2185B',
   impostor: '#3B3F8F',
   desenho: '#E06A2B',
   bombapalavras: '#B8322B',
@@ -232,6 +233,20 @@ function Art({ game }) {
           <rect x="20" y="9" width="17" height="24" rx="3" fill="#fff" transform="rotate(12 28 21)" />
           <text x="28" y="25" textAnchor="middle" fontSize="13" fill="#15151C" transform="rotate(12 28 21)" fontFamily="Inter, sans-serif">♠</text>
           <text x="23.5" y="17" fontSize="7" fontWeight="700" fill="#15151C" transform="rotate(12 28 21)" fontFamily="'Barlow Condensed', Inter, sans-serif">A</text>
+        </g>
+      )
+    case 'cegas':
+      return (
+        <g fontFamily="Inter, sans-serif" fontWeight="800" fontSize="7" fill="#15151C">
+          <rect x="9" y="9" width="30" height="7" rx="2" fill="#FFD23F" />
+          <rect x="9" y="18.5" width="30" height="7" rx="2" fill="#fff" />
+          <rect x="9" y="28" width="30" height="7" rx="2" fill="#fff" fillOpacity="0.55" />
+          <text x="12" y="15">1</text>
+          <text x="12" y="24.5">2</text>
+          <text x="12" y="34">3</text>
+          <rect x="17" y="36" width="20" height="6" rx="3" fill="#15151C" />
+          <circle cx="23" cy="39" r="1.6" fill="#fff" />
+          <circle cx="31" cy="39" r="1.6" fill="#fff" />
         </g>
       )
     case 'emojidia':
