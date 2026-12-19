@@ -43,3 +43,10 @@ A voz e as regras dos posts vêm de `docs/marketing-sessao-mensal.md` (secção 
 
 ## Aprendizagens (atualizar com os resultados)
 - Dezembro de 2026: arranque das redes; o site ainda tem poucos jogadores. Medir nos Reels o tempo médio de visualização e os envios por mensagem.
+- 19/12/2026 (ação `estatisticas`, últimos 28 dias):
+  - Redes muito pequenas: 9 seguidores no Instagram e 11 no Facebook. Gostos por post entre 0 e 6; o melhor no Instagram foi a imagem do Discord (6), depois a do Impostor (3); os Reels tiveram 2 cada. Sem comentários. Amostra pequena demais para escolher formatos.
+  - O alcance e as visualizações não chegam: o token da Meta não tem `read_insights` nem `instagram_manage_insights`. No Facebook, as métricas de post também falham (nomes antigos e permissão).
+  - Site: 378 visitantes, só 8 voltaram noutro dia (2 %). O problema principal é a volta, não a primeira visita.
+  - As partidas reais vêm de grupos a jogar juntos online: Desenha e Adivinha (86 partidas, quase todas num só dia), Sueca (30), Bomba de Palavras (26), Batalha Naval (16). Os desafios diários quase não têm partidas (Emoji do Dia 5).
+  - Há dias com dezenas de aberturas e quase nenhuma partida (6, 12, 13 e 15/12): podem ser pré-visualizações de links ou robôs; não dá para separar com os dados atuais.
+  - Conclusão para os posts: puxar pelo "joga com a malta na chamada" (Desenha, Sueca, Impostor) e por convites a grupos; os diários servem para trazer de volta quem já veio.
