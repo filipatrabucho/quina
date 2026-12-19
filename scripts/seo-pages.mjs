@@ -153,7 +153,7 @@ function fallback(s) {
   const links = GAMES.filter((g) => !g.beta)
     .map((g) => `<li><a href="${g.to}">${esc(g.title)}</a>: ${esc(g.description)}</li>`)
     .join('')
-  const h1 = s.article ? esc(s.article.title) : s.game ? `${esc(s.game.title)} online grátis` : s.path === DISCORD_PATH ? 'Jogos para jogar no Discord com amigos' : 'Mini-jogos para jogar com amigos no Discord'
+  const h1 = s.article ? esc(s.article.title) : s.game ? `${esc(s.game.title)} online grátis` : s.path === DISCORD_PATH ? 'Jogos para jogar no Discord com amigos' : 'Jogos online grátis em português'
   const g = s.game && GUIDES[s.game.key]
   const guide = g
     ? `<h2>Como jogar ${esc(s.game.title)}</h2><p>${esc(g.intro)}</p><h3>Regras</h3><ul>${g.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` +
@@ -193,10 +193,13 @@ function page(path) {
 
 writeFileSync(join(dist, 'index.html'), page('/'))
 const paths = [...GAMES.map((g) => g.to), DISCORD_PATH, '/ranking', '/conta', GUIDES_PATH, ...ARTICLES.map(articlePath), '/sobre', '/contacto']
+// /sueca.html e não /sueca/index.html: com a pasta, o Netlify redireciona
+// /sueca para /sueca/ (301) e o canonical e o sitemap apontavam para um
+// redirecionamento. Com o .html, /sueca responde 200 logo à primeira.
 for (const p of paths) {
-  const dir = join(dist, p)
-  mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, 'index.html'), page(p))
+  const file = join(dist, `${p}.html`)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, page(p))
 }
 
 const today = new Date().toISOString().slice(0, 10)

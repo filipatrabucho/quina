@@ -6,9 +6,9 @@ import { ARTICLES, GUIDES_PATH, articlePath, articleBySlug } from './articles.js
 
 export const SITE_URL = 'https://tugagames.pt'
 export const SITE_NAME = 'Tuga Games PT'
-export const DEFAULT_TITLE = 'Tuga Games PT | Mini-jogos para jogar com amigos no Discord'
+export const DEFAULT_TITLE = 'Jogos online grátis em português | Tuga Games PT'
 export const DEFAULT_DESCRIPTION =
-  'Mini-jogos online grátis para jogar com amigos numa chamada de Discord: cria uma sala, cola o link no chat e joguem todos no browser. Emoji Battle, Stop, Jogo dos Memes, Sueca, Xadrez e muito mais. Também dá para jogar sozinho ou contra bots.'
+  'Sueca, Bisca, Desenha e Adivinha, Palavras e mais de 25 jogos online grátis em português de Portugal. Joga com amigos ou contra bots, no browser, sem instalar nada.'
 
 const EXTRA = {
   [DISCORD_PATH]: {
