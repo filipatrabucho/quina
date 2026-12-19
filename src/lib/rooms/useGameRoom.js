@@ -280,3 +280,18 @@ export function useGameRoom({ game, code, me, logic }) {
 export function forgetRoom(game, code) {
   localStorage.removeItem(storageKey(game, code))
 }
+
+// Reabre uma sala minha com o mesmo código (volta ao lobby, mantém a malta).
+// Se o estado já não existir neste browser, cria-a de novo.
+export function reopenRoom(game, code, me, logic) {
+  const saved = loadSaved(game, code)
+  if (!saved || saved.hostId !== me.id) return createRoomState(game, code, me, logic)
+  const state = { ...saved, status: 'lobby', game: null }
+  localStorage.setItem(storageKey(game, code), JSON.stringify(state))
+  return state
+}
+
+// A sala existe neste browser e fui eu que a criei?
+export function isMyRoom(game, code, me) {
+  return loadSaved(game, code)?.hostId === me?.id
+}

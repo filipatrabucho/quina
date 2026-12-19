@@ -5385,3 +5385,16 @@ html.is-game-fs .follow-pop { display: none !important; }
 @media (max-width: 640px) { .follow-pop { left: 8px; right: 8px; bottom: 8px; width: auto; } }
 @media (max-width: 1099px) { .site--tabs .follow-pop { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 .mkt-nodesign { color: #FFD27A; }
+
+/* Sala da malta: reabrir a sala de sempre (OnlineGame) e atalhos no Hub. */
+.malta-room { display: flex; flex-direction: column; gap: 8px; padding: 14px; margin-bottom: 12px; border-radius: 14px; background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.35); text-align: center; }
+.malta-room > span { font-size: 0.9rem; opacity: 0.85; }
+.malta-room .mode-btn { text-decoration: none; display: inline-flex; justify-content: center; }
+.home-malta { margin: 0 0 14px; }
+.home .home-malta h2 { margin: 0 0 10px; font: 700 1.25rem var(--font-display); letter-spacing: -0.01em; color: #fff; }
+.home-malta__list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.home-malta__item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.35); color: inherit; text-decoration: none; }
+.home-malta__item:hover { border-color: #22C55E; }
+.home-malta__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.home-malta__text span { font-size: 0.85rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-malta__go { flex: none; padding: 6px 12px; border-radius: 999px; background: #22C55E; color: #06210F; font-weight: 700; font-size: 0.85rem; }

@@ -35,7 +35,11 @@ export default function GameEndToast() {
   useEffect(() => setInfo(null), [pathname])
 
   if (!info) return null
-  const msg = shareMessage(info)
+  // Numa sala online, o convite é para a mesma sala (mais uma partida).
+  const sala = new URLSearchParams(window.location.search).get('sala')
+  const msg = sala
+    ? { ...shareMessage(info), text: `Bora mais uma? Entra na sala ${sala.toUpperCase()} 🎮`, url: `${window.location.origin}${pathname}?modo=online&sala=${sala.toUpperCase()}` }
+    : shareMessage(info)
   const share = async () => {
     track('share', { method: 'botao', content_type: 'resultado', item_id: info.game })
     if (navigator.share) {
@@ -59,7 +63,7 @@ export default function GameEndToast() {
       <button type="button" className="end-toast__close" onClick={() => setInfo(null)} aria-label="Fechar">×</button>
       {info.share && (
         <>
-          <strong className="end-toast__title">{info.won ? 'Boa! Desafia os teus amigos' : 'Desafia os teus amigos'}</strong>
+          <strong className="end-toast__title">{sala ? 'Chama mais malta para a sala' : info.won ? 'Boa! Desafia os teus amigos' : 'Desafia os teus amigos'}</strong>
           <p className="end-toast__text">{msg.text}</p>
           <div className="end-toast__actions">
             <button type="button" className="btn btn--primary btn--small" onClick={share} data-testid="end-share">

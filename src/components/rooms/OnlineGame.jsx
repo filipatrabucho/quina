@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePlayerIdentity } from '../../lib/rooms/usePlayerIdentity.js'
-import { useGameRoom, createRoomState, randomRoomCode, forgetRoom } from '../../lib/rooms/useGameRoom.js'
+import { useGameRoom, createRoomState, randomRoomCode, forgetRoom, reopenRoom, isMyRoom } from '../../lib/rooms/useGameRoom.js'
+import { rememberRoom, roomFor, namesLabel } from '../../lib/rooms/recentRooms.js'
+import { whatsappUrl } from '../../lib/share.js'
 import InviteFriends from '../../social/InviteFriends.jsx'
 import { gameByKey } from '../../data/games.js'
 import Avatar from '../Avatar.jsx'
@@ -97,6 +99,12 @@ function Room({ game, code, me, logic, renderGame, renderLobbyOptions, prepareSt
   // Chat de voz: em beta, só para o admin e os testers.
   const voiceBeta = !!useSocial()?.canSeeBeta
 
+  // Guarda a sala para a "sala da malta" (reabrir ou voltar mais tarde).
+  const others = (state?.players || []).filter((p) => p.id !== me.id).map((p) => p.name).join('|')
+  useEffect(() => {
+    if (state) rememberRoom({ game, code, host: amHost, names: others ? others.split('|') : [] })
+  }, [game, code, amHost, others, !!state]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const start = async () => {
     setStarting(true)
     try {
@@ -115,7 +123,16 @@ function Room({ game, code, me, logic, renderGame, renderLobbyOptions, prepareSt
         {notFound ? (
           <>
             <p>Não encontrámos a sala <strong>{code}</strong>.</p>
-            <p className="modal-note">Confirma o código, ou pede ao anfitrião para ter a página aberta.</p>
+            <p className="modal-note">Confirma o código, ou pede ao anfitrião para abrir a sala.</p>
+            <a
+              className="share-btn"
+              href={whatsappUrl({ text: `Abre a sala ${code} no Tuga Games, estamos à espera! 🎮`, url: window.location.href })}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('share', { method: 'whatsapp', content_type: 'acordar_sala', item_id: game })}
+            >
+              Avisar no WhatsApp
+            </a>
           </>
         ) : (
           <p>A entrar na sala {code}…</p>
@@ -208,6 +225,35 @@ function Room({ game, code, me, logic, renderGame, renderLobbyOptions, prepareSt
   )
 }
 
+// A sala de sempre: o mesmo código, por isso o link que já está no grupo
+// do WhatsApp volta a funcionar.
+function MaltaRoom({ room, game, onOpen }) {
+  const title = gameByKey(game)?.title || 'Tuga Games'
+  const link = `${window.location.origin}${window.location.pathname}?modo=online&sala=${room.code}`
+  const who = namesLabel(room.names)
+  return (
+    <div className="malta-room" data-testid="malta-room">
+      <strong>{room.host ? 'A tua sala da malta' : 'A sala da malta'} · {room.code}</strong>
+      {who && <span>Da última vez: {who}</span>}
+      <button className="share-btn" onClick={onOpen}>{room.host ? 'Reabrir a sala' : 'Voltar à sala'}</button>
+      {room.host && (
+        <>
+          <a
+            className="mode-btn"
+            href={whatsappUrl({ text: `Bora uma de ${title}? A sala é a mesma de sempre (${room.code}) 🎮`, url: link })}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track('share', { method: 'whatsapp', content_type: 'sala_malta', item_id: game })}
+          >
+            Chamar a malta no WhatsApp
+          </a>
+          <p className="modal-note">O link que já mandaste ao grupo volta a funcionar.</p>
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function OnlineGame(props) {
   return (
     <LoginGate>
@@ -230,7 +276,18 @@ function OnlineLobby({ game, logic, renderGame, renderLobbyOptions, prepareStart
     setParams(next)
   }
 
+  // Vindo do Hub (?reabrir=1): o anfitrião reabre a sua sala com o mesmo código.
+  const reabrir = params.get('reabrir') === '1'
+  useEffect(() => {
+    if (!reabrir || !me || !code) return
+    if (roomFor(game)?.code === code && roomFor(game)?.host) reopenRoom(game, code, me, logic)
+    const next = new URLSearchParams(params)
+    next.delete('reabrir')
+    setParams(next, { replace: true })
+  }, [reabrir, me?.id, code]) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (loading) return <div className="duel-panel">A carregar…</div>
+  if (reabrir) return <div className="duel-panel">A abrir a sala…</div>
   if (needsName) return <NamePrompt onSubmit={setGuestName} />
 
   if (code) {
@@ -257,12 +314,20 @@ function OnlineLobby({ game, logic, renderGame, renderLobbyOptions, prepareStart
     goTo(c)
   }
 
+  const mine = roomFor(game)
+  const reopen = () => {
+    if (mine.host || isMyRoom(game, mine.code, me)) reopenRoom(game, mine.code, me, logic)
+    track('reopen_room', { game_name: game, host: !!mine.host })
+    goTo(mine.code)
+  }
+
   return (
     <div className="duel-panel">
       <p className="modal-note">
         A jogar como <strong>{me.name}</strong>
       </p>
-      <button className="share-btn" onClick={create}>Criar sala</button>
+      {mine && <MaltaRoom room={mine} game={game} onOpen={reopen} />}
+      <button className={mine ? 'mode-btn' : 'share-btn'} onClick={create}>{mine ? 'Criar sala nova' : 'Criar sala'}</button>
       <form
         className="duel-join"
         onSubmit={(e) => {

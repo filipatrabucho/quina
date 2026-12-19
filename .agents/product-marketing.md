@@ -50,3 +50,8 @@ A voz e as regras dos posts vêm de `docs/marketing-sessao-mensal.md` (secção 
   - As partidas reais vêm de grupos a jogar juntos online: Desenha e Adivinha (86 partidas, quase todas num só dia), Sueca (30), Bomba de Palavras (26), Batalha Naval (16). Os desafios diários quase não têm partidas (Emoji do Dia 5).
   - Há dias com dezenas de aberturas e quase nenhuma partida (6, 12, 13 e 15/12): podem ser pré-visualizações de links ou robôs; não dá para separar com os dados atuais.
   - Conclusão para os posts: puxar pelo "joga com a malta na chamada" (Desenha, Sueca, Impostor) e por convites a grupos; os diários servem para trazer de volta quem já veio.
+
+## Decisão 19/12/2026 (dono)
+- Acabaram os Reels: não fazer mais vídeos nem rascunhos em formato reel.
+- Nada de modas das redes que não tenham a ver com os jogos do site (o Ranking às Cegas foi retirado).
+- O esforço vai para o site: fazer quem joga em grupo voltar (convites, revanche, lembretes).

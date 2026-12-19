@@ -9,6 +9,7 @@ import { CATEGORIES, GameSearch } from '../components/Sidebar.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { dayNumber, squares, solvedCount, todayResult, PER_DAY } from '../games/emojidia/emojiDia.js'
 import { dailyPlayers, recentGames } from '../lib/plays.js'
+import { recentRooms, namesLabel } from '../lib/rooms/recentRooms.js'
 import AppPromo from '../components/AppPromo.jsx'
 import { getSiteRanking } from '../lib/social.js'
 import { articlesForGame, articlePath } from '../data/articles.js'
@@ -170,6 +171,35 @@ function HomeRanking() {
   )
 }
 
+// As salas online onde esta pessoa já jogou com amigos: um toque e a sala
+// reabre com o mesmo código (o link do grupo volta a funcionar).
+function MaltaRooms({ games }) {
+  const [rooms, setRooms] = useState([])
+  useEffect(() => setRooms(recentRooms()), [])
+  const list = rooms
+    .map((r) => ({ ...r, g: games.find((g) => g.key === r.game) }))
+    .filter((r) => r.g && r.names.length)
+    .slice(0, 3)
+  if (!list.length) return null
+  return (
+    <section className="home-section home-malta" aria-label="Jogar outra vez com a malta" data-testid="home-malta">
+      <h2>Jogar outra vez com a malta</h2>
+      <div className="home-malta__list">
+        {list.map((r) => (
+          <Link key={`${r.game}-${r.code}`} to={`${r.g.to}?modo=online&sala=${r.code}${r.host ? '&reabrir=1' : ''}`} className="home-malta__item">
+            <GameIcon game={r.game} size={40} />
+            <span className="home-malta__text">
+              <strong>{r.g.title}</strong>
+              <span>com {namesLabel(r.names)}</span>
+            </span>
+            <span className="home-malta__go">{r.host ? 'Reabrir' : 'Entrar'}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // Os últimos jogos que esta pessoa abriu (só no browser).
 function ContinuePlaying({ games }) {
   const [keys, setKeys] = useState([])
@@ -260,6 +290,7 @@ export default function Hub() {
         {browsing && hero && <Hero game={hero} />}
         {browsing && <QuickStart />}
         {browsing && <AppPromo />}
+        {browsing && <MaltaRooms games={games} />}
         {browsing && <ContinuePlaying games={games} />}
         {browsing && <Featured games={featured} />}
 
