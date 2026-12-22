@@ -7,6 +7,46 @@
 
 export const ARTICLES = [
   {
+    slug: 'jogadas-de-sueca-dos-bons-jogadores',
+    title: '6 jogadas de Sueca que separam os bons jogadores',
+    description:
+      'Quando carregar pontos, com que trunfo cortar, quando puxar trunfo e como contar as cartas: seis situações de Sueca explicadas com exemplos, para ganhares mais mãos.',
+    emoji: '♣️',
+    date: '2026-12-22',
+    games: ['sueca', 'bisca'],
+    body: [
+      { p: 'Saber as regras da Sueca é fácil. O que distingue quem ganha a maior parte das mãos é decidir bem nas situações que se repetem em todas as partidas. Juntámos seis, com exemplos concretos. Se ainda estás a aprender, lê primeiro as [[regras da Sueca|/guias/regras-da-sueca]].' },
+
+      { h: '1. O parceiro está a ganhar: carrega' },
+      { p: 'O trunfo é copas. Um adversário sai com o 4 de espadas, o teu parceiro joga o Ás de espadas e o outro adversário assiste com o 3. És o último a jogar e tens o 7 e o 2 de espadas. A vaza já é da tua equipa, porque ninguém joga depois de ti. Jogar o 2 seria desperdiçar 10 pontos: joga o 7.' },
+      { p: 'A regra é simples: quando a vaza é de certeza da tua equipa, junta-lhe os pontos que puderes. O cuidado está no "de certeza". Se ainda falta jogar um adversário que pode cortar ou jogar uma carta mais alta, carregar pode ser oferecer-lhe os pontos.' },
+
+      { h: '2. Corta com o trunfo que chega' },
+      { p: 'Quando não tens o naipe que saiu e decides cortar, a pergunta é: que trunfo chega? Se és o último e ninguém cortou, qualquer trunfo ganha a vaza, por isso usa o mais baixo. Guarda o Ás e o 7 de trunfo, que juntos valem 21 pontos e são as cartas mais fortes da mão.' },
+      { p: 'Se ainda falta jogar alguém, pensa se essa pessoa também pode cortar. Se um adversário que joga depois de ti já mostrou que não tem esse naipe, pode cortar por cima do teu trunfo baixo, e a vaza muda de dono. Aí vale a pena cortar mais alto, ou não cortar e largar uma carta sem pontos.' },
+
+      { h: '3. Puxa trunfo quando tens muitos' },
+      { p: 'Puxar trunfo é sair com trunfo para obrigar os outros a gastarem os deles. Com cinco ou seis trunfos, incluindo cartas altas, vale quase sempre a pena fazê-lo cedo: cada volta de trunfo tira trunfos aos adversários, e quando eles acabarem, os teus Ases dos outros naipes já não podem ser cortados.' },
+      { p: 'Com poucos trunfos, o raciocínio é o contrário: puxar trunfo gasta os teus e ajuda quem tem mais. Repara também que, ao puxar trunfo, o teu parceiro é obrigado a assistir e gasta os dele. Se ele já mostrou que tem poucos, guarda os teus para cortar vazas com pontos.' },
+
+      { h: '4. Conta os trunfos' },
+      { p: 'Há sempre 10 trunfos em cada mão, e um deles toda a gente conhece: a carta virada, que fica na mão de quem baralhou até ele a jogar. Contar os trunfos que já saíram é a forma mais simples de saber quando o teu trunfo passou a ser o mais alto.' },
+      { p: 'Um exemplo: o trunfo é ouros e a carta virada foi o Rei de ouros. Já saíram o Ás e o 7 de ouros, mas o Rei ainda não apareceu. Então sabes duas coisas: o Rei é o trunfo mais alto que resta, e está na mão de quem baralhou. Se esse jogador ainda joga depois de ti, o teu Valete de ouros não está seguro.' },
+      { p: 'Não é preciso decorar todas as cartas. Basta contar os trunfos e lembrar onde estão o Ás e o 7 de cada naipe, que valem 84 dos 120 pontos.' },
+
+      { h: '5. Lê os naipes que faltam' },
+      { p: 'Cada vez que alguém corta ou balda, está a dizer que já não tem aquele naipe. É informação de graça. Se um adversário cortou a primeira vaza de paus, sair com o Ás de paus é dar-lhe 11 pontos. Se foi o teu parceiro que cortou, sair a paus pode ser a melhor jogada, porque ele volta a cortar e a vaza é vossa, a não ser que um adversário também já não tenha paus e corte por cima.' },
+
+      { h: '6. Sabe quando a mão já está ganha' },
+      { p: 'Com mais de 60 pontos, a mão está ganha. A partir daí o objetivo muda: com 91 é capote, que vale 2 jogos, e com os 120 é bandeira, que vale 4. Por isso conta os pontos durante a mão, não só no fim. Uma forma rápida é contar os Ases e os Setes: três Ases e três Setes já são 63 pontos.' },
+      { p: 'O mesmo vale ao contrário. Se os adversários já passaram dos 60, deixa de arriscar para ganhar a mão e passa a defender. Basta a tua equipa fazer 30 pontos para não haver capote, e cada vaza com pontos conta para isso.' },
+
+      { h: 'Treinar' },
+      { p: 'A melhor maneira de interiorizar isto é jogar muitas mãos. Na [[Sueca online|/sueca]] do Tuga Games podes jogar contra bots, sem conta, e experimentar cada uma destas situações com calma. Quando te sentires à vontade, cria uma mesa e chama os amigos. Se gostas de jogos de vazas, a [[Bisca|/bisca]] usa as mesmas cartas e os mesmos pontos, mas com outra estratégia: explicamos tudo no [[guia da Bisca|/guias/como-jogar-bisca]].' },
+    ],
+  },
+
+  {
     slug: 'regras-da-sueca',
     title: 'Regras da Sueca: guia completo e dicas para ganhar',
     description:

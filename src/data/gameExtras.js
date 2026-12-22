@@ -10,6 +10,46 @@ export const GAME_EXTRAS = {
       'O formato de adivinhar uma palavra de cinco letras em seis tentativas tornou-se viral em 2021 e espalhou-se por dezenas de línguas.',
       'Em português, como os acentos não contam, palavras como "serão" e "serao" são a mesma tentativa, o que torna a lista de palavras diferente da de outras línguas.',
     ],
+    sections: [
+      {
+        h: 'Como funciona a palavra do dia',
+        p: [
+          'Todos os dias há uma palavra nova de cinco letras, igual para toda a gente, por isso dá para comparar o resultado com os amigos. As tentativas podem ser qualquer palavra real do português europeu: o jogo verifica-as num dicionário com quase 10 000 palavras de cinco letras. Os acentos e a cedilha não contam, por isso "serão" escreve-se SERAO.',
+          'Há três modos com a palavra do dia. No Clássico adivinhas uma palavra em 6 tentativas. No Dueto adivinhas duas ao mesmo tempo, com 7 tentativas, e no Quarteto quatro, com 9: cada palavra que escreves conta para todos os tabuleiros. No 1vs1 jogas contra um amigo.',
+        ],
+      },
+      {
+        h: 'O que dizem os números',
+        p: [
+          'Contámos as 9 894 palavras de cinco letras do dicionário que o jogo usa, já sem acentos. Os resultados ajudam a escolher as primeiras tentativas.',
+        ],
+        ul: [
+          'O A aparece em 64% das palavras. Seguem-se o O (44%), o E (40%), o I (38%) e o R (35%). O S, o U, o L, o M e o C também estão em mais de uma palavra em cada cinco.',
+          'O Q só aparece em cerca de 1% das palavras, e o K, o W e o Y quase nunca: estão em poucas dezenas de palavras, quase todas estrangeiras.',
+          'As palavras começam mais vezes por A (12%), C (10%) e P (8%), e acabam quase sempre em A (23%), O (21%), S (13%) ou E (12%).',
+          'As terminações de duas letras mais comuns são -AS, -AR, -ES, -AM, -EM e -OS.',
+          '43% das palavras têm pelo menos uma letra repetida. Quando nada encaixa, pensa numa palavra como TERRA ou CASAS.',
+          'Pelas contas, as melhores aberturas são palavras com cinco letras diferentes e muito frequentes, como SERAO, AUREO ou RAIOS.',
+        ],
+      },
+      {
+        h: 'Um jogo comentado',
+        p: [
+          'Imagina que a palavra é CINTO. Começamos com SERAO, e só o O fica verde, no fim: ficamos a saber que a palavra acaba em O e que não tem S, E, R nem A.',
+          'A segunda tentativa, LINDO, testa outras letras comuns: o I e o N ficam verdes, nas posições 2 e 3, e o L e o D ficam cinzentos. A palavra é do tipo _IN_O. Há várias hipóteses: CINTO, PINTO, TINTO, MINTO, FINTO, VINHO, PINHO…',
+          'Em vez de as tentar uma a uma, a terceira tentativa, TEMPO, testa o T, o M e o P de uma vez. O T fica amarelo, porque está na palavra mas não no início, e o M e o P ficam cinzentos. Isso elimina TINTO, PINTO, MINTO, VINHO e PINHO. Sobram CINTO e FINTO, e à quarta tentativa a mais comum é a certa.',
+        ],
+      },
+      {
+        h: 'Erros comuns',
+        ul: [
+          'Voltar a pôr uma letra amarela no mesmo sítio. Se ficou amarela, ali não é.',
+          'Usar letras que já ficaram cinzentas, quando a tentativa podia testar letras novas.',
+          'Tentar palavras uma a uma quando sobram muitas parecidas. Uma tentativa que teste várias letras diferentes poupa jogadas.',
+          'Esquecer as letras repetidas, que estão em quase metade das palavras.',
+        ],
+      },
+    ],
   },
   fiada: {
     strategy: [
