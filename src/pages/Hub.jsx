@@ -12,16 +12,9 @@ import { dailyPlayers, recentGames } from '../lib/plays.js'
 import { recentRooms, namesLabel } from '../lib/rooms/recentRooms.js'
 import AppPromo from '../components/AppPromo.jsx'
 import { getSiteRanking } from '../lib/social.js'
-import { articlesForGame, articlePath } from '../data/articles.js'
-import { GUIDES } from '../data/gameGuides.js'
 import { RANK_CATEGORIES, RankList } from './Ranking.jsx'
 
 const MODE_LABEL = { online: 'Multiplayer', bot: 'Contra bots', solo: 'Solo', diario: 'Diário' }
-// Os jogos em destaque: os 3 primeiros desta lista que a pessoa pode ver
-// (os jogos em beta só aparecem aos testers).
-const FEATURED_PICKS = ['emojidia', 'cartas', 'palavras', 'emojis', 'stop', 'memes', 'sueca']
-// O "jogo da semana" quando nenhum está promovido no backoffice.
-const HERO_DEFAULT = ['impostor', 'sueca', 'emojis']
 // Quantos jogos antes do anúncio a meio da grelha.
 const BEFORE_AD = 12
 
@@ -33,64 +26,68 @@ function playersLabel(players) {
 }
 const metaLine = (g) => [playersLabel(g.players), ...g.tags.map((t) => MODE_LABEL[t])].join(' · ')
 
-const Chevron = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-)
 
-// Jogo da semana: o primeiro promovido no backoffice (ou um dos clássicos).
-function Hero({ game }) {
-  const guide = articlesForGame(game.key)[0]
-  const intro = GUIDES[game.key]?.intro
+// Os clássicos portugueses têm uma etiqueta na grelha.
+const CLASSICS = ['sueca', 'bisca', 'domino']
+
+// Ilustração do destaque: cartas, dominó e letras (desenho em SVG, sem imagens).
+function HeroArt() {
+  const card = (x, y, r, rank, suit, red) => (
+    <g transform={`translate(${x} ${y}) rotate(${r})`}>
+      <rect width="70" height="100" rx="9" fill="#fff" />
+      <text x="10" y="30" className="hero-art__rank" fill={red ? '#DC2626' : '#111'}>{rank}</text>
+      <text x={red ? 20 : 22} y="74" fontSize="38" fill={red ? '#DC2626' : '#111'}>{suit}</text>
+    </g>
+  )
+  const domino = (x, y, r, pips) => (
+    <g transform={`translate(${x} ${y}) rotate(${r})`}>
+      <rect width="40" height="80" rx="7" fill="#FFFDF6" />
+      <line x1="4" x2="36" y1="40" y2="40" stroke="#0003" strokeWidth="2" />
+      {pips.map(([cx, cy]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4" fill="#111" />)}
+    </g>
+  )
   return (
-    <section className={`home-hero gtile--${game.key}`} aria-label="Jogo da semana" data-testid="home-hero">
-      <div className="home-hero__body">
-        <span className="home-hero__badge">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" /></svg>
-          {game.promoted ? 'Em destaque' : 'Jogo da semana'}{game.beta ? ' · Beta' : ''}
-        </span>
-        <h2>{game.title}</h2>
-        <p>{game.description || intro}</p>
-        <div className="home-hero__tags">
-          <span>{playersLabel(game.players)}</span>
-          {game.tags.map((t) => <span key={t}>{MODE_LABEL[t]}</span>)}
-        </div>
-        <div className="home-hero__cta">
-          <Link to={game.to} className="hero-btn hero-btn--primary" data-testid="hero-play">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
-            Jogar agora
-          </Link>
-          <Link to={guide ? articlePath(guide) : `${game.to}`} className="hero-btn">Como se joga</Link>
-        </div>
-      </div>
-      <div className="home-hero__art" aria-hidden="true"><GamePreview game={game.key} /></div>
-    </section>
+    <svg className="hero-art" viewBox="0 0 400 262" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="hero-pt" x1="0" x2="1">
+          <stop offset=".4" stopColor="#046A38" />
+          <stop offset=".4" stopColor="#DA291C" />
+        </linearGradient>
+      </defs>
+      <circle cx="250" cy="130" r="150" fill="url(#hero-pt)" opacity=".22" />
+      {card(60, 70, -16, 'A', '♠')}
+      {card(116, 56, 0, '7', '♥', true)}
+      {domino(240, 50, 0, [[12, 14], [28, 28], [20, 58]])}
+      {domino(292, 64, 18, [[12, 12], [28, 28], [12, 52], [28, 68]])}
+      {'JOGA'.split('').map((c, i) => (
+        <g key={c + i} transform={`translate(${190 + i * 44} ${176 + (i % 2) * 8}) rotate(${[-8, 5, -4, 9][i]})`}>
+          <rect width="40" height="44" rx="9" fill="#FFC531" />
+          <text x="10" y="32" className="hero-art__rank" fill="#3A2600">{c}</text>
+        </g>
+      ))}
+    </svg>
   )
 }
 
-// Começar já: com amigos no Discord ou sozinho contra bots.
-function QuickStart() {
+// Destaque da página inicial: jogar com amigos ou sozinho.
+function HomeHero() {
   return (
-    <section className="home-quick" aria-label="Começar a jogar">
-      <Link to="/jogos-para-discord" className="quick-card quick-card--discord" data-testid="quick-discord">
-        <span className="quick-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3" /></svg>
-        </span>
-        <span className="quick-card__text">
-          <b>Jogar com amigos no Discord</b>
-          <small>Cria uma sala, partilha o link na chamada e joguem todos.</small>
-        </span>
-        <Chevron />
-      </Link>
-      <Link to="/sueca?modo=bot&jogar=1" className="quick-card quick-card--play" data-testid="quick-play">
-        <span className="quick-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4M9 13v1M15 13v1" /><circle cx="12" cy="3.5" r="1" /></svg>
-        </span>
-        <span className="quick-card__text">
-          <b>Jogar já sozinho</b>
-          <small>Sueca contra bots, sem conta e sem esperar.</small>
-        </span>
-        <Chevron />
-      </Link>
+    <section className="home-hero2" aria-label="Começar a jogar" data-testid="home-hero">
+      <div className="home-hero2__art"><HeroArt /></div>
+      <div className="home-hero2__body">
+        <h2>Os jogos de cá,<br />agora online.</h2>
+        <p>Sueca, Bisca, Dominó e jogos de festa em português de Portugal. Grátis, sem instalar nada.</p>
+        <div className="home-hero2__cta">
+          <Link to="/jogos-para-discord" className="hero-btn hero-btn--primary" data-testid="quick-discord">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" /></svg>
+            Jogar com amigos
+          </Link>
+          <Link to="/sueca?modo=bot&jogar=1" className="hero-btn" data-testid="quick-play">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+            Jogar sozinho
+          </Link>
+        </div>
+      </div>
     </section>
   )
 }
@@ -110,7 +107,10 @@ function DailyChallenges({ games }) {
   return (
     <section className="aside-card" aria-label="Desafios de hoje">
       <div className="aside-card__head">
-        <h2>Desafios de hoje</h2>
+        <h2>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+          Desafios de hoje
+        </h2>
         <span>Novos à meia-noite</span>
       </div>
       <Link to="/emoji-do-dia" className={`daily-row${done ? ' daily-row--done' : ''}`} data-testid="quick-daily">
@@ -119,7 +119,7 @@ function DailyChallenges({ games }) {
           <b>Emoji do Dia{n ? ` #${n}` : ''}</b>
           <small>{done ? `Feito: ${squares(done)} ${solvedCount(done)}/${PER_DAY}` : players > 0 ? `${players} ${players === 1 ? 'pessoa já jogou' : 'pessoas já jogaram'} hoje` : `${PER_DAY} enigmas`}</small>
         </span>
-        <span className="daily-row__cta daily-row__cta--primary">{done ? 'Ver' : 'Jogar'}</span>
+        <span className="daily-row__cta daily-row__cta--primary" aria-label={done ? 'Ver' : 'Jogar'}>{done ? 'Ver' : <PlayIcon />}</span>
       </Link>
       {others.map((g) => (
         <Link key={g.key} to={g.to} className="daily-row">
@@ -128,7 +128,7 @@ function DailyChallenges({ games }) {
             <b>{g.title}</b>
             <small>{g.key === 'palavras' ? '6 tentativas' : 'Desafio do dia'}</small>
           </span>
-          <span className="daily-row__cta">Jogar</span>
+          <span className="daily-row__cta" aria-label="Jogar"><PlayIcon /></span>
         </Link>
       ))}
     </section>
@@ -138,12 +138,37 @@ function DailyChallenges({ games }) {
 function InviteCard() {
   return (
     <section className="aside-card aside-card--invite" aria-label="Convida amigos">
-      <h2>Joga com a malta</h2>
-      <p>Convida amigos para o Tuga Games e ganha medalhas, itens para o teu boneco e prémios.</p>
-      <Link to="/convidar" className="hero-btn hero-btn--discord">Convidar amigos</Link>
+      <span className="aside-card__emoji" aria-hidden="true">🙌</span>
+      <h2>Convida a malta</h2>
+      <p>Cria uma sala e manda o link. Quem entra não precisa de conta. Com convites ganhas medalhas e itens para o teu boneco.</p>
+      <Link to="/convidar" className="hero-btn hero-btn--primary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+        Partilhar convite
+      </Link>
     </section>
   )
 }
+
+function RankCard() {
+  return (
+    <section className="aside-card aside-card--rank" aria-label="Ranking do mês">
+      <h2>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 20h8" /></svg>
+        Ranking do mês
+      </h2>
+      <div className="podium" aria-hidden="true">
+        <span className="podium__step podium__step--2">2</span>
+        <span className="podium__step podium__step--1">1</span>
+        <span className="podium__step podium__step--3">3</span>
+      </div>
+      <Link to="/ranking" className="hero-btn">Ver ranking</Link>
+    </section>
+  )
+}
+
+const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+)
 
 // Ranking do mês na página inicial (top 3 de três categorias).
 const HOME_RANKS = ['plays', 'wins', 'days']
@@ -221,7 +246,7 @@ function ContinuePlaying({ games }) {
   )
 }
 
-// Em destaque: cartões grandes com a pré-visualização do jogo.
+// Em destaque: os jogos promovidos no backoffice, em cartões grandes.
 function Featured({ games }) {
   if (!games.length) return null
   return (
@@ -248,11 +273,18 @@ function Featured({ games }) {
 
 function GameCard({ game }) {
   return (
-    <Link to={game.to} className={`game-card gtile--${game.key}`} title={game.description}>
-      <GameIcon game={game.key} size={44} />
-      <span className="game-card__text">
-        <b>{game.title}{game.beta && <span className="gtile__badge">Beta</span>}</b>
-        <small>{playersLabel(game.players)} · {MODE_LABEL[game.tags[0]]}</small>
+    <Link to={game.to} className={`gcard gtile--${game.key}`} title={game.description}>
+      <span className="gcard__art" aria-hidden="true">
+        <GamePreview game={game.key} />
+      </span>
+      {CLASSICS.includes(game.key) && <span className="gcard__badge">🇵🇹 Clássico tuga</span>}
+      {game.beta && <span className="gcard__badge gcard__badge--beta">Beta</span>}
+      <span className="gcard__text">
+        <b>{game.title}</b>
+        <small>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" /></svg>
+          {game.players === '1' ? 'Solo' : playersLabel(game.players)}
+        </small>
       </span>
     </Link>
   )
@@ -272,23 +304,23 @@ export default function Hub() {
     (g) => (!category || g.tags.includes(category)) && (!q || normalize(`${g.title} ${g.short} ${g.description}`).includes(q)),
   )
   const browsing = !category && !q
-  const promoted = games.filter((g) => g.promoted)
-  const hero = promoted[0] || HERO_DEFAULT.map((k) => games.find((g) => g.key === k)).find(Boolean) || games[0]
-  const featured = [...promoted.slice(1), ...FEATURED_PICKS.map((k) => games.find((g) => g.key === k))]
-    .filter((g, i, a) => g && g !== hero && a.indexOf(g) === i)
-    .slice(0, 3)
+  const featured = games.filter((g) => g.promoted).slice(0, 3)
   const count = (key) => (key ? games.filter((g) => g.tags.includes(key)).length : games.length)
 
   return (
     <div className="home-layout">
       <main className="home">
+        <div className="home-hello">
+          <h1>O que vamos jogar hoje?</h1>
+          <p>{games.length} jogos online grátis em português. Sozinho ou com amigos.</p>
+        </div>
+
         {/* No telemóvel o menu lateral está fechado: pesquisa aqui. */}
         <div className="home-mobile-tools">
           <GameSearch className="side-search home-search" />
         </div>
 
-        {browsing && hero && <Hero game={hero} />}
-        {browsing && <QuickStart />}
+        {browsing && <HomeHero />}
         {browsing && <AppPromo />}
         {browsing && <MaltaRooms games={games} />}
         {browsing && <ContinuePlaying games={games} />}
@@ -296,7 +328,7 @@ export default function Hub() {
 
         <section className="home-section" id="jogos" aria-label="Todos os jogos">
           <div className="home-section__head home-section__head--wrap">
-            <h2>{q ? `Resultados para “${query}”` : 'Todos os jogos'} {!browsing && <span className="home-count">{list.length}</span>}</h2>
+            <h2>{q ? `Resultados para “${query}”` : 'Explora os jogos'} {!browsing && <span className="home-count">{list.length}</span>}</h2>
             <div className="seg" role="group" aria-label="Filtrar por modo">
               {[{ key: null, label: 'Todos' }, ...CATEGORIES].map((c) => (
                 <button
@@ -358,6 +390,7 @@ export default function Hub() {
       <aside className="home-aside" aria-label="Desafios e novidades">
         <DailyChallenges games={games} />
         <InviteCard />
+        <RankCard />
         <div className="home-aside__ad">
           <AdSlot variant="rail" />
         </div>

@@ -176,16 +176,16 @@ export default function Sidebar({ onNavigate }) {
         <Logo size={28} />
       </Link>
 
-      <GameSearch onDone={onNavigate} shortcut />
+      <GameSearch onDone={onNavigate} className="side-search side-search--menu" />
 
       <nav className="side-nav" aria-label="Menu">
         <Link to="/" className={`side-link${homeActive ? ' side-link--on' : ''}`} onClick={onNavigate} title="Início">
           <Icon name="home" />
           <span className="side-link__label">Início</span>
         </Link>
-        <Link to="/jogos-para-discord" className={`side-link${location.pathname === '/jogos-para-discord' ? ' side-link--on' : ''}`} onClick={onNavigate} title="Jogos para o Discord" data-testid="side-discord">
+        <Link to="/jogos-para-discord" className={`side-link${location.pathname === '/jogos-para-discord' ? ' side-link--on' : ''}`} onClick={onNavigate} title="Jogar com amigos" data-testid="side-discord">
           <Icon name="discord" />
-          <span className="side-link__label">Para o Discord</span>
+          <span className="side-link__label">Com amigos</span>
         </Link>
         <Link to="/ranking" className={`side-link${location.pathname === '/ranking' ? ' side-link--on' : ''}`} onClick={onNavigate} title="Ranking" data-testid="side-ranking">
           <Icon name="trophy" />

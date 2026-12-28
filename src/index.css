@@ -5404,3 +5404,142 @@ html.is-game-fs .follow-pop { display: none !important; }
 .game-about__terms div { display: grid; gap: 2px; }
 .game-about__terms dt { font-weight: 700; }
 .game-about__terms dd { margin: 0; opacity: 0.88; }
+
+/* =========================================================
+   Tema 2027 ("Cores tugas"): roxo escuro, amarelo e letra Fredoka.
+   Vem no fim para mandar nas regras de cima. O amarelo (--acc) é só para
+   a navegação e a página inicial; os jogos continuam a usar --azulejo.
+   ========================================================= */
+:root {
+  --cream: #120D1F;
+  --cream-deep: #241B3D;
+  --white: #1B1430;
+  --stone: #A79DC2;
+  --stone-light: #352A55;
+  --line: #2A2145;
+  --surface-2: #241B3D;
+  --panel-dark: #0E0A19;
+  --muted: #C2B9DA;
+  --acc: #FFC531;
+  --acc-deep: #F0AE00;
+  --acc-ink: #1D1300;
+  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Inter', system-ui, sans-serif;
+}
+body { font-weight: 500; }
+
+/* Logo: "tuga" branco, "games" verde e ".pt" vermelho, em Fredoka */
+.logo-word { font-family: 'Fredoka', var(--font-body); font-weight: 700; letter-spacing: -0.01em; }
+.logo-word__tuga { color: #fff; }
+.logo-word__games { color: #2FE08F; }
+.logo-word__pt { color: #FF4B55; }
+.logo-markwrap { position: relative; display: inline-flex; flex: none; }
+.logo-hat { display: none; position: absolute; left: -22%; top: -42%; width: 62%; transform: rotate(-20deg); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); pointer-events: none; }
+.xmas .logo-hat { display: block; }
+.side-logo, .topbar__logo { padding-top: 6px; }
+
+/* Menu lateral */
+.site-side { background: var(--panel-dark); }
+.side-link { color: #CFC7E6; font-weight: 600; font-size: 0.95rem; height: 44px; border-radius: 12px; }
+.side-link:hover { background: #221A3A; color: #fff; }
+.side-link--on, .side-link--on:hover { background: var(--acc); color: var(--acc-ink); font-weight: 800; }
+.side-link--on small { color: var(--acc-ink); }
+.side-badge { background: #FF4D6D; }
+.side-search { border-radius: 14px; background: var(--white); }
+.side-promo .btn--primary { background: var(--acc); color: var(--acc-ink); }
+
+/* Barra de cima: pesquisa larga, Entrar e Criar sala */
+.topbar { padding: 16px 32px; }
+.topbar-search { flex: 1; max-width: 760px; height: 46px; }
+.topbar__room { height: 44px; padding: 0 18px; border-radius: 12px; background: var(--acc); color: var(--acc-ink); font: 800 0.92rem var(--font-body); }
+.topbar__room:hover { background: var(--acc-deep); color: var(--acc-ink); }
+.account-login { height: 44px; border-radius: 12px; font-weight: 800; }
+@media (min-width: 1100px) { .side-search--menu { display: none; } }
+@media (max-width: 1099px) { .topbar-search { display: none; } }
+
+/* Títulos */
+.home h1, .home h2, .home h3, .home-aside h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+.home-hello h1 { margin: 0; font: 700 clamp(1.7rem, 3vw, 2.4rem)/1.1 var(--font-display); color: #fff; }
+.home-hello p { margin: 4px 0 0; color: var(--stone); font-size: 0.98rem; }
+.home-layout .home { gap: 30px; }
+
+/* Destaque */
+.home-hero2 { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid var(--stone-light); background: linear-gradient(110deg, #2A1450 0%, #3B1A5C 55%, #5A1A3A 100%); min-height: 262px; display: flex; align-items: center; }
+.home-hero2__art { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; }
+.hero-art { width: 100%; height: 100%; display: block; }
+.hero-art__rank { font: 700 28px 'Fredoka', sans-serif; }
+.home-hero2__body { position: relative; padding: 34px 36px; max-width: 470px; }
+.home .home-hero2 h2 { margin: 0; font: 700 clamp(2rem, 3.4vw, 2.6rem)/1.05 var(--font-display); color: #fff; }
+.home-hero2 p { margin: 12px 0 22px; color: #E6DEFF; font-size: 1rem; line-height: 1.5; }
+.home-hero2__cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-btn { border-radius: 12px; font-weight: 800; border-color: rgba(255, 255, 255, 0.35); }
+.hero-btn--primary, .hero-btn--primary:hover { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.hero-btn--primary:hover { background: var(--acc-deep); border-color: var(--acc-deep); }
+@media (max-width: 760px) {
+  .home-hero2 { min-height: 0; border-radius: 20px; }
+  .home-hero2__art { width: 58%; right: -22%; opacity: 0.9; }
+  .home-hero2__body { padding: 20px 18px; max-width: 68%; }
+  .home .home-hero2 h2 { font-size: 1.6rem; }
+  .home-hero2 p { font-size: 0.85rem; margin: 6px 0 14px; }
+  .home-hero2__cta .hero-btn { height: 42px; padding: 0 14px; font-size: 0.88rem; }
+  .home-hero2__cta .hero-btn:not(.hero-btn--primary) { display: none; }
+}
+
+/* Filtros em pílulas */
+.seg { padding: 0; gap: 8px; border: 0; background: none; }
+.seg__btn { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--stone-light); color: #D8D0EE; font-weight: 700; font-size: 14px; }
+.seg__btn--on, .seg__btn--on:hover { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.seg__btn--on .seg__n { color: var(--acc-ink); }
+
+/* Grelha de jogos ilustrada */
+.game-grid { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 14px; }
+.gcard { position: relative; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; border: 1px solid var(--stone-light); background: var(--white); color: var(--ink); text-decoration: none; transition: transform 0.15s, border-color 0.15s; }
+.gcard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--gc, #6B5BA8) 70%, #fff); }
+.gcard__art { position: relative; height: 140px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--gc, #6B5BA8) 100%, #fff 18%), color-mix(in srgb, var(--gc, #6B5BA8) 70%, #000) 75%); }
+.gcard__art::before { content: ''; position: absolute; inset: -40%; background: repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 10deg, transparent 10deg 20deg); }
+.gcard__art .pv { position: relative; transform: scale(1.05); }
+.gcard__badge { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; font-weight: 800; }
+.gcard__badge--beta { left: auto; right: 10px; background: #FF4D6D; }
+.gcard__text { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gcard__text b { font: 600 1.05rem var(--font-display); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard__text small { display: flex; align-items: center; gap: 6px; color: var(--stone); font-size: 12.5px; font-weight: 600; }
+@media (max-width: 560px) {
+  .game-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .gcard__art { height: 108px; }
+  .gcard__art .pv { transform: scale(0.82); }
+  .gcard__text b { font-size: 0.95rem; }
+}
+
+/* Coluna da direita */
+.aside-card { border-radius: 20px; padding: 20px; }
+.aside-card h2 { display: flex; align-items: center; gap: 10px; font: 700 1.15rem var(--font-display); }
+.daily-row { background: var(--surface-2); }
+.daily-row:hover { background: #2D2249; }
+.daily-row__text b { font: 600 1rem var(--font-display); }
+.daily-row__cta { height: 32px; min-width: 32px; padding: 0 9px; justify-content: center; border: 0; background: rgba(255, 197, 49, 0.16); color: var(--acc); }
+.daily-row__cta--primary { background: rgba(255, 197, 49, 0.16); color: var(--acc); }
+.aside-card--invite { align-items: center; text-align: center; border-color: var(--stone-light); background: var(--white); }
+.aside-card--invite h2 { justify-content: center; }
+.aside-card__emoji { font-size: 44px; line-height: 1; }
+.aside-card--invite p { margin: -4px 0 2px; color: var(--stone); font-size: 0.88rem; line-height: 1.45; }
+.aside-card--invite .hero-btn, .aside-card--rank .hero-btn { width: 100%; height: 46px; }
+.aside-card--rank { text-align: center; }
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 96px; }
+.podium__step { width: 60px; display: grid; place-items: center; border-radius: 8px 8px 0 0; font: 700 22px var(--font-display); border: 1.5px solid; }
+.podium__step--1 { height: 86px; color: #F4C542; border-color: #F4C542; background: rgba(244, 197, 66, 0.2); }
+.podium__step--2 { height: 58px; color: #A8B2C6; border-color: #A8B2C6; background: rgba(168, 178, 198, 0.2); }
+.podium__step--3 { height: 44px; color: #E08A2B; border-color: #E08A2B; background: rgba(224, 138, 43, 0.2); }
+
+/* Barra de baixo (telemóvel) */
+@media (max-width: 1099px) {
+  .mtabs { background: rgba(14, 10, 25, 0.95); }
+  .mtabs__item { font: 700 11.5px var(--font-body); color: #9F95BC; }
+  .mtabs__item--on, .mtabs__item--on svg { color: var(--acc); }
+}
+.gtile--impostor .gcard__art .pv { transform: scale(1.45); }
+.gtile--spider .gcard__art .pv, .gtile--freecell .gcard__art .pv, .gtile--domino .gcard__art .pv, .gtile--poker .gcard__art .pv { transform: scale(0.86); }
+@media (max-width: 560px) {
+  .gtile--impostor .gcard__art .pv { transform: scale(1.15); }
+  .gtile--spider .gcard__art .pv, .gtile--freecell .gcard__art .pv, .gtile--domino .gcard__art .pv, .gtile--poker .gcard__art .pv { transform: scale(0.7); }
+}

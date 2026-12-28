@@ -9,7 +9,7 @@ import { captureRef, claimPendingRef } from '../lib/referral.js'
 import { adsConfigured, showPrivacyOptions } from '../lib/ads.js'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
-import Sidebar, { Icon } from './Sidebar.jsx'
+import Sidebar, { Icon, GameSearch } from './Sidebar.jsx'
 import AdSlot from './AdSlot.jsx'
 import { SocialProvider } from '../social/SocialContext.jsx'
 import ChatDock, { HeaderChatButton } from '../social/ChatDock.jsx'
@@ -40,23 +40,6 @@ function AccountChip() {
       <Avatar src={getAvatarUrl(user)} seed={getAvatarSeed(user)} name={getDisplayName(user)} size={28} />
       <span className="account-chip__name">{getDisplayName(user)}</span>
     </Link>
-  )
-}
-
-// Cumprimento no topo da página inicial ("Boa noite, nome").
-function HomeGreeting() {
-  const { user } = useAuth()
-  const [hello, setHello] = useState('')
-  useEffect(() => {
-    const h = new Date().getHours()
-    setHello(h >= 6 && h < 13 ? 'Bom dia' : h >= 13 && h < 20 ? 'Boa tarde' : 'Boa noite')
-  }, [])
-  const name = user && !user.is_anonymous ? getDisplayName(user) : ''
-  return (
-    <div className="topbar__hello">
-      <p>{hello && name ? `${hello}, ${name}` : 'Mini-jogos grátis para jogar com amigos no Discord'}</p>
-      <h1 className="topbar__title">O que jogamos hoje?</h1>
-    </div>
   )
 }
 
@@ -106,12 +89,12 @@ const MenuIcon = () => (
 
 // Telemóvel: barra de navegação em baixo (não aparece nas páginas dos jogos).
 function MobileTabs({ onMenu }) {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const tabs = [
-    { to: '/', icon: 'home', label: 'Início', on: pathname === '/' },
-    { to: '/jogos-para-discord', icon: 'discord', label: 'Discord', on: pathname === '/jogos-para-discord' },
+    { to: '/', icon: 'home', label: 'Início', on: pathname === '/' && !search.includes('cat=diario') },
+    { to: '/jogos-para-discord', icon: 'online', label: 'Amigos', on: pathname === '/jogos-para-discord' },
+    { to: '/?cat=diario', icon: 'diario', label: 'Diários', on: pathname === '/' && search.includes('cat=diario') },
     { to: '/ranking', icon: 'trophy', label: 'Ranking', on: pathname === '/ranking' },
-    { to: '/guias', icon: 'book', label: 'Guias', on: pathname.startsWith('/guias') },
   ]
   return (
     <nav className="mtabs" aria-label="Navegação rápida" data-testid="mobile-tabs">
@@ -177,7 +160,7 @@ function SiteShell() {
           <Link to="/" className="topbar__logo" aria-label="Página inicial do Tuga Games">
             <Logo size={28} />
           </Link>
-          {isHome && <HomeGreeting />}
+          <GameSearch className="side-search topbar-search" shortcut />
           <div className="topbar__actions">
             <Link to="/jogos-para-discord" className="topbar__room" data-testid="topbar-room">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
