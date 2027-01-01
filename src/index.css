@@ -5435,7 +5435,8 @@ body { font-weight: 500; }
 .logo-word__pt { color: #FF4B55; }
 .logo-markwrap { position: relative; display: inline-flex; flex: none; }
 .logo-hat { display: none; position: absolute; left: -22%; top: -42%; width: 62%; transform: rotate(-20deg); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); pointer-events: none; }
-.xmas .logo-hat { display: block; }
+.xmas .logo-hat--santa, .newyear .logo-hat--party { display: block; }
+.logo-hat--party { left: -14%; top: -58%; width: 44%; transform: rotate(-18deg); }
 .side-logo, .topbar__logo { padding-top: 6px; }
 
 /* Menu lateral */
@@ -5562,3 +5563,16 @@ body { font-weight: 500; }
 .eyebrow { color: var(--acc); }
 /* Páginas de jogo no PC: a pesquisa também aparece na barra de cima */
 @media (min-width: 1100px) { .site--game .topbar-search { display: flex; } }
+
+/* Passagem de ano (classe "newyear" no <html>): confetti e etiqueta no destaque */
+.home-hero2__pill, .home-hero2__confetti { display: none; }
+.newyear .home-hero2__pill { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 197, 49, 0.16); border: 1px solid rgba(255, 197, 49, 0.45); color: var(--acc); font: 700 0.9rem var(--font-display); }
+.newyear .home-hero2__confetti { display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0.55;
+  background-image:
+    radial-gradient(circle, #FFC531 2px, transparent 2.5px),
+    radial-gradient(circle, #FF4D6D 2px, transparent 2.5px),
+    radial-gradient(circle, #2FE08F 1.6px, transparent 2px),
+    radial-gradient(circle, #7CC8FF 1.6px, transparent 2px);
+  background-size: 110px 90px, 140px 120px, 90px 130px, 160px 100px;
+  background-position: 10px 14px, 60px 40px, 30px 70px, 90px 20px; }
+@media (max-width: 760px) { .newyear .home-hero2__pill { font-size: 0.8rem; margin-bottom: 8px; } .home-hero2__pill-more { display: none; } }

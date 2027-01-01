@@ -71,10 +71,19 @@ function HeroArt() {
 
 // Destaque da página inicial: jogar com amigos ou sozinho.
 function HomeHero() {
+  // Ano que começa (a 31 de dezembro já é o do ano seguinte). Calculado no
+  // browser; a etiqueta só aparece com a classe "newyear" (ver index.html).
+  const [year, setYear] = useState(null)
+  useEffect(() => {
+    const d = new Date()
+    setYear(d.getFullYear() + (d.getMonth() === 11 ? 1 : 0))
+  }, [])
   return (
     <section className="home-hero2" aria-label="Começar a jogar" data-testid="home-hero">
+      <div className="home-hero2__confetti" aria-hidden="true" />
       <div className="home-hero2__art"><HeroArt /></div>
       <div className="home-hero2__body">
+        {year && <span className="home-hero2__pill">🎉 Bom {year}!<span className="home-hero2__pill-more">Começa o ano a jogar</span></span>}
         <h2>Os jogos de cá,<br />agora online.</h2>
         <p>Sueca, Bisca, Dominó e jogos de festa em português de Portugal. Grátis, sem instalar nada.</p>
         <div className="home-hero2__cta">
